@@ -1,2 +1,5 @@
 [build]
   publish = "WebBolsillo"
+  # Solo se publica (y se gastan créditos de Netlify) cuando cambia el sitio.
+  # Cambios en videos/ o herramientas/ no generan publicación.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- WebBolsillo netlify.toml"
