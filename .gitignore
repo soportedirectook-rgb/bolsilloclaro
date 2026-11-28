@@ -1,0 +1,3 @@
+# Videos de trabajo: se quedan en la carpeta local
+herramientas/reels/*.mp4
+__pycache__/

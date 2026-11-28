@@ -1,0 +1,114 @@
+:root{
+  --verde:#0f3d2e; --verde2:#1f7a55; --menta:#e3f2ea; --ambar:#e8a33d;
+  --fondo:#faf8f3; --tinta:#1d2520; --gris:#5b665f; --linea:#dfe3dc; --blanco:#fff;
+  --radio:14px; --ancho:1080px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--tinta);background:var(--fondo);line-height:1.65;font-size:17px}
+a{color:var(--verde2)}
+a:hover{color:var(--verde)}
+img{max-width:100%}
+.contenedor{max-width:var(--ancho);margin:0 auto;padding:0 20px}
+
+/* Encabezado */
+.cabecera{background:var(--verde);color:#fff;position:sticky;top:0;z-index:10}
+.cabecera .contenedor{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.logo{color:#fff;text-decoration:none;font-weight:800;font-size:1.25rem;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.logo:hover{color:#fff}
+.logo-marca{width:30px;height:30px;border-radius:8px;background:var(--ambar);color:var(--verde);display:grid;place-items:center;font-weight:900}
+.logo span.claro{color:#9fe0bf}
+.menu{display:flex;gap:6px;flex-wrap:wrap}
+.menu a{color:#e6f3ec;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:.95rem}
+.menu a:hover,.menu a.activo{background:rgba(255,255,255,.12);color:#fff}
+
+/* Portada */
+.portada{background:linear-gradient(160deg,var(--verde) 0%,#165c43 100%);color:#fff;padding:56px 0 64px}
+.portada h1{font-size:clamp(2rem,4.5vw,3rem);line-height:1.15;margin:0 0 14px;letter-spacing:-.02em;max-width:760px}
+.portada p{font-size:1.15rem;max-width:640px;color:#d6ece0;margin:0 0 26px}
+.boton{display:inline-block;background:var(--ambar);color:var(--verde);font-weight:700;text-decoration:none;
+  padding:13px 22px;border-radius:10px;border:0;cursor:pointer;font-size:1rem}
+.boton:hover{background:#f0b65a;color:var(--verde)}
+.boton.secundario{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5);margin-left:8px}
+
+/* Secciones y tarjetas */
+section.bloque{padding:48px 0}
+h2.titulo-seccion{font-size:1.6rem;margin:0 0 6px;letter-spacing:-.01em}
+p.sub{color:var(--gris);margin:0 0 24px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.tarjeta{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radio);padding:22px;
+  text-decoration:none;color:var(--tinta);display:block;transition:transform .15s,box-shadow .15s}
+.tarjeta:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(15,61,46,.10);color:var(--tinta)}
+.tarjeta .etiqueta{display:inline-block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--verde2);background:var(--menta);padding:3px 9px;border-radius:99px;margin-bottom:10px}
+.tarjeta h3{margin:0 0 8px;font-size:1.15rem;line-height:1.3}
+.tarjeta p{margin:0;color:var(--gris);font-size:.95rem}
+
+/* Artículos */
+.articulo{max-width:740px;margin:0 auto;padding:40px 20px 56px}
+.miga{font-size:.88rem;color:var(--gris);margin-bottom:14px}
+.miga a{color:var(--gris)}
+.articulo h1{font-size:clamp(1.8rem,4vw,2.4rem);line-height:1.2;margin:0 0 12px;letter-spacing:-.02em}
+.meta{color:var(--gris);font-size:.9rem;margin-bottom:28px;border-bottom:1px solid var(--linea);padding-bottom:16px}
+.articulo h2{font-size:1.4rem;margin:36px 0 10px;line-height:1.3}
+.articulo h3{font-size:1.12rem;margin:24px 0 8px}
+.articulo table{width:100%;border-collapse:collapse;margin:18px 0;font-size:.95rem;background:#fff}
+.articulo th,.articulo td{border:1px solid var(--linea);padding:9px 11px;text-align:left}
+.articulo th{background:var(--menta)}
+.caja{background:var(--menta);border-left:4px solid var(--verde2);padding:14px 18px;border-radius:8px;margin:22px 0}
+.caja.aviso{background:#fdf3e2;border-color:var(--ambar)}
+.caja p:last-child{margin-bottom:0}
+.resumen{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:16px 20px;margin:0 0 28px}
+.resumen strong{display:block;margin-bottom:6px}
+.resumen ul{margin:0;padding-left:20px}
+
+/* Calculadoras */
+.calc{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:24px;margin:24px 0;box-shadow:0 4px 18px rgba(15,61,46,.06)}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.campo label{display:block;font-weight:600;font-size:.92rem;margin-bottom:6px}
+.campo small{display:block;color:var(--gris);font-size:.8rem;margin-top:4px}
+.campo input,.campo select{width:100%;padding:11px 12px;border:1.5px solid var(--linea);border-radius:9px;font-size:1rem;background:#fcfdfb;font-family:inherit}
+.campo input:focus,.campo select:focus{outline:none;border-color:var(--verde2);box-shadow:0 0 0 3px rgba(31,122,85,.15)}
+.check{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:.95rem}
+.resultado{margin-top:22px;display:none}
+.resultado.visible{display:block}
+.cifra-grande{background:var(--verde);color:#fff;border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.cifra-grande span{display:block;font-size:.9rem;color:#bfe3cf}
+.cifra-grande strong{font-size:2rem;letter-spacing:-.02em}
+.desglose{width:100%;border-collapse:collapse;font-size:.95rem}
+.desglose td{padding:9px 6px;border-bottom:1px solid var(--linea)}
+.desglose td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.desglose tr.total td{border-top:2px solid var(--verde);font-weight:800}
+.nota{font-size:.85rem;color:var(--gris);margin-top:12px}
+
+/* Espacio publicitario (se mantiene vacío hasta tener AdSense) */
+.anuncio{margin:28px 0;min-height:0}
+
+/* Formularios */
+form.contacto{display:grid;gap:14px;max-width:560px}
+form.contacto input,form.contacto textarea{width:100%;padding:11px 12px;border:1.5px solid var(--linea);border-radius:9px;font:inherit}
+form.contacto textarea{min-height:150px}
+.oculto{position:absolute;left:-9999px}
+
+/* Pie */
+.pie{background:#0b2c21;color:#b9d4c6;padding:36px 0 26px;margin-top:40px;font-size:.92rem}
+.pie .contenedor{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px}
+.pie a{color:#e2f1e9;text-decoration:none;display:block;padding:3px 0}
+.pie a:hover{text-decoration:underline;color:#fff}
+.pie h4{color:#fff;margin:0 0 8px;font-size:.95rem}
+.pie .legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.12);padding-top:16px;font-size:.82rem;color:#8fb3a2}
+
+@media (max-width:640px){
+  body{font-size:16px}
+  .boton.secundario{margin:10px 0 0}
+  .cabecera .contenedor{padding:10px 20px}
+  .cabecera{position:static}
+}
+
+/* Recuadro de Aplicativo en Red */
+.promo{background:linear-gradient(135deg,#0f3d2e 0%,#1f7a55 100%);color:#fff;border-radius:var(--radio);padding:22px 24px;margin:32px 0}
+.promo h3{margin:6px 0 8px;font-size:1.2rem;color:#fff}
+.promo p{color:#d6ece0;margin:0 0 16px}
+.promo strong{color:#fff}
+.promo-etiqueta{display:inline-block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:rgba(255,255,255,.15);color:#9fe0bf;padding:3px 9px;border-radius:99px}

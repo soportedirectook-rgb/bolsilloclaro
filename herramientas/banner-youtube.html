@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{width:2560px;height:1440px;overflow:hidden;font-family:"Inter","Segoe UI",system-ui,sans-serif}
+#b{position:relative;width:2560px;height:1440px;background:radial-gradient(ellipse at 30% 40%,#1d6b4c 0%,#13513a 35%,#0f3d2e 70%,#0b3125 100%);overflow:hidden}
+svg{position:absolute;inset:0}
+.bloque{position:absolute;left:507px;top:508px;width:1546px;height:423px;display:flex;align-items:center;justify-content:center;gap:64px}
+.logo{width:250px;height:250px;border-radius:52px;background:linear-gradient(160deg,#f6c063 0%,#e8a33d 55%,#d98e28 100%);display:grid;place-items:center;box-shadow:0 18px 50px rgba(0,0,0,.35), inset 0 3px 0 rgba(255,255,255,.35);flex:none}
+.logo span{font-size:190px;font-weight:900;color:#0f3d2e;line-height:1;margin-top:-6px}
+.txt h1{font-size:156px;font-weight:900;color:#fff;letter-spacing:-5px;line-height:1}
+.txt p{font-size:46px;white-space:nowrap;color:#9fe0bf;margin-top:26px;font-weight:500}
+.txt .url{font-size:52px;color:#e8a33d;margin-top:20px;font-weight:700}
+.guia{position:absolute;border:4px dashed rgba(255,80,80,.9)}
+</style></head><body><div id="b">
+<svg viewBox="0 0 2560 1440">
+  <defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe0bf" stop-opacity=".22"/><stop offset="1" stop-color="#9fe0bf" stop-opacity="0"/></linearGradient></defs>
+  <!-- ola de fondo -->
+  <path d="M0 520 C 600 300, 1200 900, 2560 420 L2560 0 L0 0Z" fill="#0b3125" opacity=".55"/>
+  <!-- gráfica ascendente -->
+  <path d="M120 1330 L520 1230 L820 1280 L1180 1150 L1500 1190 L1900 1070 L2300 900 L2300 1440 L120 1440Z" fill="url(#area)"/>
+  <path d="M120 1330 L520 1230 L820 1280 L1180 1150 L1500 1190 L1900 1070 L2300 900" stroke="#9fe0bf" stroke-width="7" fill="none" opacity=".7" stroke-linejoin="round"/>
+  <g fill="#9fe0bf" opacity=".9"><circle cx="520" cy="1230" r="14"/><circle cx="820" cy="1280" r="14"/><circle cx="1180" cy="1150" r="14"/><circle cx="1500" cy="1190" r="14"/><circle cx="1900" cy="1070" r="14"/><circle cx="2300" cy="900" r="18"/></g>
+  <!-- monedas tenues -->
+  <g fill="none" stroke="#9fe0bf" stroke-opacity=".16" stroke-width="5" font-family="Arial" font-weight="900">
+    <circle cx="2180" cy="1140" r="110"/><circle cx="2180" cy="1140" r="88"/><text x="2180" y="1180" text-anchor="middle" font-size="110" fill="#9fe0bf" fill-opacity=".14" stroke="none">$</text>
+    <circle cx="2420" cy="900" r="80"/><text x="2420" y="930" text-anchor="middle" font-size="80" fill="#9fe0bf" fill-opacity=".14" stroke="none">$</text>
+    
+    <circle cx="2250" cy="230" r="95"/><text x="2250" y="263" text-anchor="middle" font-size="95" fill="#9fe0bf" fill-opacity=".12" stroke="none">$</text>
+    <circle cx="380" cy="260" r="70"/><text x="380" y="285" text-anchor="middle" font-size="70" fill="#9fe0bf" fill-opacity=".12" stroke="none">$</text>
+  </g>
+  <!-- cristales -->
+  <g opacity=".55">
+    <path d="M60 560 L240 460 L330 640 L180 760Z" fill="#5cc597" opacity=".45"/>
+    <path d="M240 460 L330 640 L420 520Z" fill="#9fe0bf" opacity=".35"/>
+    <path d="M20 900 L170 840 L230 1000 L90 1060Z" fill="#3f9e76" opacity=".45"/>
+    <path d="M2360 1260 L2500 1180 L2560 1340 L2440 1440 L2340 1400Z" fill="#5cc597" opacity=".35"/>
+    <path d="M140 140 L230 90 L270 190Z" fill="#9fe0bf" opacity=".4"/>
+  </g>
+</svg>
+<div class="bloque">
+  <div class="logo"><span>$</span></div>
+  <div class="txt"><h1>Bolsillo Claro</h1><p>Tus cuentas de dinero, claras y sin letras chiquitas</p><div class="url">bolsilloclaro.net</div></div>
+</div>
+<div class="guia" id="guia" style="display:none;left:507px;top:508px;width:1546px;height:423px"></div>
+</div></body></html>

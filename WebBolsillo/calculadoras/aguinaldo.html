@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de aguinaldo 2026 con ISR (México) | Bolsillo Claro</title>
+<meta name="description" content="Calcula tu aguinaldo 2026: monto bruto, parte exenta de ISR (30 UMA = $3,519.30), retención por los dos métodos legales y neto a recibir.">
+<link rel="canonical" href="https://bolsilloclaro.net/calculadoras/aguinaldo.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calculadora de aguinaldo 2026 con ISR (México)">
+<meta property="og:description" content="Calcula tu aguinaldo 2026: monto bruto, parte exenta de ISR (30 UMA = $3,519.30), retención por los dos métodos legales y neto a recibir.">
+<meta property="og:url" content="https://bolsilloclaro.net/calculadoras/aguinaldo.html">
+<meta property="og:site_name" content="Bolsillo Claro">
+<meta property="og:locale" content="es_MX">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/estilos.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"¿Cuándo me tienen que pagar el aguinaldo?","acceptedAnswer":{"@type":"Answer","text":"A más tardar el 20 de diciembre, según el artículo 87 de la Ley Federal del Trabajo."}},
+{"@type":"Question","name":"¿Cuánto aguinaldo está exento de ISR en 2026?","acceptedAnswer":{"@type":"Answer","text":"Hasta 30 UMA diarias: $3,519.30 con la UMA 2026 de $117.31."}},
+{"@type":"Question","name":"¿Me toca aguinaldo si renuncié?","acceptedAnswer":{"@type":"Answer","text":"Sí, la parte proporcional a los días trabajados en el año, incluida en el finiquito."}}]}</script>
+<!-- ADSENSE: cuando tengas tu ID, quita estas marcas de comentario y pon tu ca-pub
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+-->
+</head>
+<body>
+<header class="cabecera">
+  <div class="contenedor">
+    <a class="logo" href="/"><span class="logo-marca">$</span><span>Bolsillo<span class="claro">Claro</span></span></a>
+    <nav class="menu" aria-label="Principal"><a href="/">Inicio</a><a href="/calculadoras/aguinaldo.html" class="activo">Aguinaldo</a><a href="/calculadoras/sueldo-neto.html">Sueldo neto</a><a href="/calculadoras/ahorro.html">Ahorro</a><a href="/guias/">Guías</a></nav>
+  </div>
+</header>
+<main>
+<div class="articulo">
+  <div class="miga"><a href="/">Inicio</a> › Calculadoras</div>
+  <h1>Calculadora de aguinaldo 2026 con ISR</h1>
+  <div class="meta">Actualizada: 26 de noviembre de 2026 · UMA 2026 y tarifa ISR del Anexo 8 de la RMF 2026</div>
+  <p>Calcula cuánto aguinaldo te corresponde por ley, qué parte está libre de impuestos y cuánto ISR te pueden retener. Te mostramos los dos métodos que puede usar tu patrón, para que sepas en qué rango debe quedar tu pago.</p>
+
+  <form class="calc" id="form-aguinaldo">
+    <div class="campos">
+      <div class="campo"><label for="tipo">Tu sueldo es</label>
+        <select id="tipo"><option value="mensual">Mensual (bruto)</option><option value="diario">Diario</option></select></div>
+      <div class="campo"><label for="sueldo">Monto del sueldo ($)</label>
+        <input id="sueldo" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 12000" required>
+        <small>Antes de impuestos, como viene en tu contrato.</small></div>
+      <div class="campo"><label for="dias">Días de aguinaldo</label>
+        <input id="dias" type="number" min="1" step="1" value="15" required>
+        <small>La ley marca mínimo 15; tu empresa puede dar más.</small></div>
+      <div class="campo"><label for="trabajados">Días trabajados en 2026</label>
+        <input id="trabajados" type="number" min="1" max="365" step="1" value="365" required>
+        <small>Si entraste este año, pon los días desde tu ingreso.</small></div>
+    </div>
+    <p id="error" class="nota" role="alert"></p>
+    <button class="boton" type="submit">Calcular mi aguinaldo</button>
+
+    <div class="resultado" id="resultado" aria-live="polite">
+      <div class="cifra-grande"><span>Recibirías aproximadamente</span><strong id="neto">$0.00</strong></div>
+      <table class="desglose">
+        <tr><td>Salario diario</td><td id="r-diario"></td></tr>
+        <tr><td>Aguinaldo bruto</td><td id="r-bruto"></td></tr>
+        <tr><td>Parte exenta (30 UMA = $3,519.30)</td><td id="r-exento"></td></tr>
+        <tr><td>Parte gravada</td><td id="r-gravado"></td></tr>
+        <tr><td>ISR · método art. 96 LISR</td><td id="r-isr96"></td></tr>
+        <tr><td>ISR · método art. 174 RLISR</td><td id="r-isr174"></td></tr>
+        <tr class="total"><td>Neto con método art. 96</td><td id="r-neto96"></td></tr>
+        <tr class="total"><td>Neto con método art. 174</td><td id="r-neto174"></td></tr>
+      </table>
+      <p class="nota">La cifra grande usa el método que te retiene menos. Tu patrón elige el método; los dos son legales. Es una estimación: no considera subsidio para el empleo ni otras percepciones del mes.</p>
+    </div>
+  </form>
+
+  <div class="anuncio"></div>
+
+  <h2>Cómo hace la cuenta esta calculadora</h2>
+  <ol>
+    <li><strong>Salario diario.</strong> Si das tu sueldo mensual, lo dividimos entre 30.</li>
+    <li><strong>Aguinaldo bruto.</strong> Salario diario × días de aguinaldo × (días trabajados ÷ 365).</li>
+    <li><strong>Parte exenta.</strong> Hasta 30 veces la UMA diaria no paga ISR. Con la UMA 2026 de $117.31, son $3,519.30.</li>
+    <li><strong>ISR de la parte gravada.</strong> Lo calculamos con los dos procedimientos permitidos (ver abajo).</li>
+  </ol>
+
+  <h2>¿Por qué hay dos métodos de ISR?</h2>
+  <p><strong>Método del artículo 96 de la Ley del ISR.</strong> El patrón suma la parte gravada del aguinaldo a tu sueldo del mes y calcula el impuesto de todo junto. La diferencia contra el ISR de tu sueldo normal es lo que se retiene por el aguinaldo. Como la suma te sube de renglón en la tarifa, a veces la retención sale más alta.</p>
+  <p><strong>Método del artículo 174 del Reglamento.</strong> En lugar de sumar todo de golpe, reparte el aguinaldo gravado como si lo cobraras a lo largo del año, obtiene una tasa y la aplica. Con sueldos bajos o medios suele resultar en menos retención; con sueldos altos los dos se parecen.</p>
+  <div class="caja"><p><strong>Tip de quien ha hecho nóminas:</strong> si te retuvieron de más, no lo pierdes. En tu declaración anual se recalcula todo el impuesto del año y, si pagaste de más, puedes pedir el saldo a favor.</p></div>
+
+  <h2>Preguntas frecuentes</h2>
+  <h3>¿Cuándo me tienen que pagar el aguinaldo?</h3>
+  <p>A más tardar el 20 de diciembre, según el artículo 87 de la Ley Federal del Trabajo.</p>
+  <h3>¿Me toca aguinaldo si renuncié o me despidieron?</h3>
+  <p>Sí. Te corresponde la parte proporcional a los días que trabajaste en el año, y debe venir incluida en tu finiquito.</p>
+  <h3>¿Si gano el salario mínimo también me quitan ISR?</h3>
+  <p>El salario mínimo en sí no paga ISR, pero si tu aguinaldo supera los $3,519.30, la parte que exceda sí es gravable. Con montos chicos la retención es muy baja.</p>
+
+  <aside class="promo">
+  <span class="promo-etiqueta">Para patrones y contadores</span>
+  <h3>¿Calculas aguinaldos o nóminas de muchos trabajadores?</h3>
+  <p>Nuestras calculadoras resuelven un caso a la vez. Si llevas la nómina de una empresa, en <strong>Aplicativo en Red</strong> cargas los datos de toda tu plantilla y obtienes los cálculos de todos tus trabajadores de una sola vez.</p>
+  <a class="boton" href="https://aplicativoenred.netlify.app" target="_blank" rel="noopener">Conocer Aplicativo en Red</a>
+</aside>
+  <h2>Sigue leyendo</h2><div class="rejilla">
+<a class="tarjeta" href="/guias/aguinaldo-2026.html"><span class="etiqueta">Guía</span><h3>Aguinaldo 2026: cuánto te toca, cuándo te lo pagan y cuánto ISR te quitan</h3></a>
+<a class="tarjeta" href="/guias/que-hacer-con-el-aguinaldo.html"><span class="etiqueta">Guía</span><h3>Qué hacer con tu aguinaldo para no llegar en ceros a la cuesta de enero</h3></a>
+</div>
+</div>
+</main>
+<footer class="pie">
+  <div class="contenedor">
+    <div>
+      <h4>Bolsillo Claro</h4>
+      <p>Calculadoras y guías de finanzas personales para México, explicadas sin rodeos.</p>
+    </div>
+    <div>
+      <h4>Calculadoras</h4>
+      <a href="/calculadoras/aguinaldo.html">Aguinaldo 2026</a>
+      <a href="/calculadoras/sueldo-neto.html">Sueldo neto 2026</a>
+      <a href="/calculadoras/ahorro.html">Ahorro e interés compuesto</a>
+    </div>
+    <div>
+      <h4>Sitio</h4>
+      <a href="/acerca.html">Acerca de</a>
+      <a href="/contacto.html">Contacto</a>
+      <a href="/privacidad.html">Aviso de privacidad y cookies</a>
+      <a href="/aviso-legal.html">Aviso legal</a>
+    </div>
+    <div>
+      <h4>Síguenos</h4>
+      <a href="https://www.facebook.com/profile.php?id=61597091157291" target="_blank" rel="noopener">Facebook</a>
+      <a href="https://www.instagram.com/bolsillo_claro" target="_blank" rel="noopener">Instagram · @bolsillo_claro</a>
+      <a href="https://www.tiktok.com/@bolsillo.claro7" target="_blank" rel="noopener">TikTok · @bolsillo.claro7</a>
+      <a href="https://www.youtube.com/@Bolsillo_Claro" target="_blank" rel="noopener">YouTube · @Bolsillo_Claro</a>
+    </div>
+    <p class="legal">La información de este sitio es educativa y no constituye asesoría fiscal, legal ni de inversión. Los cálculos son estimaciones con los parámetros vigentes en 2026. © 2026 Bolsillo Claro.</p>
+  </div>
+</footer>
+<script src="/js/fiscal2026.js"></script>
+<script>
+function calcularAguinaldo(e){
+  if(e) e.preventDefault();
+  var tipo = document.getElementById('tipo').value;
+  var sueldo = num('sueldo'), dias = num('dias'), trab = Math.min(num('trabajados'),365);
+  if(sueldo<=0 || dias<=0 || trab<=0){ alertaCampos(); return; }
+  var diario = tipo==='mensual' ? sueldo/30 : sueldo;
+  var bruto = diario*dias*trab/365;
+  var exento = Math.min(bruto, FISCAL.aguinaldoExentoUMA*FISCAL.umaDiaria);
+  var gravado = bruto-exento;
+  var ordinario = diario*30.4;
+  var isr96 = isrMensual(ordinario+gravado)-isrMensual(ordinario);
+  var prop = gravado/365*30.4;
+  var dif = isrMensual(ordinario+prop)-isrMensual(ordinario);
+  var isr174 = prop>0 ? gravado*(dif/prop) : 0;
+  var menor = Math.min(isr96,isr174);
+  document.getElementById('neto').textContent = pesos(bruto-menor);
+  document.getElementById('r-diario').textContent = pesos(diario);
+  document.getElementById('r-bruto').textContent = pesos(bruto);
+  document.getElementById('r-exento').textContent = pesos(exento);
+  document.getElementById('r-gravado').textContent = pesos(gravado);
+  document.getElementById('r-isr96').textContent = pesos(isr96);
+  document.getElementById('r-isr174').textContent = pesos(isr174);
+  document.getElementById('r-neto96').textContent = pesos(bruto-isr96);
+  document.getElementById('r-neto174').textContent = pesos(bruto-isr174);
+  document.getElementById('resultado').classList.add('visible');
+}
+function alertaCampos(){ document.getElementById('error').textContent='Revisa que todos los campos tengan un número mayor a cero.'; }
+document.getElementById('form-aguinaldo').addEventListener('submit', calcularAguinaldo);
+</script>
+</body>
+</html>

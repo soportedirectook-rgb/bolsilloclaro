@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:"Inter","Segoe UI",system-ui,sans-serif}
+#lienzo{position:relative;width:1080px;height:1920px;background:linear-gradient(170deg,#0f3d2e 0%,#165c43 55%,#1f7a55 100%);color:#fff;overflow:hidden}
+svg#escenario{position:absolute;inset:0}
+.marca{position:absolute;top:80px;left:80px;display:flex;align-items:center;gap:20px;font-weight:800;font-size:50px;z-index:3}
+.marca .m{width:70px;height:70px;border-radius:18px;background:#e8a33d;color:#0f3d2e;display:grid;place-items:center;font-weight:900;font-size:46px}
+.marca .c{color:#9fe0bf}
+.caja{position:absolute;left:70px;right:70px;top:250px;opacity:0;z-index:3}
+.globo{background:#fff;color:#14211b;font-size:56px;line-height:1.25;font-weight:700;padding:44px 50px;border-radius:44px;box-shadow:0 18px 40px rgba(0,0,0,.25);position:relative}
+.globo::after{content:"";position:absolute;bottom:-34px;width:0;height:0;border:24px solid transparent;border-top:36px solid #fff}
+.villano .globo{background:#ffe3e3}.villano .globo::after{right:200px;border-top-color:#ffe3e3}
+.heroe .globo::after{left:200px}
+.tarjeta{background:#fff;color:#14211b;border-radius:44px;padding:52px 56px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.tarjeta h3{font-size:72px;line-height:1.1;margin-bottom:28px;letter-spacing:-2px}
+.tarjeta li{font-size:50px;line-height:1.3;margin:0 0 22px 0;list-style:none;padding-left:72px;position:relative;color:#2f3b35}
+.tarjeta li::before{position:absolute;left:0;top:0;font-weight:900}
+.si li::before{content:"✓";color:#1f9d55}.no li::before{content:"✗";color:#e3364a}
+.fila{display:flex;justify-content:space-between;align-items:center;font-size:54px;padding:16px 0;border-bottom:2px solid #e8ece9}
+.fila b{font-variant-numeric:tabular-nums}
+.total{font-size:60px;font-weight:900;color:#c92a3a;border-bottom:0;padding-top:24px}
+.grande{font-size:120px;font-weight:900;letter-spacing:-3px;color:#1f7a55;font-variant-numeric:tabular-nums;line-height:1}
+.nota{font-size:40px;color:#5b665f;margin-top:16px}
+.cta{text-align:center}
+.cta h2{font-size:92px;line-height:1.06;font-weight:900;letter-spacing:-3px}
+.cta .boton{display:inline-block;margin-top:44px;background:#e8a33d;color:#0f3d2e;font-weight:900;font-size:66px;padding:36px 60px;border-radius:30px}
+.cta p{font-size:50px;margin-top:40px;color:#d6ece0}
+.pie{position:absolute;bottom:56px;left:80px;right:80px;font-size:30px;color:#9fc7b3;z-index:3}
+.barra{position:absolute;left:0;bottom:0;height:14px;background:#e8a33d;z-index:3}
+</style></head>
+<body><div id="lienzo">
+  <div class="marca"><span class="m">$</span><span>Bolsillo<span class="c">Claro</span></span></div>
+  <svg id="escenario" viewBox="0 0 1080 1920"></svg>
+
+  <div class="caja villano" id="e1"><div class="globo">¡Llévatelo hoy a <b>18 meses sin intereses</b>! Total… ¡ni se siente! 😈</div></div>
+  <div class="caja heroe" id="e2"><div class="globo">¡Espera! Los meses sin intereses <b>no son dinero extra</b>: es tu sueldo de los próximos meses, ya gastado.</div></div>
+  <div class="caja" id="e3"><div class="tarjeta"><h3>Haz la cuenta</h3>
+    <div class="fila"><span>Pantalla</span><b>$12,000</b></div>
+    <div class="fila"><span>A 12 meses sin intereses</span><b>÷ 12</b></div>
+    <div style="margin-top:30px" class="grande" id="contador">$0</div>
+    <div class="nota">al mes… durante todo 2027</div></div></div>
+  <div class="caja" id="e4"><div class="tarjeta"><h3>Y se van sumando</h3>
+    <div class="fila"><span>Pantalla</span><b>$1,000</b></div>
+    <div class="fila"><span>Celular</span><b>$800</b></div>
+    <div class="fila"><span>Ropa de fin de año</span><b>$500</b></div>
+    <div class="fila total"><span>Cada mes</span><b>$2,300</b></div>
+    <div class="nota">Comprometidos antes de que llegue tu quincena.</div></div></div>
+  <div class="caja villano" id="e5"><div class="globo">Y si te atrasas en un solo pago… ¡puedes perder el beneficio y pagar intereses y comisiones! 😈</div></div>
+  <div class="caja" id="e6"><div class="tarjeta si"><h3>Cuándo <span style="color:#1f9d55">SÍ</span> conviene</h3><ul>
+    <li>Es algo que ibas a comprar de todos modos.</li>
+    <li>La mensualidad cabe en tu presupuesto.</li>
+    <li>Pagas puntual cada mes.</li></ul></div></div>
+  <div class="caja" id="e7"><div class="tarjeta no"><h3>Cuándo <span style="color:#e3364a">NO</span></h3><ul>
+    <li>Es un gusto que no planeabas.</li>
+    <li>Ya cargas otras compras a meses.</li>
+    <li>No sabes cuánto pagas al mes en total.</li></ul></div></div>
+  <div class="caja cta" id="e8"><h2>Antes de pasar la tarjeta, haz cuentas</h2><span class="boton">bolsilloclaro.net</span><p>Síguenos para más finanzas sanas 💚</p></div>
+
+  <div class="pie">Contenido educativo. Revisa siempre las condiciones de tu banco.</div>
+  <div class="barra" id="barra"></div>
+</div>
+<script src="personajes.js"></script>
+<script src="personajes-muse.js"></script>
+<script>
+const DUR=57, svg=document.getElementById('escenario');
+const cer=crearCerdito(svg,60,1110,1.25), mon=crearMonedita(svg,330,1170,1.1), tar=crearTarjetita(svg,540,1120,1.2);
+const cl=x=>Math.min(Math.max(x,0),1), ease=x=>1-Math.pow(1-cl(x),3);
+const E=[["e1",0.3,6],["e2",6.3,12],["e3",12.3,20],["e4",20.3,28],["e5",28.3,36],["e6",36.3,43],["e7",43.3,50],["e8",50.3,57]];
+function ver(id,a,b,t){const el=document.getElementById(id);const o=Math.min(ease((t-a)/.45), b>=DUR?1:cl((b-t)/.3));el.style.opacity=(t>=a&&t<=b)?o:0;el.style.transform=`translateY(${(1-ease((t-a)/.45))*40}px) scale(${.97+.03*ease((t-a)/.45)})`;}
+function vis(p,on){p.g.style.display=on?'':'none';}
+function render(t){
+  E.forEach(([id,a,b])=>ver(id,a,b,t));
+  const k=ease((t-13.5)/2); document.getElementById('contador').textContent='$'+Math.round(1000*k).toLocaleString('es-MX');
+  // Tarjetita: escenas 1, 5 (y asoma en 7)
+  const tOn=(t<6.3)||(t>=28&&t<36.3)||(t>=43&&t<50.3);
+  vis(tar,tOn);
+  if(tOn){ const ini=t<6.3?0:(t<36.3?28:43); tar.x=(t>=43)?590:540;
+    animarMascota(tar,t,{entra:ease((t-ini)/.6), habla:(t<6&&t>0.3)||(t>=28.3&&t<36), sale:(t<6.3?cl((t-5.8)/.5):(t<36.3?cl((t-35.8)/.5):0))}); }
+  // Cerdito: desde 6 hasta el final
+  const cOn=t>=6; vis(cer,cOn);
+  if(cOn){ cer.x = (t>=28&&t<36.3)||(t>=43&&t<50.3)?30:(t>=50.3?60:280);
+    animarMascota(cer,t,{entra:ease((t-6)/.6), habla:(t>=6.3&&t<12)||(t>=36.3&&t<43), saluda:t>=50.5, salto:t>=50.5}); }
+  // Monedita: cuentas (12-28) y cierre
+  const mOn=(t>=12&&t<28.3)||t>=50.3; vis(mon,mOn);
+  if(mOn){ mon.x = 600; mon.y=1170;
+    animarMascota(mon,t,{entra:ease((t-(t>=50.3?50.3:12))/.6), habla:(t>=12.3&&t<28), saluda:t>=50.8, salto:t>=50.8}); }
+  // cuando cerdito está solo en 12-28 lo movemos a la izquierda
+  if(t>=12&&t<28.3){ cer.x=50; animarMascota(cer,t,{}); }
+  document.getElementById('barra').style.width=(t/DUR*100)+'%';
+}
+render(0);
+</script></body></html>

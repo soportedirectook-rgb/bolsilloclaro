@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:"Inter","Segoe UI",system-ui,sans-serif}
+#lienzo{position:relative;width:1080px;height:1920px;background:linear-gradient(170deg,#0f3d2e 0%,#165c43 55%,#1f7a55 100%);color:#fff;overflow:hidden}
+svg#escenario{position:absolute;inset:0}
+.marca{position:absolute;top:80px;left:80px;display:flex;align-items:center;gap:20px;font-weight:800;font-size:50px;z-index:3}
+.marca .m{width:70px;height:70px;border-radius:18px;background:#e8a33d;color:#0f3d2e;display:grid;place-items:center;font-weight:900;font-size:46px}
+.marca .c{color:#9fe0bf}
+.globo{position:absolute;max-width:780px;background:#fff;color:#14211b;font-size:54px;line-height:1.25;font-weight:700;padding:40px 46px;border-radius:44px;opacity:0;z-index:3;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.globo::after{content:"";position:absolute;bottom:-34px;width:0;height:0;border:24px solid transparent;border-top:36px solid #fff}
+#g1{right:60px;top:360px;background:#f3e8ff}#g1::after{right:160px;border-top-color:#f3e8ff}
+#g2{right:60px;top:330px}#g2::after{right:150px}
+.tarjeta{position:absolute;left:70px;right:70px;top:250px;background:#fff;color:#14211b;border-radius:44px;padding:52px 56px;opacity:0;z-index:3}
+.tarjeta h3{font-size:74px;line-height:1.1;margin-bottom:26px;letter-spacing:-2px}
+.tarjeta li{font-size:48px;line-height:1.3;margin:0 0 20px 0;list-style:none;padding-left:70px;position:relative;color:#2f3b35}
+.tarjeta li::before{position:absolute;left:0;top:0;font-weight:900}
+#si li::before{content:"✓";color:#1f9d55}
+#no li::before{content:"✗";color:#e3364a}
+.cta{position:absolute;top:300px;left:70px;right:70px;text-align:center;opacity:0;z-index:3}
+.cta h2{font-size:96px;line-height:1.05;font-weight:900;letter-spacing:-3px}
+.cta .boton{display:inline-block;margin-top:46px;background:#e8a33d;color:#0f3d2e;font-weight:900;font-size:66px;padding:36px 60px;border-radius:30px}
+.pie{position:absolute;bottom:56px;left:80px;right:80px;font-size:30px;color:#9fc7b3;z-index:3}
+.barra{position:absolute;left:0;bottom:0;height:14px;background:#e8a33d;z-index:3}
+</style></head>
+<body><div id="lienzo">
+  <div class="marca"><span class="m">$</span><span>Bolsillo<span class="c">Claro</span></span></div>
+  <svg id="escenario" viewBox="0 0 1080 1920"></svg>
+  <div class="globo" id="g1">¡Llévatelo hoy a <b>18 meses sin intereses</b>! 😈</div>
+  <div class="globo" id="g2">Ojo, Beto: los meses sin intereses <b>no son dinero extra</b>. Es tu sueldo de 2027 ya comprometido.</div>
+  <div class="tarjeta" id="si"><h3>Cuándo <span style="color:#1f9d55">SÍ</span> conviene</h3><ul>
+    <li>Es algo que ibas a comprar de todos modos.</li>
+    <li>La mensualidad cabe en tu presupuesto.</li>
+    <li>Pagas puntual cada mes.</li></ul></div>
+  <div class="tarjeta" id="no"><h3>Cuándo <span style="color:#e3364a">NO</span></h3><ul>
+    <li>Es un gusto que no planeabas.</li>
+    <li>Ya cargas otras compras a meses.</li>
+    <li>Si te atrasas, puedes perder el beneficio y pagar intereses y comisiones.</li></ul></div>
+  <div class="cta" id="cta"><h2>Haz cuentas antes de pasar la tarjeta</h2><span class="boton">bolsilloclaro.net</span></div>
+  <div class="pie">Contenido educativo. Revisa siempre las condiciones de tu banco.</div>
+  <div class="barra" id="barra"></div>
+</div>
+<script src="personajes.js"></script>
+<script>
+const DUR=21, svg=document.getElementById('escenario');
+const beto=crearPersonaje(svg,'beto',70,960,1.0);
+const clara=crearPersonaje(svg,'clara',600,960,1.0);
+const tj=crearTarjeton(svg,560,980,1.25);
+const pz=crearPesito(svg,280,1050,1.25);
+const cl=x=>Math.min(Math.max(x,0),1), ease=x=>1-Math.pow(1-cl(x),3);
+function ver(id,a,b,t){const el=document.getElementById(id);const o=Math.min(ease((t-a)/.4), b>=DUR?1:cl((b-t)/.3));el.style.opacity=(t>=a&&t<=b)?o:0;el.style.transform=`translateY(${(1-ease((t-a)/.4))*40}px)`;}
+function render(t){
+  ver('g1',0.4,4,t); ver('g2',4.4,8.5,t); ver('si',8.5,13.5,t); ver('no',13.5,18,t); ver('cta',18,21,t);
+  const tarjetas=(t>=8.5&&t<18);
+  // Beto
+  beto.s=tarjetas?0.62:1.0; beto.x=tarjetas?80:70; beto.y=tarjetas?1350:960;
+  beto.g.style.opacity = t<18?1:0;
+  animarPersonaje(beto,t,{entra:1, emocion: t<4?'feliz':(t<8.5?'preocupado':'normal'), habla:false});
+  // Clara entra en 4
+  clara.s=tarjetas?0.62:1.0; clara.x=tarjetas?700:600; clara.y=tarjetas?1350:960;
+  clara.g.style.opacity = (t>=4&&t<18)?1:0;
+  animarPersonaje(clara,t,{entra:ease((t-4)/.7), habla:(t>=4.4&&t<8.5), emocion:t>=8.5?'feliz':'normal'});
+  // Tarjetón: 0-4 grande; sale en 4; reaparece chico en "NO"
+  if(t<4.6){ tj.x=560; tj.y=980; tj.s=1.25; tj.g.style.display=''; animarMascota(tj,t,{entra:ease(t/.6), habla:t>=0.4&&t<4, sale:cl((t-4)/.6)}); }
+  else if(t>=13.5&&t<18){ tj.x=385; tj.y=1420; tj.s=0.62; tj.g.style.display=''; animarMascota(tj,t,{entra:ease((t-13.5)/.6), habla:false}); }
+  else tj.g.style.display='none';
+  // Pesito al final
+  if(t>=18){ pz.g.style.display=''; animarMascota(pz,t,{entra:ease((t-18)/.6), saluda:true, salto:true}); } else pz.g.style.display='none';
+  document.getElementById('barra').style.width=(t/DUR*100)+'%';
+}
+render(0);
+</script></body></html>

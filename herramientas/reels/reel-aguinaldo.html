@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:"Inter","Segoe UI",system-ui,sans-serif}
+#lienzo{position:relative;width:1080px;height:1920px;background:linear-gradient(165deg,#0f3d2e 0%,#165c43 60%,#1f7a55 100%);color:#fff}
+.escena{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 90px;opacity:0}
+.marca{position:absolute;top:90px;left:90px;display:flex;align-items:center;gap:22px;font-weight:800;font-size:52px}
+.marca .m{width:74px;height:74px;border-radius:18px;background:#e8a33d;color:#0f3d2e;display:grid;place-items:center;font-weight:900;font-size:50px}
+.marca .c{color:#9fe0bf}
+h1{font-size:112px;line-height:1.05;letter-spacing:-3px;font-weight:900}
+h2{font-size:84px;line-height:1.1;letter-spacing:-2px;font-weight:850}
+p{font-size:54px;line-height:1.35;color:#d6ece0;margin-top:34px}
+.amb{color:#e8a33d}
+.tarjeta{background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.18);border-radius:36px;padding:46px 50px;margin-top:28px}
+.fila{display:flex;justify-content:space-between;font-size:52px;padding:14px 0}
+.fila b{font-variant-numeric:tabular-nums}
+.grande{font-size:150px;font-weight:900;letter-spacing:-4px;color:#e8a33d;font-variant-numeric:tabular-nums}
+.boton{display:inline-block;background:#e8a33d;color:#0f3d2e;font-weight:900;font-size:64px;padding:38px 56px;border-radius:30px;margin-top:50px}
+.pie{position:absolute;bottom:110px;left:90px;right:90px;font-size:34px;color:#9fc7b3}
+.barra{position:absolute;left:0;bottom:0;height:14px;background:#e8a33d}
+</style></head>
+<body><div id="lienzo">
+  <div class="marca"><span class="m">$</span><span>Bolsillo<span class="c">Claro</span></span></div>
+
+  <div class="escena" id="e1"><h1>¿Ya sabes cuánto te toca de <span class="amb">aguinaldo</span>?</h1><p>Y cuánto te va a quitar el ISR 👇</p></div>
+
+  <div class="escena" id="e2"><h2>Lo que dice la ley</h2>
+    <div class="tarjeta"><div class="fila"><span>Mínimo</span><b>15 días de salario</b></div>
+    <div class="fila"><span>Fecha límite</span><b>20 de diciembre</b></div>
+    <div class="fila"><span>Libre de ISR</span><b class="amb">$3,519.30</b></div></div></div>
+
+  <div class="escena" id="e3"><h2>Ejemplo: sueldo de $12,000 al mes</h2>
+    <div class="grande" id="contador">$0</div><p>de aguinaldo bruto (15 días)</p></div>
+
+  <div class="escena" id="e4"><h2>¿Cuánto ISR te retienen?</h2>
+    <div class="tarjeta"><div class="fila"><span>Método art. 174</span><b>$269.90</b></div>
+    <div class="fila"><span>Método art. 96</span><b>$374.48</b></div></div>
+    <p>Tu empresa elige el método. Los dos son legales.</p></div>
+
+  <div class="escena" id="e5"><h1>Calcula el tuyo <span class="amb">gratis</span></h1>
+    <p>Sin registro. Con tablas de ISR 2026.</p><div><span class="boton">bolsilloclaro.net</span></div></div>
+
+  <div class="pie" id="pie">Estimación educativa con UMA y tarifa ISR 2026.</div>
+  <div class="barra" id="barra"></div>
+</div>
+<script>
+const DUR=16, esc=[["e1",0,3.2],["e2",3.2,6.8],["e3",6.8,10.2],["e4",10.2,13.4],["e5",13.4,16]];
+const ease=x=>1-Math.pow(1-Math.min(Math.max(x,0),1),3);
+function render(t){
+  for(const [id,a,b] of esc){
+    const el=document.getElementById(id);
+    const fin=(b===DUR)?1:Math.min(1,(b-t)/0.35), ini=ease((t-a)/0.45);
+    const vis=(t>=a&&t<b+0.0001);
+    el.style.opacity=vis?Math.min(ini,fin):0;
+    el.style.transform=`translateY(${(1-ini)*60}px)`;
+  }
+  const k=ease((t-7.1)/1.8);
+  document.getElementById('contador').textContent='$'+Math.round(6000*k).toLocaleString('es-MX');
+  document.getElementById('barra').style.width=(t/DUR*100)+'%';
+  const s=1+0.04*Math.sin(Math.max(0,t-14)*4);
+  document.querySelector('.boton').style.transform=`scale(${t>14?s:1})`;
+}
+render(0);
+</script></body></html>

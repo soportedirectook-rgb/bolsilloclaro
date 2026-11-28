@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de ahorro e interés compuesto (México 2026) | Bolsillo Claro</title>
+<meta name="description" content="Calcula cuánto crece tu ahorro con interés compuesto, aportaciones mensuales y la retención de ISR sobre intereses 2026 (0.90%).">
+<link rel="canonical" href="https://bolsilloclaro.net/calculadoras/ahorro.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calculadora de ahorro e interés compuesto (México 2026)">
+<meta property="og:description" content="Calcula cuánto crece tu ahorro con interés compuesto, aportaciones mensuales y la retención de ISR sobre intereses 2026 (0.90%).">
+<meta property="og:url" content="https://bolsilloclaro.net/calculadoras/ahorro.html">
+<meta property="og:site_name" content="Bolsillo Claro">
+<meta property="og:locale" content="es_MX">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/estilos.css">
+
+<!-- ADSENSE: cuando tengas tu ID, quita estas marcas de comentario y pon tu ca-pub
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+-->
+</head>
+<body>
+<header class="cabecera">
+  <div class="contenedor">
+    <a class="logo" href="/"><span class="logo-marca">$</span><span>Bolsillo<span class="claro">Claro</span></span></a>
+    <nav class="menu" aria-label="Principal"><a href="/">Inicio</a><a href="/calculadoras/aguinaldo.html">Aguinaldo</a><a href="/calculadoras/sueldo-neto.html">Sueldo neto</a><a href="/calculadoras/ahorro.html" class="activo">Ahorro</a><a href="/guias/">Guías</a></nav>
+  </div>
+</header>
+<main>
+<div class="articulo">
+  <div class="miga"><a href="/">Inicio</a> › Calculadoras</div>
+  <h1>Calculadora de ahorro e interés compuesto</h1>
+  <div class="meta">Actualizada: 26 de noviembre de 2026 · Incluye la retención de ISR sobre intereses de 2026 (0.90% anual)</div>
+  <p>Descubre cuánto puede crecer tu dinero si lo dejas trabajando en una cuenta o inversión con rendimiento. Pon lo que tienes hoy, lo que puedes ahorrar cada mes y la tasa anual que te ofrecen.</p>
+
+  <form class="calc" id="form-ahorro">
+    <div class="campos">
+      <div class="campo"><label for="capital">Monto inicial ($)</label><input id="capital" type="number" min="0" step="0.01" value="10000"></div>
+      <div class="campo"><label for="aporte">Ahorro mensual ($)</label><input id="aporte" type="number" min="0" step="0.01" value="1000"></div>
+      <div class="campo"><label for="tasa">Tasa anual (%)</label><input id="tasa" type="number" min="0" step="0.01" value="9">
+        <small>Usa la GAT nominal o tasa anual que publica la institución.</small></div>
+      <div class="campo"><label for="anios">Plazo (años)</label><input id="anios" type="number" min="1" max="50" step="1" value="5"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="retencion" checked> Aplicar retención provisional de ISR (0.90% anual sobre el capital)</label>
+    <p id="error" class="nota" role="alert"></p>
+    <button class="boton" type="submit">Calcular</button>
+
+    <div class="resultado" id="resultado" aria-live="polite">
+      <div class="cifra-grande"><span>Tendrías al final del plazo</span><strong id="final">$0.00</strong></div>
+      <table class="desglose">
+        <tr><td>Total que aportaste</td><td id="r-aportado"></td></tr>
+        <tr><td>Intereses generados</td><td id="r-intereses"></td></tr>
+        <tr><td>ISR retenido</td><td id="r-retenido"></td></tr>
+        <tr class="total"><td>Saldo final</td><td id="r-final"></td></tr>
+      </table>
+      <div style="overflow-x:auto"><table class="desglose" id="tabla" style="margin-top:16px"></table></div>
+      <p class="nota">Supone capitalización mensual, tasa fija durante todo el plazo y ahorro depositado al final de cada mes. Las tasas reales cambian con el tiempo. No considera inflación.</p>
+    </div>
+  </form>
+
+  <div class="anuncio"></div>
+
+  <h2>Qué es el interés compuesto</h2>
+  <p>Cuando tu dinero genera intereses y esos intereses se quedan en la cuenta, el siguiente mes ganas intereses sobre una cantidad mayor. Ese efecto bola de nieve es el interés compuesto. En plazos cortos casi no se nota; en plazos de 5, 10 o 20 años es lo que más pesa.</p>
+  <h2>La retención de ISR en 2026</h2>
+  <p>En 2026 bancos, SOFIPOs y casas de bolsa retienen de forma provisional 0.90% anual sobre el capital que te genera intereses (en 2025 era 0.50%). Es un pago anticipado: en tu declaración anual se calcula el impuesto real sobre tus intereses reales y, si te retuvieron de más, puede salirte saldo a favor.</p>
+  <div class="caja aviso"><p><strong>Antes de elegir dónde ahorrar</strong>, revisa que la institución esté autorizada y supervisada por la CNBV y cuánto protege su seguro de depósitos. Te lo explicamos en <a href="/guias/sofipos.html">nuestra guía de SOFIPOs</a>.</p></div>
+
+  <h2>Sigue leyendo</h2><div class="rejilla">
+  <a class="tarjeta" href="/guias/interes-compuesto-gat.html"><span class="etiqueta">Guía</span><h3>GAT nominal, GAT real e interés compuesto: cómo comparar rendimientos</h3></a>
+  <a class="tarjeta" href="/guias/sofipos.html"><span class="etiqueta">Guía</span><h3>SOFIPOs: qué son, qué tan seguras son y cómo elegir una</h3></a>
+  </div>
+</div>
+</main>
+<footer class="pie">
+  <div class="contenedor">
+    <div>
+      <h4>Bolsillo Claro</h4>
+      <p>Calculadoras y guías de finanzas personales para México, explicadas sin rodeos.</p>
+    </div>
+    <div>
+      <h4>Calculadoras</h4>
+      <a href="/calculadoras/aguinaldo.html">Aguinaldo 2026</a>
+      <a href="/calculadoras/sueldo-neto.html">Sueldo neto 2026</a>
+      <a href="/calculadoras/ahorro.html">Ahorro e interés compuesto</a>
+    </div>
+    <div>
+      <h4>Sitio</h4>
+      <a href="/acerca.html">Acerca de</a>
+      <a href="/contacto.html">Contacto</a>
+      <a href="/privacidad.html">Aviso de privacidad y cookies</a>
+      <a href="/aviso-legal.html">Aviso legal</a>
+    </div>
+    <div>
+      <h4>Síguenos</h4>
+      <a href="https://www.facebook.com/profile.php?id=61597091157291" target="_blank" rel="noopener">Facebook</a>
+      <a href="https://www.instagram.com/bolsillo_claro" target="_blank" rel="noopener">Instagram · @bolsillo_claro</a>
+      <a href="https://www.tiktok.com/@bolsillo.claro7" target="_blank" rel="noopener">TikTok · @bolsillo.claro7</a>
+      <a href="https://www.youtube.com/@Bolsillo_Claro" target="_blank" rel="noopener">YouTube · @Bolsillo_Claro</a>
+    </div>
+    <p class="legal">La información de este sitio es educativa y no constituye asesoría fiscal, legal ni de inversión. Los cálculos son estimaciones con los parámetros vigentes en 2026. © 2026 Bolsillo Claro.</p>
+  </div>
+</footer>
+<script src="/js/fiscal2026.js"></script>
+<script>
+document.getElementById('form-ahorro').addEventListener('submit', function(e){
+  e.preventDefault();
+  var cap = num('capital'), apo = num('aporte'), tasa = num('tasa')/100, anios = Math.round(num('anios'));
+  var ret = document.getElementById('retencion').checked;
+  if((cap<=0 && apo<=0) || tasa<0 || anios<=0){ document.getElementById('error').textContent='Escribe un monto inicial o un ahorro mensual, la tasa y el plazo.'; return; }
+  document.getElementById('error').textContent='';
+  if(anios>50) anios=50;
+  var saldo = cap, aportado = cap, intereses = 0, retenido = 0, filas = '';
+  for(var a=1; a<=anios; a++){
+    for(var m=0; m<12; m++){
+      var interes = saldo*tasa/12;
+      var r = ret ? Math.min(interes, saldo*FISCAL.retencionIntereses/12) : 0;
+      saldo += interes - r + apo; aportado += apo; intereses += interes; retenido += r;
+    }
+    filas += '<tr><td>Año '+a+'</td><td>'+pesos(aportado)+'</td><td>'+pesos(intereses-retenido)+'</td><td>'+pesos(saldo)+'</td></tr>';
+  }
+  document.getElementById('final').textContent = pesos(saldo);
+  document.getElementById('r-aportado').textContent = pesos(aportado);
+  document.getElementById('r-intereses').textContent = pesos(intereses);
+  document.getElementById('r-retenido').textContent = '-' + pesos(retenido);
+  document.getElementById('r-final').textContent = pesos(saldo);
+  document.getElementById('tabla').innerHTML = '<tr><th>Periodo</th><th>Aportado</th><th>Intereses netos</th><th>Saldo</th></tr>'+filas;
+  document.getElementById('resultado').classList.add('visible');
+});
+</script>
+</body>
+</html>

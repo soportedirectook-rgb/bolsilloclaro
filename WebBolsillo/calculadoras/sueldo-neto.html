@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de sueldo neto 2026 (ISR, subsidio e IMSS) | Bolsillo Claro</title>
+<meta name="description" content="Calcula tu sueldo neto mensual y quincenal 2026 en México: ISR con la tarifa del Anexo 8, subsidio para el empleo y cuota obrera del IMSS.">
+<link rel="canonical" href="https://bolsilloclaro.net/calculadoras/sueldo-neto.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calculadora de sueldo neto 2026 (ISR, subsidio e IMSS)">
+<meta property="og:description" content="Calcula tu sueldo neto mensual y quincenal 2026 en México: ISR con la tarifa del Anexo 8, subsidio para el empleo y cuota obrera del IMSS.">
+<meta property="og:url" content="https://bolsilloclaro.net/calculadoras/sueldo-neto.html">
+<meta property="og:site_name" content="Bolsillo Claro">
+<meta property="og:locale" content="es_MX">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/estilos.css">
+
+<!-- ADSENSE: cuando tengas tu ID, quita estas marcas de comentario y pon tu ca-pub
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+-->
+</head>
+<body>
+<header class="cabecera">
+  <div class="contenedor">
+    <a class="logo" href="/"><span class="logo-marca">$</span><span>Bolsillo<span class="claro">Claro</span></span></a>
+    <nav class="menu" aria-label="Principal"><a href="/">Inicio</a><a href="/calculadoras/aguinaldo.html">Aguinaldo</a><a href="/calculadoras/sueldo-neto.html" class="activo">Sueldo neto</a><a href="/calculadoras/ahorro.html">Ahorro</a><a href="/guias/">Guías</a></nav>
+  </div>
+</header>
+<main>
+<div class="articulo">
+  <div class="miga"><a href="/">Inicio</a> › Calculadoras</div>
+  <h1>Calculadora de sueldo neto 2026: ISR, subsidio e IMSS</h1>
+  <div class="meta">Actualizada: 26 de noviembre de 2026 · Tarifa ISR mensual 2026, subsidio para el empleo 2026 y cuotas IMSS del trabajador</div>
+  <p>Escribe tu sueldo mensual bruto y te decimos cuánto te debería llegar realmente después de ISR e IMSS. Sirve para revisar tu recibo de nómina o para comparar una oferta de trabajo.</p>
+
+  <form class="calc" id="form-sueldo">
+    <div class="campos">
+      <div class="campo"><label for="mensual">Sueldo mensual bruto ($)</label>
+        <input id="mensual" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 18000" required>
+        <small>El que aparece en tu contrato, antes de descuentos.</small></div>
+    </div>
+    <label class="check"><input type="checkbox" id="imss" checked> Descontar cuota obrera del IMSS (trabajador asalariado registrado)</label>
+    <p id="error" class="nota" role="alert"></p>
+    <button class="boton" type="submit">Calcular sueldo neto</button>
+
+    <div class="resultado" id="resultado" aria-live="polite">
+      <div class="cifra-grande"><span>Sueldo neto mensual estimado</span><strong id="neto">$0.00</strong></div>
+      <p class="caja" id="msg-min" style="display:none">Con el salario mínimo no se retiene ISR y el patrón cubre tu cuota del IMSS.</p>
+      <table class="desglose">
+        <tr><td>Sueldo bruto</td><td id="r-bruto"></td></tr>
+        <tr><td>ISR según tarifa mensual</td><td id="r-isr"></td></tr>
+        <tr><td>Subsidio para el empleo</td><td id="r-sub"></td></tr>
+        <tr><td>Cuota obrera IMSS</td><td id="r-imss"></td></tr>
+        <tr class="total"><td>Neto al mes</td><td id="r-neto"></td></tr>
+        <tr><td>Neto por quincena</td><td id="r-quincena"></td></tr>
+        <tr><td>Porcentaje total de descuentos</td><td id="r-tasa"></td></tr>
+      </table>
+      <p class="nota">Estimación para un trabajador con prestaciones mínimas de ley (factor de integración 1.0493). No incluye Infonavit, Fonacot, caja de ahorro, pensión alimenticia ni otras deducciones particulares.</p>
+    </div>
+  </form>
+
+  <div class="anuncio"></div>
+
+  <h2>Qué se descuenta de tu sueldo</h2>
+  <h3>1. ISR</h3>
+  <p>Tu patrón retiene el impuesto con la tarifa mensual del artículo 96 de la Ley del ISR. Busca el renglón donde cae tu sueldo, resta el límite inferior, multiplica el excedente por el porcentaje y le suma la cuota fija. Por ejemplo, con $30,000 al mes el ISR es de unos $4,519.65.</p>
+  <h3>2. Subsidio para el empleo</h3>
+  <p>Si ganas hasta $11,492.66 al mes, en 2026 se te resta un subsidio de hasta $535.65 del ISR (15.02% de la UMA mensual). Desde 2024 el subsidio solo reduce el impuesto: ya no se entrega como dinero adicional cuando es mayor que el ISR.</p>
+  <h3>3. IMSS (cuota obrera)</h3>
+  <p>Es tu aportación a la seguridad social: enfermedad y maternidad, invalidez y vida, y cesantía y vejez. Se calcula sobre tu salario base de cotización (tu salario diario integrado con prestaciones) y suele rondar entre 2.4% y 2.8% de tu sueldo.</p>
+
+  <h2>Tarifa mensual de ISR 2026</h2>
+  <table>
+    <tr><th>Límite inferior</th><th>Cuota fija</th><th>% sobre excedente</th></tr>
+    <tr><td>$0.01</td><td>$0.00</td><td>1.92%</td></tr>
+    <tr><td>$844.60</td><td>$16.22</td><td>6.40%</td></tr>
+    <tr><td>$7,168.52</td><td>$420.95</td><td>10.88%</td></tr>
+    <tr><td>$12,598.03</td><td>$1,011.68</td><td>16.00%</td></tr>
+    <tr><td>$14,644.65</td><td>$1,339.14</td><td>17.92%</td></tr>
+    <tr><td>$17,533.64</td><td>$1,856.84</td><td>21.36%</td></tr>
+    <tr><td>$35,362.84</td><td>$5,665.16</td><td>23.52%</td></tr>
+    <tr><td>$55,736.69</td><td>$10,457.09</td><td>30.00%</td></tr>
+    <tr><td>$106,410.51</td><td>$25,659.23</td><td>32.00%</td></tr>
+    <tr><td>$141,880.67</td><td>$37,009.69</td><td>34.00%</td></tr>
+    <tr><td>$425,642.00</td><td>$133,488.54</td><td>35.00%</td></tr>
+  </table>
+  <p class="nota">Fuente: Anexo 8 de la Resolución Miscelánea Fiscal 2026, publicado en el DOF el 28 de diciembre de 2025.</p>
+
+  <h2>Sigue leyendo</h2><div class="rejilla">
+  <a class="tarjeta" href="/guias/recibo-de-nomina.html"><span class="etiqueta">Guía</span><h3>Cómo leer tu recibo de nómina sin perderte</h3></a>
+  <a class="tarjeta" href="/calculadoras/aguinaldo.html"><span class="etiqueta">Calculadora</span><h3>Calcula tu aguinaldo 2026</h3></a>
+  </div>
+</div>
+</main>
+<footer class="pie">
+  <div class="contenedor">
+    <div>
+      <h4>Bolsillo Claro</h4>
+      <p>Calculadoras y guías de finanzas personales para México, explicadas sin rodeos.</p>
+    </div>
+    <div>
+      <h4>Calculadoras</h4>
+      <a href="/calculadoras/aguinaldo.html">Aguinaldo 2026</a>
+      <a href="/calculadoras/sueldo-neto.html">Sueldo neto 2026</a>
+      <a href="/calculadoras/ahorro.html">Ahorro e interés compuesto</a>
+    </div>
+    <div>
+      <h4>Sitio</h4>
+      <a href="/acerca.html">Acerca de</a>
+      <a href="/contacto.html">Contacto</a>
+      <a href="/privacidad.html">Aviso de privacidad y cookies</a>
+      <a href="/aviso-legal.html">Aviso legal</a>
+    </div>
+    <div>
+      <h4>Síguenos</h4>
+      <a href="https://www.facebook.com/profile.php?id=61597091157291" target="_blank" rel="noopener">Facebook</a>
+      <a href="https://www.instagram.com/bolsillo_claro" target="_blank" rel="noopener">Instagram · @bolsillo_claro</a>
+      <a href="https://www.tiktok.com/@bolsillo.claro7" target="_blank" rel="noopener">TikTok · @bolsillo.claro7</a>
+      <a href="https://www.youtube.com/@Bolsillo_Claro" target="_blank" rel="noopener">YouTube · @Bolsillo_Claro</a>
+    </div>
+    <p class="legal">La información de este sitio es educativa y no constituye asesoría fiscal, legal ni de inversión. Los cálculos son estimaciones con los parámetros vigentes en 2026. © 2026 Bolsillo Claro.</p>
+  </div>
+</footer>
+<script src="/js/fiscal2026.js"></script>
+<script>
+document.getElementById('form-sueldo').addEventListener('submit', function(e){
+  e.preventDefault();
+  var m = num('mensual');
+  if(m<=0){ document.getElementById('error').textContent='Escribe tu sueldo mensual bruto.'; return; }
+  document.getElementById('error').textContent='';
+  var diario = m/30;
+  var minimo = diario <= FISCAL.salarioMinimo + 0.005;
+  var isr = isrMensual(m);
+  var subsidio = (m <= FISCAL.subsidioLimite) ? Math.min(FISCAL.subsidioMensual, isr) : 0;
+  var isrNeto = minimo ? 0 : isr - subsidio;
+  var imss = 0;
+  if(!minimo && document.getElementById('imss').checked){
+    var sbc = Math.min(diario*FISCAL.factorIntegracion, FISCAL.topeSBC_UMA*FISCAL.umaDiaria);
+    imss = sbc*30.4*FISCAL.imssObreroFijo + Math.max(0, sbc-3*FISCAL.umaDiaria)*30.4*FISCAL.imssObreroExcedente;
+  }
+  var neto = m - isrNeto - imss;
+  document.getElementById('neto').textContent = pesos(neto);
+  document.getElementById('r-bruto').textContent = pesos(m);
+  document.getElementById('r-isr').textContent = '-' + pesos(minimo?0:isr);
+  document.getElementById('r-sub').textContent = '+' + pesos(minimo?0:subsidio);
+  document.getElementById('r-imss').textContent = '-' + pesos(imss);
+  document.getElementById('r-neto').textContent = pesos(neto);
+  document.getElementById('r-quincena').textContent = pesos(neto/2);
+  document.getElementById('r-tasa').textContent = (m>0 ? ((isrNeto+imss)/m*100).toFixed(2) : '0.00') + ' %';
+  document.getElementById('msg-min').style.display = minimo ? 'block' : 'none';
+  document.getElementById('resultado').classList.add('visible');
+});
+</script>
+</body>
+</html>
