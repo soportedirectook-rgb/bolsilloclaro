@@ -5,10 +5,9 @@ SITIO = "Bolsillo Claro"
 URL_BASE = "https://bolsilloclaro.net"
 ACTUALIZADO = "26 de noviembre de 2026"
 
-# Cuando AdSense te dé tu código, reemplaza ca-pub-XXXXXXXXXXXXXXXX y quita los comentarios.
-ADSENSE = """<!-- ADSENSE: cuando tengas tu ID, quita estas marcas de comentario y pon tu ca-pub
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
--->"""
+# Google AdSense (cuenta soportedirecto, editor pub-6805796411477463)
+ADSENSE = """<meta name="google-adsense-account" content="ca-pub-6805796411477463">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6805796411477463" crossorigin="anonymous"></script>"""
 
 MENU = [
     ("/", "Inicio", "inicio"),

@@ -153,7 +153,8 @@ escribir("/404.html", pagina("Página no encontrada", "La página que buscas no 
     """<div class="articulo"><h1>No encontramos esta página</h1><p>Puede que haya cambiado de dirección. Prueba desde el <a href="/">inicio</a> o revisa las <a href="/guias/">guías</a>.</p></div>"""))
 
 # favicon, robots, sitemap
-escribir("/favicon.svg", """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#e8a33d"/><text x="32" y="45" font-family="Arial,Helvetica,sans-serif" font-size="40" font-weight="900" text-anchor="middle" fill="#0f3d2e">$</text></svg>""")
+# favicon.svg: es el diseño propio del usuario; no se regenera.
+escribir("/ads.txt", "google.com, pub-6805796411477463, DIRECT, f08c47fec0942fa0\n")
 escribir("/robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {URL_BASE}/sitemap.xml\n")
 urls = "".join(f"  <url><loc>{URL_BASE}{p}</loc><lastmod>2026-11-26</lastmod></url>\n" for p in sorted(paginas))
 escribir("/sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
