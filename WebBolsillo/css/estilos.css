@@ -112,3 +112,14 @@ form.contacto textarea{min-height:150px}
 .promo p{color:#d6ece0;margin:0 0 16px}
 .promo strong{color:#fff}
 .promo-etiqueta{display:inline-block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:rgba(255,255,255,.15);color:#9fe0bf;padding:3px 9px;border-radius:99px}
+
+/* Promoción de la app */
+.app-promo{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center;background:var(--blanco);border:1px solid var(--linea);border-radius:22px;padding:30px}
+.app-promo .etiqueta{display:inline-block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--verde2);background:var(--menta);padding:3px 9px;border-radius:99px;margin-bottom:6px}
+.app-promo p{color:var(--gris)}
+.app-lista{margin:0 0 20px;padding-left:20px;color:var(--tinta)}
+.app-lista li{margin:4px 0}
+.app-pronto{display:inline-block;margin-left:12px;font-size:.92rem;font-weight:700;color:var(--gris)}
+.app-capturas{display:flex;gap:14px;justify-content:center}
+.app-capturas img{width:46%;max-width:216px;height:auto;border-radius:18px;border:6px solid var(--tinta);box-shadow:0 14px 30px rgba(15,61,46,.18)}
+@media (max-width:760px){.app-promo{grid-template-columns:1fr;padding:22px}.app-pronto{display:block;margin:10px 0 0}}

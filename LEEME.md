@@ -36,3 +36,10 @@ Los estilos (`WebBolsillo/css/estilos.css`) y los parámetros fiscales
 En `herramientas/plantilla.py`, variable `ADSENSE`: pega tu `ca-pub-...`,
 quita las marcas de comentario y vuelve a generar.
 Cuando tengas dominio propio, cambia `URL_BASE` en el mismo archivo.
+
+## App Bolsillo Claro (carpeta `WebBolsillo/app/`)
+
+Es la versión web de la app de Android. **No se edita aquí**: viene del repositorio privado
+`mis-finanzas-app` (carpeta `www/`) y se copia cada vez que hay versión nueva.
+El aviso de privacidad del sitio (`privacidad.html`) incluye la sección de la app (`#app`),
+que es la dirección que usa Google Play.
