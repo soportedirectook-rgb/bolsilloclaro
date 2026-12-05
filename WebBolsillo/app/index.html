@@ -169,7 +169,7 @@
   .pfGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;width:100%;margin:22px 0 10px}
   .pfGrid.uno{grid-template-columns:minmax(0,1fr)}
   .hexBtn{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;padding:6px 0;color:var(--ink);font-weight:400}
-  .pfCirc{width:128px;height:128px;border-radius:50%;box-sizing:border-box;border:3px solid var(--line);padding:6px;background:var(--card);display:block}.pfCirc.on{border-width:5px}.pfCirc img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+  button:disabled{opacity:.45;cursor:not-allowed}.ajListoBar{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));padding:14px 0 6px;background:linear-gradient(rgba(0,0,0,0),var(--bg) 35%);z-index:5}.pfCirc{width:128px;height:128px;border-radius:50%;box-sizing:border-box;border:3px solid var(--line);padding:6px;background:var(--card);display:block}.pfCirc.on{border-width:5px}.pfCirc img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
   .hexBtn .nm{font-size:17px;font-weight:800}
   .hexBtn .sb{font-size:12px;color:var(--muted);font-weight:700;margin-top:-6px}
   .perSel{display:inline-flex;align-items:center;gap:6px;background:none;color:var(--muted);font-size:14px;font-weight:700;padding:4px 0;border-radius:8px}
@@ -505,6 +505,15 @@
       <button class="ghost" id="notifBtn">Activar avisos del navegador</button>
       <p class="s muted" id="notifTxt"></p>
     </div>
+    <div class="card">
+      <h2>Apariencia</h2>
+      <div class="seg" id="temaSeg" role="radiogroup" aria-label="Modo de visualización">
+        <button type="button" data-tema="auto">Automático</button>
+        <button type="button" data-tema="claro">Claro</button>
+        <button type="button" data-tema="oscuro">Oscuro</button>
+      </div>
+      <p class="s muted" style="margin:8px 0 0">Automático usa el modo de tu celular. Aplica a todos los perfiles.</p>
+    </div>
     <div class="card hidden" id="avisosCard">
       <h2>Que los avisos siempre lleguen</h2>
       <p class="s muted" style="margin:0 0 4px">Android puede frenar los avisos cuando la app está cerrada. Revisa estos puntos una sola vez.</p>
@@ -567,6 +576,7 @@
       <button class="danger" id="wipe" style="width:100%">Borrar los datos de este perfil</button>
     </div>
     <p class="s muted" style="text-align:center" id="verTxt">Bolsillo Claro</p>
+    <div class="ajListoBar"><button class="big" id="ajListo" style="width:100%">Listo</button></div>
   </section>
 
   <!-- PLUS -->
@@ -935,6 +945,13 @@
 </form></dialog>
 
 <!-- Diálogo: administrar perfiles -->
+<dialog id="dBorrarPerfil"><div class="dlg">
+  <h3>Eliminar perfil</h3>
+  <p class="muted" id="pbTxt" style="line-height:1.45"></p>
+  <div id="pbConfWrap"><label for="pbConf">Escribe <b>ELIMINAR</b> para confirmar</label><input id="pbConf" autocomplete="off" autocapitalize="characters"></div>
+  <div class="actions"><button type="button" class="ghost" id="pbCancel">Cancelar</button><button type="button" class="danger" id="pbOk" disabled>Eliminar</button></div>
+</div></dialog>
+
 <dialog id="dPerfiles"><div class="dlg">
   <h3>Mis perfiles</h3>
   <ul class="list" id="pfLista"></ul>
@@ -2540,14 +2557,7 @@
 
     const vacio = !fuentes().length && !S.movs.length;
     const res = A.resultado;
-    if (vacio) {
-      $("#gaugeCard").innerHTML = `<div><h2 style="font-size:18px;font-weight:900;margin:0 0 6px">Empieza aquí</h2>
-        <p class="s muted" style="margin:0 0 12px">Agrega tu nómina y tus pagos fijos para saber si te alcanza cada ${nom}.</p>
-        <div class="actions" style="margin-top:0"><button id="eIng">+ Ingreso</button><button id="eGas" class="ghost">+ Gasto</button></div>
-        <div class="actions" style="margin-top:8px"><button id="eDeu" class="ghost">+ Deuda</button><button id="eNom" class="ghost">Recibo</button></div></div>`;
-      $("#eIng").onclick = () => openRec(null, "ingreso"); $("#eGas").onclick = () => openRec(null, "gasto");
-      $("#eDeu").onclick = () => openDeuda(null); $("#eNom").onclick = openNomina;
-    } else {
+    {
       const total = Math.max(A.ingTot, A.compromisos, 1);
       const C = 502.65;
       const a = C * Math.min(1, A.pagado / total), b = C * Math.min(1 - A.pagado / total, A.falta / total);
@@ -2559,9 +2569,10 @@
         const big = A.pagos.slice().sort((x, y) => y.real - x.real)[0];
         det = big ? `Tu pago más grande: ${big.e.nombre.replace(/ · atrasado$/, "")}, el ${fechaLarga(big.e.fecha)} (${money(big.real)}).` : "Sin pagos programados.";
       } else det = `Entraron ${money0(A.ingTot)} y se fueron ${money0(A.compromisos)}.`;
+      if (vacio) { msg = "Aún no hay movimientos"; det = "Toca Mis ingresos, Mis gastos o Mis deudas para registrar lo que entra y sale."; }
       $("#gaugeCard").innerHTML = `
         <svg width="148" height="148" viewBox="0 0 200 200" role="img" aria-label="Pagado ${money0(A.pagado)}, falta ${money0(A.falta)}, ${res >= 0 ? "libre " + money0(res) : "faltan " + money0(-res)}" style="flex-shrink:0">
-          <circle cx="100" cy="100" r="80" fill="none" stroke="${res >= 0 ? "var(--in-soft)" : "var(--out-soft)"}" stroke-width="22"/>
+          <circle cx="100" cy="100" r="80" fill="none" stroke="${vacio ? "var(--line)" : res >= 0 ? "var(--in-soft)" : "var(--out-soft)"}" stroke-width="22"/>
           <circle cx="100" cy="100" r="80" fill="none" stroke="var(--out)" stroke-width="22" stroke-dasharray="${a} ${C}" transform="rotate(-90 100 100)"/>
           <circle cx="100" cy="100" r="80" fill="none" stroke="var(--out-mid)" stroke-width="22" stroke-dasharray="${b} ${C}" stroke-dashoffset="${-a}" transform="rotate(-90 100 100)"/>
           <text x="100" y="92" text-anchor="middle" font-size="17" font-weight="700" fill="var(--muted)" font-family="Nunito,system-ui">${res >= 0 ? "Libre" : "Falta"}</text>
@@ -2570,13 +2581,13 @@
         <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
           <div style="font-size:18px;font-weight:800;line-height:1.25">${esc(msg)}</div>
           <div class="s muted" style="line-height:1.4">${esc(det)}</div>
-          <div class="leyenda"><span><i style="background:var(--out)"></i>Ya pagado</span><span><i style="background:var(--out-mid)"></i>Falta pagar</span><span><i style="background:var(--in-mid)"></i>Libre</span></div>
+          <div class="leyenda${vacio ? " hidden" : ""}"><span><i style="background:var(--out)"></i>Ya pagado</span><span><i style="background:var(--out-mid)"></i>Falta pagar</span><span><i style="background:var(--in-mid)"></i>Libre</span></div>
         </div>
-        <button class="histBtn" id="histBtn" aria-label="Ver mi historial" style="top:auto;bottom:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>`;
+        <button class="histBtn${vacio ? " hidden" : ""}" id="histBtn" aria-label="Ver mi historial" style="top:auto;bottom:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>`;
       $("#histBtn").onclick = () => irA("hist", "inicio");
     }
-    $("#tilesRow").classList.toggle("hidden", vacio);
-    $("#salidaBox").classList.toggle("hidden", vacio);
+    $("#tilesRow").classList.remove("hidden");
+    $("#salidaBox").classList.remove("hidden");
     $("#tIngV").textContent = money0(A.ingTot);
     $("#tPagV").textContent = money0(A.gastosTot);
     $("#tDeuV").textContent = money0(A.deudasTot);
@@ -3139,23 +3150,56 @@
   });
   function openPerfiles() {
     $("#pfLista").innerHTML = REG.lista.map((p) => `<li><div class="t" style="flex:1">${esc(p.nombre)}${p.id === REG.activo ? ' <span class="pill">En uso</span>' : ""}</div>
-      <span style="display:flex;gap:6px"><button class="ghost small" data-pfr="${p.id}">Renombrar</button>${REG.lista.length > 1 ? `<button class="danger small" data-pfd="${p.id}">Eliminar</button>` : ""}</span></li>`).join("");
+      <span style="display:flex;gap:6px"><button class="ghost small" data-pfr="${p.id}">Renombrar</button><button class="danger small" data-pfd="${p.id}">Eliminar</button></span></li>`).join("");
     $$("[data-pfr]").forEach((b) => (b.onclick = () => {
       const p = REG.lista.find((x) => x.id === b.dataset.pfr);
       const n = (prompt("Nuevo nombre del perfil", p.nombre) || "").trim().slice(0, 24);
       if (n) { p.nombre = n; guardarReg(); renderPerfil(); if (vista === "perfiles") renderPerfilesHome(); openPerfiles(); }
     }));
-    $$("[data-pfd]").forEach((b) => (b.onclick = () => {
-      const p = REG.lista.find((x) => x.id === b.dataset.pfd);
-      if (!confirm(`¿Eliminar el perfil «${p.nombre}» y todos sus datos?`) || !confirm("Confirma de nuevo: esto no se puede deshacer. Haz un respaldo antes si lo necesitas.")) return;
-      localStorage.removeItem(keyDe(p.id));
-      REG.lista = REG.lista.filter((x) => x.id !== p.id);
-      if (REG.activo === p.id) { REG.activo = REG.lista[0].id; guardarReg(); location.reload(); return; }
-      guardarReg(); renderPerfil(); if (vista === "perfiles") renderPerfilesHome(); openPerfiles();
-    }));
+    $$("[data-pfd]").forEach((b) => (b.onclick = () => abrirBorrarPerfil(b.dataset.pfd)));
     if (!$("#dPerfiles").open) $("#dPerfiles").showModal();
   }
   $("#pfCerrar").onclick = () => $("#dPerfiles").close();
+  let pfBorrarId = null;
+  function abrirBorrarPerfil(id) {
+    const p = REG.lista.find((x) => x.id === id); if (!p) return;
+    pfBorrarId = id;
+    const unico = REG.lista.length === 1;
+    $("#pbTxt").innerHTML = unico
+      ? `«${esc(p.nombre)}» es tu único perfil. Para empezar de cero, usa <b>Borrar los datos de este perfil</b> en Ajustes.`
+      : `Se borrarán el perfil <b>${esc(p.nombre)}</b> y todos sus ingresos, gastos y deudas. No se puede deshacer; si lo necesitas, haz un respaldo antes.`;
+    $("#pbConfWrap").classList.toggle("hidden", unico);
+    $("#pbOk").classList.toggle("hidden", unico);
+    $("#pbConf").value = ""; $("#pbOk").disabled = true;
+    $("#dBorrarPerfil").showModal();
+  }
+  $("#pbConf").oninput = () => ($("#pbOk").disabled = $("#pbConf").value.trim().toUpperCase() !== "ELIMINAR");
+  $("#pbCancel").onclick = () => $("#dBorrarPerfil").close();
+  $("#pbOk").onclick = () => {
+    const p = REG.lista.find((x) => x.id === pfBorrarId); if (!p || REG.lista.length < 2) return;
+    try { localStorage.removeItem(keyDe(p.id)); } catch {}
+    REG.lista = REG.lista.filter((x) => x.id !== p.id);
+    $("#dBorrarPerfil").close();
+    if (REG.activo === p.id) { REG.activo = REG.lista[0].id; guardarReg(); try { sessionStorage.removeItem("mf_entrar"); } catch {} location.reload(); return; }
+    guardarReg(); renderPerfil(); if (vista === "perfiles") renderPerfilesHome(); openPerfiles();
+  };
+  $("#ajListo").onclick = () => irA("inicio");
+  // ---------- Apariencia: automático, claro u oscuro (para todos los perfiles) ----------
+  function aplicarTema(t) {
+    for (const sh of document.styleSheets) {
+      let reglas; try { reglas = sh.cssRules; } catch { continue; }
+      for (const r of reglas) {
+        if (!r.media) continue;
+        if (r.__orig == null) { if (!/prefers-color-scheme:\s*dark/.test(r.media.mediaText)) continue; r.__orig = r.media.mediaText; }
+        r.media.mediaText = t === "oscuro" ? "all" : t === "claro" ? "not all" : r.__orig;
+      }
+    }
+    document.documentElement.style.colorScheme = t === "oscuro" ? "dark" : t === "claro" ? "light" : "";
+    $$("#temaSeg button").forEach((b) => { b.classList.toggle("on", b.dataset.tema === t); b.setAttribute("aria-checked", String(b.dataset.tema === t)); });
+  }
+  let temaSel = "auto"; try { temaSel = localStorage.getItem("bolsillo_tema") || "auto"; } catch {}
+  aplicarTema(temaSel);
+  $$("#temaSeg button").forEach((b) => (b.onclick = () => { temaSel = b.dataset.tema; try { localStorage.setItem("bolsillo_tema", temaSel); } catch {} aplicarTema(temaSel); }));
   $("#perfNomOk").onclick = () => {
     const n = $("#perfNom").value.trim().slice(0, 24); if (!n) return;
     perfilActivo().nombre = n; guardarReg(); renderPerfil(); $("#perfNomOk").textContent = "✓ Guardado"; setTimeout(() => ($("#perfNomOk").textContent = "Guardar"), 1500);
@@ -3538,7 +3582,7 @@
   else if (nuevoPerfil) {
     irA("ajustes");
     $("#perfNuevo").classList.remove("hidden");
-    $("#perfNuevo").innerHTML = `Creaste el perfil <b>${esc(nuevoPerfil)}</b>. Empieza vacío, con sus propios ingresos, gastos y deudas. Define aquí cómo quieres ver tu dinero.`;
+    $("#perfNuevo").innerHTML = `Creaste el perfil <b>${esc(nuevoPerfil)}</b>. Empieza vacío, con sus propios ingresos, gastos y deudas. Define aquí cómo quieres ver tu dinero y toca «Listo».`;
   } else { irA("inicio"); runCheck(); }
   remindLater(); renderAvisos();
   enviarPendientes().then(cargarRespuestas);
