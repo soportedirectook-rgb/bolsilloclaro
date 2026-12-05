@@ -169,7 +169,7 @@
   .pfGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;width:100%;margin:22px 0 10px}
   .pfGrid.uno{grid-template-columns:minmax(0,1fr)}
   .hexBtn{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;padding:6px 0;color:var(--ink);font-weight:400}
-  .hexBtn svg{width:128px;height:128px;overflow:visible}
+  .pfCirc{width:128px;height:128px;border-radius:50%;box-sizing:border-box;border:3px solid var(--line);padding:6px;background:var(--card);display:block}.pfCirc.on{border-width:5px}.pfCirc img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
   .hexBtn .nm{font-size:17px;font-weight:800}
   .hexBtn .sb{font-size:12px;color:var(--muted);font-weight:700;margin-top:-6px}
   .perSel{display:inline-flex;align-items:center;gap:6px;background:none;color:var(--muted);font-size:14px;font-weight:700;padding:4px 0;border-radius:8px}
@@ -3111,14 +3111,11 @@
     '<circle r="26"/><path d="M0 -14 V14 M-9 -7 C-9 -12 9 -12 9 -6 C9 1 -9 -1 -9 6 C-9 12 9 12 9 7"/>'];
   const COLORES_PF = ["var(--brand)", "var(--in)", "var(--warn)", "var(--out)", "#7C3AED", "#0891B2"];
   function renderPerfilesHome() {
-    const hex = "M0 -58 L50.2 -29 L50.2 29 L0 58 L-50.2 29 L-50.2 -29 Z";
     $("#pfGrid").classList.toggle("uno", REG.lista.length === 1);
     $("#pfGrid").innerHTML = REG.lista.map((p, i) => {
       const on = p.id === REG.activo; const c = COLORES_PF[i % COLORES_PF.length];
       return `<button class="hexBtn" data-pfh="${p.id}" aria-label="Abrir perfil ${esc(p.nombre)}">
-        <svg viewBox="-64 -64 128 128" aria-hidden="true"><defs><clipPath id="hx${i}"><path d="${hex}"/></clipPath></defs><path d="${hex}" fill="${on ? "var(--card)" : "none"}"/>
-        ${p.img ? `<image href="${p.img}" x="-58" y="-58" width="116" height="116" preserveAspectRatio="xMidYMid slice" clip-path="url(#hx${i})"/>` : `<g fill="none" stroke="${c}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">${ICONOS_PF[i % ICONOS_PF.length]}</g>`}
-        <path d="${hex}" fill="none" stroke="${on ? c : "var(--ink)"}" stroke-width="${on ? 6 : 4.5}" stroke-linejoin="round"/></svg>
+        <span class="pfCirc${on ? " on" : ""}" style="${on ? `border-color:${c}` : ""}"><img src="${p.img || "icon-192.png"}" alt=""></span>
         <span class="nm">${esc(p.nombre)}</span>${on ? '<span class="sb">Último que abriste</span>' : ""}</button>`;
     }).join("");
     $$("[data-pfh]").forEach((b) => (b.onclick = () => cambiarPerfil(b.dataset.pfh)));
