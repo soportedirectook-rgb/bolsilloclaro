@@ -42,7 +42,23 @@ inicio = f"""<section class="portada"><div class="contenedor">
   <h1>Tus cuentas de dinero, claras y sin letras chiquitas</h1>
   <p>Calculadoras gratuitas y guías de finanzas personales para México: aguinaldo, sueldo neto, ahorro e impuestos, actualizadas a 2026.</p>
   <a class="boton" href="/calculadoras/aguinaldo.html">Calcula tu aguinaldo 2026</a>
-  <a class="boton secundario" href="/guias/">Ver guías</a>
+  <a class="boton secundario" href="/app/">Usa la app gratis</a>
+</div></section>
+
+<section class="bloque" id="app" ><div class="contenedor">
+  <div class="app-promo">
+    <div class="app-texto">
+      <span class="etiqueta">App gratuita</span>
+      <h2 class="titulo-seccion">Bolsillo Claro: la app para cuidar tu salud financiera</h2>
+      <p>Te recomendamos usarla para saber, cada quincena o cada mes, si tu dinero te alcanza antes de gastarlo. <strong>Es 100&nbsp;% gratis</strong>, no pide cuenta ni tarjeta, y tus datos se quedan en tu teléfono.</p>
+      <p class="app-deuda"><strong>¿Tienes deudas?</strong> Su objetivo es ayudarte a cerrarlas: te dice cuánto puedes abonar, a cuál conviene pagarle primero y cuánto te falta para quedar en cero.</p>
+      <ul class="app-lista"><li>Cuánto te sobra o te falta en tu periodo</li><li>Avisos de cada pago y depósito</li><li>Apartados para los pagos grandes y plan para salir de deudas</li></ul>
+      <a class="boton" href="/app/">Usar la app gratis</a>
+      <a class="boton secundario" href="/guia-app.html">Ver guía de uso</a>
+      <span class="app-pronto">Android: muy pronto en Google Play</span>
+    </div>
+    <div class="app-capturas"><img src="/media/app/guia/03-inicio.webp" width="216" height="432" alt="Pantalla de inicio de la app Bolsillo Claro" loading="lazy"><img src="/media/app/guia/06-deudas.webp" width="216" height="432" alt="Pantalla de deudas de la app" loading="lazy"></div>
+  </div>
 </div></section>
 
 <section class="bloque"><div class="contenedor">
@@ -55,19 +71,6 @@ inicio = f"""<section class="portada"><div class="contenedor">
   </div>
 </div></section>
 
-<section class="bloque" id="app" style="padding-top:8px"><div class="contenedor">
-  <div class="app-promo">
-    <div class="app-texto">
-      <span class="etiqueta">Nueva app</span>
-      <h2 class="titulo-seccion">Bolsillo Claro en tu celular</h2>
-      <p>Te dice cada quincena si te alcanza: registra ingresos, gastos y deudas, recibe recordatorios de cada pago y aparta poco a poco para los pagos grandes. Tus datos se quedan en tu teléfono.</p>
-      <ul class="app-lista"><li>Cuánto te sobra o te falta en tu quincena</li><li>Avisos de pagos y depósitos, aunque la app esté cerrada</li><li>Plan para salir de deudas, con tu recibo de nómina importado</li></ul>
-      <a class="boton" href="/app/">Usar en el navegador</a>
-      <span class="app-pronto">Android: muy pronto en Google Play</span>
-    </div>
-    <div class="app-capturas"><img src="/media/app/inicio.webp" width="216" height="384" alt="Pantalla de inicio de la app Bolsillo Claro" loading="lazy"><img src="/media/app/historial.webp" width="216" height="384" alt="Historial de entradas y salidas en la app" loading="lazy"></div>
-  </div>
-</div></section>
 
 <div class="contenedor"><div class="anuncio"></div></div>
 
@@ -80,6 +83,18 @@ ld = """<script type="application/ld+json">{"@context":"https://schema.org","@ty
 add("/index.html", pagina("Bolsillo Claro: calculadoras y guías de finanzas personales para México",
     "Calculadoras gratuitas de aguinaldo, sueldo neto y ahorro, y guías de finanzas personales para México actualizadas a 2026.",
     "/", inicio, activo="inicio", extra_head=ld))
+
+# Guía de la app
+add("/guia-app.html", pagina("Guía de uso de la app Bolsillo Claro",
+    "Cómo usar la app gratuita Bolsillo Claro paso a paso: perfiles, ingresos, gastos, deudas, apartados e historial.",
+    "/guia-app.html", f"""<div class="articulo guia-app">
+<h1>Guía de uso de la app Bolsillo Claro</h1>
+<p>Bolsillo Claro es una app <strong>gratuita</strong> para que sepas, antes de gastar, si tu dinero te alcanza. Si tienes deudas, está pensada para ayudarte a cerrarlas. No necesitas cuenta: tus datos se guardan solo en tu teléfono. Así se usa, en ocho pasos.</p>
+<ol class="pasos"><li class="paso"><img src="/media/app/guia/01-perfiles.webp" width="216" height="432" alt="Elige o crea tu perfil" loading="lazy"><div><h2>1. Elige o crea tu perfil</h2><p>Al abrir la app ves tus perfiles. Toca uno para entrar o «Agregar perfiles» para llevar por separado, por ejemplo, tus finanzas personales y las de tu familia o negocio.</p></div></li><li class="paso"><img src="/media/app/guia/02-ajustes.webp" width="216" height="432" alt="Ajusta cómo ves tu dinero y toca «Listo»" loading="lazy"><div><h2>2. Ajusta cómo ves tu dinero y toca «Listo»</h2><p>Elige si quieres ver tu dinero por semana, quincena o mes, y si lo que cobras en un periodo se usa para pagar el siguiente. En Apariencia eliges modo claro u oscuro. Cuando termines, toca «Listo».</p></div></li><li class="paso"><img src="/media/app/guia/03-inicio.webp" width="216" height="432" alt="Revisa cómo va tu periodo" loading="lazy"><div><h2>3. Revisa cómo va tu periodo</h2><p>Inicio te dice si te alcanza: cuánto ya pagaste, cuánto te falta pagar o apartar y cuánto queda libre. Cambia de periodo con los botones de fechas y toca el ícono de gráfica para ver tu historial.</p></div></li><li class="paso"><img src="/media/app/guia/04-ingresos.webp" width="216" height="432" alt="Registra lo que te entra" loading="lazy"><div><h2>4. Registra lo que te entra</h2><p>En «Mis ingresos» usa «Ingreso rápido» para algo que te entró hoy, una sola vez, o «Ingreso recurrente» para tu nómina o bonos. Ahí mismo puedes subir tu recibo de nómina para llenar todo automáticamente.</p></div></li><li class="paso"><img src="/media/app/guia/05-gastos.webp" width="216" height="432" alt="Anota tus gastos y márcalos al pagar" loading="lazy"><div><h2>5. Anota tus gastos y márcalos al pagar</h2><p>«Gasto rápido» es para lo de hoy; «Gasto recurrente» para renta, servicios o suscripciones, incluso con días fijos del mes como el 4 y el 20. Toca cada gasto para registrarlo cuando lo pagues.</p></div></li><li class="paso"><img src="/media/app/guia/06-deudas.webp" width="216" height="432" alt="Lleva el control de tus deudas hasta cerrarlas" loading="lazy"><div><h2>6. Lleva el control de tus deudas hasta cerrarlas</h2><p>Registra tus créditos y tarjetas, o importa su tabla de amortización. La app te muestra cuánto debes, cuánto llevas pagado y, con el método Avalancha o Bola de nieve, a cuál conviene abonar primero.</p></div></li><li class="paso"><img src="/media/app/guia/07-apartar.webp" width="216" height="432" alt="Aparta lo que te sobra" loading="lazy"><div><h2>7. Aparta lo que te sobra</h2><p>Si te queda dinero libre, toca «Apartar» en la tarjeta «Me sobra» para guardarlo poco a poco para un pago grande, un ahorro o un abono extra a tu deuda.</p></div></li><li class="paso"><img src="/media/app/guia/08-historial.webp" width="216" height="432" alt="Mira tu avance" loading="lazy"><div><h2>8. Mira tu avance</h2><p>El historial compara tus últimos periodos: cuánto entró, cuánto salió y cuánto te sobró en promedio, para que veas si tu salud financiera mejora.</p></div></li></ol>
+<h2>Consejos para sacarle provecho</h2>
+<ul><li>Registra tus pagos fijos una sola vez como recurrentes; la app los repite cada periodo y te avisa en su fecha.</li><li>Activa los avisos en Ajustes para que te recuerde cada pago y depósito.</li><li>Haz un respaldo de vez en cuando desde Ajustes; el archivo incluye todos tus perfiles.</li></ul>
+<p><a class="boton" href="/app/">Usar la app gratis</a></p>
+</div>"""))
 
 # Acerca de
 add("/acerca.html", pagina("Acerca de Bolsillo Claro",
