@@ -14,6 +14,8 @@ R_G_VAC = ("/guias/vacaciones-y-prima-vacacional.html", "Guía", "Vacaciones y p
 R_G_PTU = ("/guias/ptu-reparto-de-utilidades.html", "Guía", "PTU: cómo se calcula tu reparto de utilidades")
 R_G_TAR = ("/guias/salir-de-deudas-de-tarjeta.html", "Guía", "Cómo salir de deudas de tarjeta de crédito")
 R_G_DEC = ("/guias/declaracion-anual-asalariados.html", "Guía", "Declaración anual para asalariados")
+R_G_BURO = ("/guias/buro-de-credito.html", "Guía", "Buró de Crédito: qué es, cuándo se borran los atrasos y cómo consultarlo gratis")
+R_G_MIN = ("/guias/pago-minimo-tarjeta.html", "Guía", "La trampa del pago mínimo de tu tarjeta")
 
 GUIAS = []
 
@@ -450,4 +452,96 @@ def todas():
 <h2>Si no presentas estando obligado</h2>
 <p>El SAT puede imponerte multas y cobrarte recargos y actualizaciones sobre el impuesto que hubieras tenido que pagar. Si se te pasó la fecha, preséntala cuanto antes: es mejor hacerlo antes de que te llegue un requerimiento.</p>
 """, [R_G_REC, R_SUEL, R_G_FIN], "Impuestos", "Quién está obligado, la fecha de abril y cómo obtener saldo a favor."))
+    out.append(guia("buro-de-credito.html",
+        "Buró de Crédito: qué es, cuándo se borran los atrasos y cómo consultarlo gratis",
+        "Guía del Buró de Crédito en México: no es una lista negra, plazos para borrar atrasos según el monto en UDIS, reporte gratuito cada 12 meses, cómo reclamar y el fraude de 'te borramos del Buró'.",
+        "Buró de Crédito: qué es, cuándo se borran los atrasos y cómo consultarlo gratis",
+        "<li>El Buró no es una lista negra: es tu historial de pagos, bueno o malo.</li><li>Los atrasos se borran con el tiempo según el monto: de 1 a 6 años.</li><li>Puedes consultar tu reporte gratis una vez cada 12 meses.</li>",
+        """
+<p>“Estoy en Buró” suele decirse como si fuera una condena. En realidad, todos los que alguna vez tuvimos una tarjeta, un préstamo o un celular a plazos aparecemos ahí. Lo que importa no es estar, sino <strong>cómo</strong> apareces.</p>
+
+<h2>Qué es el Buró de Crédito</h2>
+<p>Es una sociedad de información crediticia: una empresa que recibe de bancos, SOFIPOs, tiendas departamentales, financieras y compañías de telefonía el registro de <strong>cómo pagas</strong> tus créditos. Con esa información arma tu historial, que los otorgantes consultan (con tu autorización) antes de prestarte.</p>
+<p>No es una lista negra ni “castiga” a nadie: si pagas a tiempo, tu historial es bueno y te abre la puerta a mejores tasas, más crédito y hasta un crédito hipotecario.</p>
+
+<h2>Qué aparece en tu historial</h2>
+<ul>
+<li>Tus créditos abiertos y cerrados: tarjetas, préstamos personales, automotrices, hipotecarios, de nómina, de tiendas y de telefonía.</li>
+<li>El límite o monto de cada crédito y lo que debes.</li>
+<li>Si pagas a tiempo o con atraso, y de cuántos días.</li>
+<li>Las consultas que han hecho las instituciones a tu historial.</li>
+</ul>
+
+<h2>Cuándo se borran los atrasos</h2>
+<p>Los registros con atraso no se quedan para siempre. El plazo depende del monto del adeudo, medido en UDIS (unidades de inversión que se actualizan con la inflación):</p>
+<table>
+<tr><th>Monto del adeudo</th><th>Aproximado en pesos*</th><th>Se elimina después de</th></tr>
+<tr><td>Hasta 25 UDIS</td><td>~$220</td><td>1 año</td></tr>
+<tr><td>Más de 25 y hasta 500 UDIS</td><td>~$4,400</td><td>2 años</td></tr>
+<tr><td>Más de 500 y hasta 1,000 UDIS</td><td>~$8,800</td><td>4 años</td></tr>
+<tr><td>Más de 1,000 UDIS</td><td>más de ~$8,800</td><td>6 años</td></tr>
+</table>
+<p class="nota">*Con la UDI de alrededor de $8.81 de septiembre de 2026. La eliminación aplica siempre que el crédito no esté en un proceso judicial ni relacionado con un fraude, y los adeudos muy grandes (mayores a 400,000 UDIS) tienen reglas distintas.</p>
+<div class="caja"><p><strong>Ojo:</strong> que un atraso se borre del Buró <strong>no</strong> significa que la deuda desaparezca. Lo que debes lo sigues debiendo, y el acreedor puede seguir cobrándolo por las vías legales.</p></div>
+
+<h2>Cómo consultar tu reporte gratis</h2>
+<p>Tienes derecho a un <strong>Reporte de Crédito Especial gratuito una vez cada 12 meses</strong>. Lo solicitas en <strong>burodecredito.com.mx</strong> con tus datos y la información de algún crédito que tengas o hayas tenido. Si lo pides más de una vez en el año, tiene costo.</p>
+
+<h2>Qué revisar en tu reporte</h2>
+<ul>
+<li>Que todos los créditos sean tuyos: un crédito que no reconoces puede ser señal de robo de identidad.</li>
+<li>Que los créditos que ya liquidaste aparezcan como cerrados y sin saldo.</li>
+<li>Que los atrasos que aparecen sean reales.</li>
+</ul>
+
+<h2>Si encuentras un error</h2>
+<p>Puedes presentar una <strong>reclamación</strong> directamente con el Buró de Crédito; ellos la turnan a la institución que reportó el dato para que lo corrija o lo justifique. Si no se resuelve, puedes acudir a la CONDUSEF.</p>
+
+<h2>Cuidado con el fraude de “te borramos del Buró”</h2>
+<p>Nadie puede borrarte del Buró a cambio de dinero. Los registros solo se eliminan por los plazos de ley o porque se corrija un error mediante reclamación. Si alguien te ofrece “limpiar tu historial” por un pago, es un fraude.</p>
+
+<h2>Cómo construir un buen historial</h2>
+<ul>
+<li>Paga a tiempo, aunque sea el mínimo; y mejor aún, el pago para no generar intereses.</li>
+<li>Usa poco de tu línea de crédito: no la tengas al tope.</li>
+<li>No pidas créditos en muchos lugares al mismo tiempo.</li>
+<li>Si vas a atrasarte, negocia antes con tu institución.</li>
+</ul>
+""", [R_G_TAR, R_G_MIN, R_G_SOF], "Crédito", "No es una lista negra: plazos para borrar atrasos, reporte gratis y fraudes."))
+    out.append(guia("pago-minimo-tarjeta.html",
+        "La trampa del pago mínimo de tu tarjeta de crédito: cómo se calcula y cómo salir",
+        "Qué es el pago mínimo de la tarjeta de crédito, cómo lo calcula la regla de Banxico, por qué tu deuda baja tan lento y tres pasos para salir de la trampa.",
+        "La trampa del pago mínimo: cómo se calcula y cómo salir",
+        "<li>El pago mínimo evita el atraso, pero lo que no pagas sigue generando intereses.</li><li>Banxico fija cómo se calcula: un porcentaje pequeño del saldo o del límite, más intereses e IVA.</li><li>Pagar más del mínimo y atacar la tasa más alta acorta la deuda.</li>",
+        """
+<p>En tu estado de cuenta aparecen varias cantidades. La más baja, el <strong>pago mínimo</strong>, se ve muy cómoda. Pero pagar solo eso, mes tras mes, es una de las formas más caras de usar una tarjeta.</p>
+
+<h2>Qué es el pago mínimo</h2>
+<p>Es lo menos que debes pagar para que tu tarjeta no caiga en atraso y no te reporten como moroso. No es un descuento: todo lo que no pagas sigue generando intereses (más IVA) al mes siguiente.</p>
+
+<h2>Cómo se calcula</h2>
+<p>Banco de México establece que el pago mínimo debe ser la cantidad <strong>mayor</strong> entre:</p>
+<ul>
+<li>El <strong>1.5% del saldo</strong> deudor al corte, más los intereses del periodo y su IVA, y</li>
+<li>El <strong>1.25% del límite de crédito</strong>, más los intereses del periodo y su IVA.</li>
+</ul>
+<p>Como buena parte de ese pago se va en intereses, el saldo que realmente debes baja muy despacio.</p>
+
+<h2>Cuánto tiempo puede tardar</h2>
+<p>Un ejemplo de la CONDUSEF, con una deuda de <strong>$10,000</strong> y una tasa anual de <strong>55%</strong>, mostró que pagando solo el mínimo se necesitaban <strong>234 mensualidades: unos 19 años y medio</strong>. Es un escenario de ejemplo; el tiempo real depende de tu tasa, tu límite y tu banco, pero ilustra por qué el mínimo es una trampa.</p>
+
+<h2>Los otros pagos de tu estado de cuenta</h2>
+<ul>
+<li><strong>Pago para no generar intereses:</strong> si cubres esta cantidad, no pagas intereses por tus compras del periodo. Es la meta.</li>
+<li><strong>Pago mínimo:</strong> evita el atraso, pero te cobra intereses sobre todo lo demás.</li>
+</ul>
+
+<h2>Tres pasos para salir de la trampa</h2>
+<ol>
+<li><strong>Deja de usar la tarjeta mientras la pagas.</strong> Si sigues comprando con ella, la deuda nunca baja.</li>
+<li><strong>Paga más del mínimo, aunque sea un poco.</strong> Fija una cantidad cada mes y no la bajes.</li>
+<li><strong>Si tienes varias tarjetas, ataca primero la de tasa más alta</strong> (método avalancha), sin dejar de pagar el mínimo en las demás. Si te motiva más ver avances rápidos, empieza por la de saldo más pequeño (bola de nieve).</li>
+</ol>
+<div class="caja"><p><strong>¿No puedes ni con el mínimo?</strong> Habla con tu banco <em>antes</em> de atrasarte. Muchas instituciones ofrecen reestructuras o planes de pago, y es mejor negociar que dañar tu historial.</p></div>
+""", [R_G_TAR, R_G_BURO, R_AHO], "Crédito", "Cómo se calcula el mínimo, cuánto puede tardar tu deuda y 3 pasos para salir."))
     return out
