@@ -71,6 +71,7 @@ def pagina(titulo, descripcion, ruta, cuerpo, activo="", scripts="", tipo="websi
       <a href="/acerca.html">Acerca de</a>
       <a href="/contacto.html">Contacto</a>
       <a href="/#app">App Bolsillo Claro</a>
+      <a href="/guia-app.html">Guía de uso de la app</a>
       <a href="/privacidad.html">Aviso de privacidad y cookies</a>
       <a href="/aviso-legal.html">Aviso legal</a>
     </div>

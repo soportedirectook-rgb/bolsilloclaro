@@ -123,3 +123,11 @@ form.contacto textarea{min-height:150px}
 .app-capturas{display:flex;gap:14px;justify-content:center}
 .app-capturas img{width:46%;max-width:216px;height:auto;border-radius:18px;border:6px solid var(--tinta);box-shadow:0 14px 30px rgba(15,61,46,.18)}
 @media (max-width:760px){.app-promo{grid-template-columns:1fr;padding:22px}.app-pronto{display:block;margin:10px 0 0}}
+.app-deuda{background:var(--menta);border-radius:14px;padding:12px 14px;color:var(--tinta)!important}
+.app-promo .boton{margin:4px 8px 4px 0}
+.pasos{list-style:none;padding:0;margin:24px 0;display:flex;flex-direction:column;gap:26px}
+.paso{display:grid;grid-template-columns:200px 1fr;gap:22px;align-items:center}
+.paso img{width:100%;height:auto;border-radius:18px;border:6px solid var(--tinta);box-shadow:0 14px 30px rgba(15,61,46,.16)}
+.paso h2{margin:0 0 6px;font-size:1.2rem}
+@media (max-width:640px){.paso{grid-template-columns:1fr}.paso img{max-width:240px;margin:0 auto}}
+.app-promo .boton.secundario{color:var(--verde2);border-color:var(--verde2);margin-left:0}
