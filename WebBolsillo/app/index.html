@@ -573,7 +573,9 @@
       <div class="setRow hidden" style="cursor:pointer" id="ajCalif"><div><div class="lbl">Califícanos en Google Play</div><div class="s muted">Nos ayuda a que más gente nos encuentre</div></div><span style="color:var(--sun);font-size:18px">★</span></div>
     </div>
     <div class="card">
-      <button class="danger" id="wipe" style="width:100%">Borrar los datos de este perfil</button>
+      <button class="danger" id="ajEliminarPerfil" style="width:100%;margin-bottom:10px">Eliminar este perfil</button>
+      <button class="ghost" id="wipe" style="width:100%">Vaciar los datos de este perfil</button>
+      <p class="s muted" style="margin:8px 0 0">Eliminar lo quita de tus perfiles. Vaciar lo deja en la lista, pero sin ingresos, gastos ni deudas.</p>
     </div>
     <p class="s muted" style="text-align:center" id="verTxt">Bolsillo Claro</p>
     <div class="ajListoBar"><button class="big" id="ajListo" style="width:100%">Listo</button></div>
@@ -2981,10 +2983,11 @@
     } catch (err) { alert("No se pudo importar: " + err.message); }
   };
   $("#wipe").onclick = () => {
-    if (confirm(`¿Borrar TODOS los datos del perfil «${perfilActivo().nombre}»? Haz un respaldo antes.`) && confirm("Confirma de nuevo: esto no se puede deshacer.")) {
-      localStorage.removeItem(KEY); location.reload();
+    if (confirm(`¿Vaciar todos los ingresos, gastos y deudas del perfil «${perfilActivo().nombre}»? El perfil se queda en la lista. Esto no se puede deshacer.`)) {
+      localStorage.removeItem(KEY); try { sessionStorage.setItem("mf_entrar", "1"); } catch {} location.reload();
     }
   };
+  $("#ajEliminarPerfil").onclick = () => abrirBorrarPerfil(REG.activo);
 
   // ---------- Notificaciones nativas (APK) ----------
   async function scheduleNative(pedirPermiso) {
@@ -3166,7 +3169,7 @@
     pfBorrarId = id;
     const unico = REG.lista.length === 1;
     $("#pbTxt").innerHTML = unico
-      ? `«${esc(p.nombre)}» es tu único perfil. Para empezar de cero, usa <b>Borrar los datos de este perfil</b> en Ajustes.`
+      ? `«${esc(p.nombre)}» es tu único perfil y no se puede eliminar. Para empezar de cero, usa <b>Vaciar los datos de este perfil</b> en Ajustes.`
       : `Se borrarán el perfil <b>${esc(p.nombre)}</b> y todos sus ingresos, gastos y deudas. No se puede deshacer; si lo necesitas, haz un respaldo antes.`;
     $("#pbConfWrap").classList.toggle("hidden", unico);
     $("#pbOk").classList.toggle("hidden", unico);
