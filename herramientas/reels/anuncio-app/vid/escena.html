@@ -1,0 +1,105 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#06241b;font-family:'Nunito','DejaVu Sans',Arial,sans-serif}
+#bg{position:absolute;inset:0;background:linear-gradient(160deg,#0f3d2e 0%,#0a5a3f 55%,#00a653 130%)}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.35}
+#brand{position:absolute;left:54px;top:54px;display:flex;align-items:center;gap:14px;color:#fff;font-weight:900;font-size:34px;opacity:.95}
+#brand img{width:58px;height:58px;border-radius:15px}
+#cap{position:absolute;left:60px;right:60px;top:150px;height:340px;display:flex;align-items:center;justify-content:center;text-align:center}
+.capT{position:absolute;left:0;right:0;color:#fff;font-weight:900;font-size:78px;line-height:1.08;letter-spacing:-1px;text-shadow:0 6px 24px rgba(0,0,0,.25)}
+.capT em{font-style:normal;color:#ffd54a}
+#phone{position:absolute;left:240px;top:520px;width:600px;height:1240px;border-radius:70px;background:#0b1f1a;padding:14px;box-shadow:0 40px 90px rgba(0,0,0,.45),0 0 0 3px #1c3a31 inset}
+#scr{position:relative;width:572px;height:1212px;border-radius:58px;overflow:hidden;background:#f2f5fb}
+#scr img{position:absolute;left:0;top:0;width:572px;will-change:transform,opacity}
+#punch{position:absolute;left:50%;top:14px;width:16px;height:16px;border-radius:50%;background:#050d0b;transform:translateX(-50%);z-index:9}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:7}
+.tap{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;background:rgba(255,255,255,.55);border:4px solid #fff;z-index:8;opacity:0;box-shadow:0 0 24px rgba(0,0,0,.25)}
+.ring{position:absolute;border:6px solid #ffd54a;border-radius:18px;z-index:6;opacity:0;box-shadow:0 0 0 6px rgba(255,213,74,.25)}
+#chip{position:absolute;right:70px;top:430px;background:#ffd54a;color:#4a3a00;font-weight:900;font-size:34px;padding:10px 26px;border-radius:30px;opacity:0;z-index:12;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+#badge{position:absolute;left:50%;top:1480px;transform:translateX(-50%);background:#fff;color:#0f3d2e;font-weight:900;font-size:40px;padding:22px 40px;border-radius:40px;opacity:0;z-index:12;box-shadow:0 14px 36px rgba(0,0,0,.35);white-space:nowrap}
+#cta{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;opacity:0;z-index:20;background:linear-gradient(160deg,#0f3d2e 0%,#0a5a3f 55%,#00a653 130%)}
+#cta img{width:260px;height:260px;border-radius:64px;box-shadow:0 30px 70px rgba(0,0,0,.4)}
+#cta h1{font-size:112px;font-weight:900;margin:44px 0 10px;letter-spacing:-2px}
+#cta p{font-size:56px;font-weight:800;color:#ffd54a;margin-bottom:60px}
+#cta .btn{background:#fff;color:#0f3d2e;font-weight:900;font-size:54px;padding:30px 70px;border-radius:70px;box-shadow:0 18px 40px rgba(0,0,0,.3)}
+#cta small{margin-top:40px;font-size:42px;font-weight:800;opacity:.9}
+</style></head><body>
+<div id="bg"><div class="orb" id="o1" style="width:700px;height:700px;background:#00a653;left:-200px;top:200px"></div><div class="orb" id="o2" style="width:600px;height:600px;background:#2f6fed;right:-250px;top:1100px"></div></div>
+<div id="brand"><img src="icon.png"><span>Bolsillo Claro</span></div>
+<div id="cap"></div>
+<div id="phone"><div id="punch"></div><div id="scr"><img id="a"><img id="b"><div id="flash"></div><div id="rings"></div><div id="taps"></div></div></div>
+<div id="chip">✨ Plus</div><div id="badge"></div>
+<div id="cta"><img src="icon.png"><h1>Bolsillo Claro</h1><p>Tu dinero, claro.</p><div class="btn">Descárgala gratis</div><small>bolsilloclaro.net</small></div>
+<script>
+const S = (n) => "../shots/" + n + ".png";
+const IMG = ["v-inicio0","v-scan","v-cam","v-lee1","v-lee2","v-form","v-guardado","v-ing-lleno","v-ing-lista","v-gas-lleno","v-gas-lista","v-inicio1","v-plan","v-hist-alto","v-ajustes","v-nube"];
+const imgs = {}; IMG.forEach((n) => { const i = new Image(); i.src = S(n); imgs[n] = i; });
+const W = 572, H = 1212, K = W / 390; // px de pantalla por px css
+// Pantallas: t0, imagen, desplazamiento (px css) [inicio, fin, t_inicio, t_fin]
+const SC = [
+ [0.0, "v-inicio0"], [4.5, "v-scan"], [6.0, "v-cam"], [7.6, "v-lee1"], [8.2, "v-lee2"], [8.9, "v-form"], [12.2, "v-guardado"],
+ [13.0, "v-ing-lleno"], [15.0, "v-ing-lista"], [16.4, "v-gas-lleno"], [17.8, "v-gas-lista"], [18.8, "v-inicio1"],
+ [20.2, "v-plan"], [24.6, "v-hist-alto"], [36.4, "v-ajustes"], [38.4, "v-nube"]
+];
+// scroll de la imagen alta (px css de la página)
+const SCROLL = [[24.6,0],[26.2,0],[29.4,470],[31.6,470],[35.8,1030],[36.4,1030]];
+// toques [t, x, y] relativos a la pantalla
+const TAPS = [[4.1,.578,.043],[5.6,.5,.514],[7.2,.5,.93],[11.7,.71,.804],[14.6,.71,.755],[17.4,.71,.755],[37.6,.5,.955]];
+// anillos de resalte [t0,t1,x,y,w,h]
+const RINGS = [[9.2,10.3,.085,.335,.83,.07],[10.1,11.2,.085,.515,.83,.07],[10.9,12.0,.085,.608,.83,.07],[12.4,13.0,.04,.516,.446,.129],[19.0,20.1,.54,.670,.42,.10]];
+const CAPS = [
+ [0,3.2,"¿Se te va el dinero<br>y no sabes <em>en qué</em>?"],
+ [3.2,8.2,"Toma una <em>foto</em><br>a tu ticket"],
+ [8.2,12.8,"La app lo <em>registra</em><br>por ti"],
+ [12.8,18.4,"Anota tus <em>ingresos<br>y gastos</em> en segundos"],
+ [18.4,20.2,"Y mira cuánto te<br>queda <em>libre</em>"],
+ [20.2,24.6,"Un plan para<br><em>salir de tus deudas</em>"],
+ [24.6,30.0,"Compara tu <em>historial</em><br>con lo <em>proyectado</em>"],
+ [30.0,36.4,"Tus próximos<br><em>12 meses</em>, a la vista"],
+ [36.4,42.0,"<em>Respalda</em> en la nube<br>y no pierdas nada"]
+];
+const CHIPS = [[3.4,12.6],[29.6,36.2],[37.0,41.6]];
+const ease = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+const cl = (x) => Math.max(0, Math.min(1, x));
+const capEl = document.getElementById("cap");
+CAPS.forEach((c, i) => { const d = document.createElement("div"); d.className = "capT"; d.id = "c" + i; d.innerHTML = c[2]; capEl.appendChild(d); });
+const ringEls = RINGS.map(() => { const d = document.createElement("div"); d.className = "ring"; document.getElementById("rings").appendChild(d); return d; });
+const tapEls = TAPS.map(() => { const d = document.createElement("div"); d.className = "tap"; document.getElementById("taps").appendChild(d); return d; });
+const A = document.getElementById("a"), B = document.getElementById("b");
+function place(el, name, t) {
+  const im = imgs[name]; el.src = im.src; const h = W * im.naturalHeight / im.naturalWidth;
+  let y = 0;
+  if (name === "v-hist-alto") { let s = 0; for (let i = 0; i < SCROLL.length - 1; i++) { const [t0, v0] = SCROLL[i], [t1, v1] = SCROLL[i + 1]; if (t >= t0 && t <= t1) s = v0 + (v1 - v0) * ease((t - t0) / (t1 - t0)); else if (t > t1) s = v1; } y = -s * K; }
+  el.style.height = h + "px"; el.style.transform = "translateY(" + y + "px)";
+}
+function render(t) {
+  // fondo
+  document.getElementById("o1").style.transform = `translate(${Math.sin(t * .4) * 60}px,${Math.cos(t * .3) * 40}px)`;
+  document.getElementById("o2").style.transform = `translate(${Math.cos(t * .35) * 50}px,${Math.sin(t * .25) * 50}px)`;
+  // entrada del teléfono
+  const pin = ease(t / 0.9); const ph = document.getElementById("phone");
+  const pOut = ease((t - 41.6) / 0.6);
+  ph.style.transform = `translateY(${(1 - pin) * 900 + pOut * 700}px) scale(${1 - pOut * .05})`;
+  // pantallas con fundido
+  let idx = 0; for (let i = 0; i < SC.length; i++) if (t >= SC[i][0]) idx = i;
+  const cur = SC[idx][1], prev = idx > 0 ? SC[idx - 1][1] : null; const f = ease((t - SC[idx][0]) / 0.28);
+  place(A, cur, t); A.style.opacity = 1;
+  if (prev && f < 1) { place(B, prev, t); B.style.opacity = 1; A.style.opacity = f; A.style.zIndex = 2; B.style.zIndex = 1; } else { B.style.opacity = 0; A.style.zIndex = 2; }
+  // flash del obturador
+  document.getElementById("flash").style.opacity = t > 7.2 && t < 7.7 ? 1 - cl((t - 7.2) / .5) : 0;
+  // toques
+  TAPS.forEach(([tt, x, y], i) => { const e = tapEls[i], u = (t - tt) / 0.55; if (u < 0 || u > 1) { e.style.opacity = 0; return; } e.style.left = x * W + "px"; e.style.top = y * H + "px"; e.style.opacity = (1 - u) * .95; e.style.transform = `scale(${.55 + u * .9})`; });
+  // anillos
+  RINGS.forEach(([a, b, x, y, w, h], i) => { const e = ringEls[i]; if (t < a || t > b) { e.style.opacity = 0; return; } const u = (t - a) / (b - a); e.style.left = x * W + "px"; e.style.top = y * H + "px"; e.style.width = w * W + "px"; e.style.height = h * H + "px"; e.style.opacity = Math.min(1, u * 6, (1 - u) * 6) * (.65 + .35 * Math.sin(u * 20)); });
+  // textos
+  CAPS.forEach(([a, b], i) => { const e = document.getElementById("c" + i); const inn = ease((t - a) / .4), out = ease((t - (b - .3)) / .3); e.style.opacity = t < a || t > b ? 0 : inn * (1 - out); e.style.transform = `translateY(${(1 - inn) * 40 - out * 30}px)`; });
+  let chip = 0; CHIPS.forEach(([a, b]) => { if (t >= a && t <= b) chip = Math.min(1, (t - a) / .3, (b - t) / .3); }); const ch = document.getElementById("chip"); ch.style.opacity = chip; ch.style.transform = `scale(${.9 + .1 * chip})`;
+  const bd = document.getElementById("badge"); const bu = cl(Math.min((t - 40.0) / .4, (41.8 - t) / .3)); bd.textContent = "☁️  Tus datos, a salvo"; bd.style.opacity = bu; bd.style.transform = `translateX(-50%) translateY(${(1 - bu) * 30}px)`;
+  // cierre
+  const c = ease((t - 41.8) / .6); const cta = document.getElementById("cta"); cta.style.opacity = c; cta.children[0].style.transform = `scale(${.85 + .15 * c})`;
+  document.getElementById("brand").style.opacity = t > 41.6 ? 0 : .95;
+}
+window.render = render; window.TOTAL = 47.5;
+window.READY = Promise.all(Object.values(imgs).map((i) => i.decode ? i.decode().catch(() => {}) : Promise.resolve()));
+render(0);
+</script></body></html>
