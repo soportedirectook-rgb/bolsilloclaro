@@ -57,7 +57,7 @@ inicio = f"""<section class="portada"><div class="contenedor">
       <a class="boton secundario" href="/guia-app.html">Ver guía de uso</a>
       <span class="app-pronto">Android: muy pronto en Google Play</span>
     </div>
-    <div class="app-capturas"><img src="/media/app/guia/03-inicio.webp" width="216" height="432" alt="Pantalla de inicio de la app Bolsillo Claro" loading="lazy"><img src="/media/app/guia/06-deudas.webp" width="216" height="432" alt="Pantalla de deudas de la app" loading="lazy"></div>
+    <div class="app-capturas"><img src="/media/app/guia/03-inicio.webp" width="216" height="432" alt="Pantalla de inicio de la app Bolsillo Claro" loading="lazy"><img src="/media/app/guia/08-deudas.webp" width="216" height="432" alt="Pantalla de deudas de la app" loading="lazy"></div>
   </div>
 </div></section>
 
@@ -85,15 +85,27 @@ add("/index.html", pagina("Bolsillo Claro: calculadoras y guías de finanzas per
     "/", inicio, activo="inicio", extra_head=ld))
 
 # Guía de la app
+from guia_app_datos import PASOS, CONSEJOS, PREGUNTAS
+def _pasos_html():
+    out = []
+    for i, (img, tit, txt, plus) in enumerate(PASOS, 1):
+        etq = ' <span class="etiqueta">Plus</span>' if plus else ""
+        out.append(f'<li class="paso"><img src="/media/app/guia/{img}.webp" width="216" height="468" alt="{tit}" loading="lazy"><div><h2>{i}. {tit}{etq}</h2><p>{txt}</p></div></li>')
+    return "".join(out)
+_cons = "".join(f"<li>{c}</li>" for c in CONSEJOS)
+_faq = "".join(f"<h3>{q}</h3><p>{r}</p>" for q, r in PREGUNTAS)
 add("/guia-app.html", pagina("Guía de uso de la app Bolsillo Claro",
-    "Cómo usar la app gratuita Bolsillo Claro paso a paso: perfiles, ingresos, gastos, deudas, apartados e historial.",
+    "Guía completa de la app gratuita Bolsillo Claro: perfiles, ingresos, gastos, deudas, apartados, escaneo de tickets, historial con proyección a 12 meses y respaldo en la nube.",
     "/guia-app.html", f"""<div class="articulo guia-app">
 <h1>Guía de uso de la app Bolsillo Claro</h1>
-<p>Bolsillo Claro es una app <strong>gratuita</strong> para que sepas, antes de gastar, si tu dinero te alcanza. Si tienes deudas, está pensada para ayudarte a cerrarlas. No necesitas cuenta: tus datos se guardan solo en tu teléfono. Así se usa, en ocho pasos.</p>
-<ol class="pasos"><li class="paso"><img src="/media/app/guia/01-perfiles.webp" width="216" height="432" alt="Elige o crea tu perfil" loading="lazy"><div><h2>1. Elige o crea tu perfil</h2><p>Al abrir la app ves tus perfiles. Toca uno para entrar o «Agregar perfiles» para llevar por separado, por ejemplo, tus finanzas personales y las de tu familia o negocio.</p></div></li><li class="paso"><img src="/media/app/guia/02-ajustes.webp" width="216" height="432" alt="Ajusta cómo ves tu dinero y toca «Listo»" loading="lazy"><div><h2>2. Ajusta cómo ves tu dinero y toca «Listo»</h2><p>Elige si quieres ver tu dinero por semana, quincena o mes, y si lo que cobras en un periodo se usa para pagar el siguiente. En Apariencia eliges modo claro u oscuro. Cuando termines, toca «Listo».</p></div></li><li class="paso"><img src="/media/app/guia/03-inicio.webp" width="216" height="432" alt="Revisa cómo va tu periodo" loading="lazy"><div><h2>3. Revisa cómo va tu periodo</h2><p>Inicio te dice si te alcanza: cuánto ya pagaste, cuánto te falta pagar o apartar y cuánto queda libre. Cambia de periodo con los botones de fechas y toca el ícono de gráfica para ver tu historial.</p></div></li><li class="paso"><img src="/media/app/guia/04-ingresos.webp" width="216" height="432" alt="Registra lo que te entra" loading="lazy"><div><h2>4. Registra lo que te entra</h2><p>En «Mis ingresos» usa «Ingreso rápido» para algo que te entró hoy, una sola vez, o «Ingreso recurrente» para tu nómina o bonos. Ahí mismo puedes subir tu recibo de nómina para llenar todo automáticamente.</p></div></li><li class="paso"><img src="/media/app/guia/05-gastos.webp" width="216" height="432" alt="Anota tus gastos y márcalos al pagar" loading="lazy"><div><h2>5. Anota tus gastos y márcalos al pagar</h2><p>«Gasto rápido» es para lo de hoy; «Gasto recurrente» para renta, servicios o suscripciones, incluso con días fijos del mes como el 4 y el 20. Toca cada gasto para registrarlo cuando lo pagues.</p></div></li><li class="paso"><img src="/media/app/guia/06-deudas.webp" width="216" height="432" alt="Lleva el control de tus deudas hasta cerrarlas" loading="lazy"><div><h2>6. Lleva el control de tus deudas hasta cerrarlas</h2><p>Registra tus créditos y tarjetas, o importa su tabla de amortización. La app te muestra cuánto debes, cuánto llevas pagado y, con el método Avalancha o Bola de nieve, a cuál conviene abonar primero.</p></div></li><li class="paso"><img src="/media/app/guia/07-apartar.webp" width="216" height="432" alt="Aparta lo que te sobra" loading="lazy"><div><h2>7. Aparta lo que te sobra</h2><p>Si te queda dinero libre, toca «Apartar» en la tarjeta «Me sobra» para guardarlo poco a poco para un pago grande, un ahorro o un abono extra a tu deuda.</p></div></li><li class="paso"><img src="/media/app/guia/08-historial.webp" width="216" height="432" alt="Mira tu avance" loading="lazy"><div><h2>8. Mira tu avance</h2><p>El historial compara tus últimos periodos: cuánto entró, cuánto salió y cuánto te sobró en promedio, para que veas si tu salud financiera mejora.</p></div></li></ol>
+<p>Bolsillo Claro es una app para que sepas, antes de gastar, si tu dinero te alcanza. Si tienes deudas, está pensada para ayudarte a cerrarlas. No necesitas cuenta: tus datos se guardan en tu teléfono. Esta guía recorre todo lo que puedes hacer, paso a paso. Lo marcado con <span class="etiqueta">Plus</span> es de la versión Plus.</p>
+<p><a class="boton" href="/guia-bolsillo-claro.pdf" download>Descargar la guía en PDF</a> <a class="boton secundario" href="/app/">Usar la app gratis</a></p>
+<ol class="pasos">{_pasos_html()}</ol>
 <h2>Consejos para sacarle provecho</h2>
-<ul><li>Registra tus pagos fijos una sola vez como recurrentes; la app los repite cada periodo y te avisa en su fecha.</li><li>Activa los avisos en Ajustes para que te recuerde cada pago y depósito.</li><li>Haz un respaldo de vez en cuando desde Ajustes; el archivo incluye todos tus perfiles.</li></ul>
-<p><a class="boton" href="/app/">Usar la app gratis</a></p>
+<ul>{_cons}</ul>
+<h2>Preguntas frecuentes</h2>
+{_faq}
+<p><a class="boton" href="/guia-bolsillo-claro.pdf" download>Descargar la guía en PDF</a> <a class="boton secundario" href="/app/">Usar la app gratis</a></p>
 </div>"""))
 
 # Acerca de
