@@ -143,7 +143,7 @@ add("/privacidad.html", pagina("Aviso de privacidad y política de cookies",
     "Aviso de privacidad de Bolsillo Claro: qué datos tratamos, uso de cookies y publicidad de Google AdSense, y cómo ejercer tus derechos.",
     "/privacidad.html", f"""<div class="articulo">
 <h1>Aviso de privacidad y política de cookies</h1>
-<div class="meta">Última actualización: 4 de diciembre de 2026</div>
+<div class="meta">Última actualización: 6 de diciembre de 2026</div>
 <p>Este aviso aplica al sitio <strong>bolsilloclaro.net</strong> y a la <strong>app Bolsillo Claro</strong> para Android y su versión web. Primero explicamos lo que aplica al sitio y después lo que aplica a la app.</p>
 <h2>Responsable</h2>
 <p>El responsable del tratamiento de tus datos personales es el titular de Bolsillo Claro, con domicilio en México. Puedes contactarlo en la página de <a href="/contacto.html">contacto</a> o al correo <a href="mailto:soportedirecto.ok@gmail.com">soportedirecto.ok@gmail.com</a>.</p>
@@ -156,17 +156,36 @@ add("/privacidad.html", pagina("Aviso de privacidad y política de cookies",
 <p>Este sitio puede mostrar anuncios de Google AdSense. Google y sus socios utilizan cookies para mostrar anuncios basados en tus visitas anteriores a este y otros sitios web. El uso de cookies de publicidad permite a Google y a sus socios mostrarte anuncios según tu navegación.</p>
 <p>Puedes desactivar la publicidad personalizada en la <a href="https://adssettings.google.com" rel="nofollow noopener" target="_blank">configuración de anuncios de Google</a>, y consultar cómo usa Google los datos en <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener" target="_blank">policies.google.com/technologies/partner-sites</a>. También puedes bloquear o borrar cookies desde la configuración de tu navegador.</p>
 <h2 id="app">App Bolsillo Claro</h2>
-<p><strong>Tus datos financieros se quedan en tu teléfono.</strong> La app guarda tus ingresos, gastos, deudas, apartados, perfiles, imágenes de perfil y ajustes únicamente en la memoria de tu dispositivo. No los enviamos a ningún servidor y no tenemos acceso a ellos. Si desinstalas la app o borras sus datos, se pierden, salvo que hayas exportado un respaldo. Los respaldos y archivos que exportas los guardas o compartes tú, con la app que elijas.</p>
-<p><strong>Archivos que importas:</strong> los recibos de nómina, tablas de amortización y listas de deudas se leen dentro del teléfono. Para leer archivos PDF, Excel o fotos, la app descarga por internet las herramientas de lectura; el contenido de tus archivos no se envía a nadie.</p>
+<p><strong>Tus datos financieros se quedan en tu teléfono.</strong> La app guarda tus ingresos, gastos, deudas, apartados, perfiles, imágenes de perfil y ajustes en la memoria de tu dispositivo. Si no activas el respaldo en la nube, no los enviamos a ningún servidor y no tenemos acceso a ellos. Si desinstalas la app o borras sus datos se pierden, salvo que hayas exportado un respaldo o activado el de la nube. Los archivos que exportas quedan bajo tu control.</p>
+<p><strong>Respaldo en la nube (opcional):</strong> si decides activarlo, entras con tu correo electrónico y un código de un solo uso. Guardamos tu correo y una copia de los datos de tus perfiles (movimientos, deudas, apartados y ajustes), junto con la versión de la app y un identificador anónimo de tu dispositivo, únicamente para que puedas recuperarlos en otro teléfono. Los datos se almacenan en Supabase y el código llega por correo mediante Resend, ambos proveedores de infraestructura; la conexión viaja cifrada y cada persona solo puede ver su propio respaldo. No usamos tus datos financieros para publicidad ni perfiles, y no los vendemos.</p>
+<p><strong>Eliminar tu cuenta y tus datos:</strong> puedes hacerlo cuando quieras desde la app, en Ajustes → Respaldo en la nube → «Eliminar mi cuenta», lo que borra tu correo y todo tu respaldo en la nube de forma inmediata. También puedes pedirlo en <a href="/eliminar-cuenta.html">esta página</a>. Los datos guardados en tu teléfono no se tocan; los borras desinstalando la app.</p>
+<p><strong>Bloqueo de la app (opcional):</strong> si lo activas, la app pide la huella, el rostro o el bloqueo de tu teléfono (o un PIN que se guarda solo en tu teléfono) para abrirse. La app nunca recibe tu huella: la verifica el sistema Android.</p>
+<p><strong>Archivos que importas:</strong> los recibos de nómina, tablas de amortización y listas de deudas se leen dentro del teléfono con herramientas incluidas en la app; el contenido de tus archivos no se envía a nadie.</p>
 <p><strong>Sugerencias:</strong> solo si usas «Enviar sugerencia» recibimos el texto que escribes, el tipo de sugerencia, la captura de pantalla si la adjuntas, tu correo si decides darlo, la versión de la app, el modelo de tu teléfono y un código anónimo generado por la app para mostrarte nuestras respuestas. Nunca se envían tus montos ni tus datos financieros. Usamos esta información solo para atender y responder tu sugerencia; se guarda en un servicio de base de datos (Supabase) con conexión cifrada.</p>
 <p><strong>Notificaciones y widget:</strong> los recordatorios se programan dentro de tu teléfono. El widget, si lo activas, muestra en tu pantalla de inicio lo que te sobra y tu próximo pago; puedes apagarlo en Ajustes en cualquier momento.</p>
 <p><strong>Publicidad:</strong> la app no muestra anuncios ni usa cookies de publicidad.</p>
 <h2>Transferencias</h2>
-<p>No vendemos ni compartimos tus datos personales con terceros, salvo con los proveedores mencionados (alojamiento, publicidad del sitio y base de datos de sugerencias de la app) para su funcionamiento, o cuando lo exija una autoridad competente.</p>
+<p>No vendemos ni compartimos tus datos personales con terceros, salvo con los proveedores mencionados (alojamiento, publicidad del sitio, y base de datos y correo del respaldo y las sugerencias de la app) para su funcionamiento, o cuando lo exija una autoridad competente.</p>
 <h2>Tus derechos</h2>
 <p>Puedes solicitar el acceso, rectificación, cancelación u oposición al tratamiento de tus datos (derechos ARCO), o revocar tu consentimiento, escribiéndonos desde la página de contacto o a soportedirecto.ok@gmail.com. En la app, puedes borrar los datos de un perfil desde Ajustes o desinstalándola; para que borremos una sugerencia que nos enviaste, escríbenos indicando su texto y fecha. Responderemos en los plazos que marca la legislación mexicana de protección de datos personales en posesión de particulares.</p>
 <h2>Cambios</h2>
 <p>Cualquier cambio a este aviso se publicará en esta página con su nueva fecha de actualización.</p>
+</div>"""))
+
+# Eliminar cuenta (requisito de Google Play)
+add("/eliminar-cuenta.html", pagina("Eliminar mi cuenta y mis datos",
+    "Cómo eliminar tu cuenta de Bolsillo Claro y el respaldo en la nube.",
+    "/eliminar-cuenta.html", """<div class="articulo">
+<h1>Eliminar mi cuenta y mis datos</h1>
+<div class="meta">Última actualización: 6 de diciembre de 2026</div>
+<p>La app Bolsillo Claro funciona sin cuenta. Solo si activaste el <strong>respaldo en la nube</strong> existe una cuenta (tu correo y tu respaldo).</p>
+<h2>Opción 1: desde la app (inmediato)</h2>
+<p>Abre Bolsillo Claro → <strong>Ajustes</strong> → <strong>Respaldo en la nube</strong> → <strong>Eliminar mi cuenta</strong> y confirma. Se borran tu correo y todo tu respaldo de forma definitiva.</p>
+<h2>Opción 2: por correo</h2>
+<p>Si ya no tienes la app, escríbenos desde la página de <a href="/contacto.html">contacto</a> indicando el correo con el que entraste. Eliminaremos tu cuenta y tu respaldo en un máximo de 15 días hábiles.</p>
+<h2>Qué se elimina</h2>
+<p>Tu correo, los respaldos de tus perfiles y su historial. Los datos guardados únicamente en tu teléfono no están en nuestros servidores; los quitas desinstalando la app.</p>
+<p>Más información en el <a href="/privacidad.html">aviso de privacidad</a>.</p>
 </div>"""))
 
 # Aviso legal
