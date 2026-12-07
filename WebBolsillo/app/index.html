@@ -175,6 +175,8 @@
   .pfHead{display:flex;align-items:center;gap:12px;align-self:stretch;margin-bottom:8px}
   .pfHead img{width:52px;height:52px;border-radius:14px}
   .pfHead b{font-size:22px;font-weight:900}
+  .pfShare{margin-left:auto;width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;background:var(--card);color:var(--brand);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none}
+  .pfShare svg{width:22px;height:22px}
   .pfGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;width:100%;margin:22px 0 10px}
   .pfGrid.uno{grid-template-columns:minmax(0,1fr)}
   .hexBtn{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;padding:6px 0;color:var(--ink);font-weight:400}
@@ -308,7 +310,7 @@
   <!-- PERFILES (pantalla principal) -->
   <section id="v-perfiles" class="hidden">
     <div class="pfHome">
-      <div class="pfHead"><img src="icon-192.png" alt=""><b>Bolsillo Claro</b></div>
+      <div class="pfHead"><img src="icon-192.png" alt=""><b>Bolsillo Claro</b><button type="button" class="pfShare" id="pfShare" aria-label="Compartir Bolsillo Claro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button></div>
       <p class="muted" style="margin:6px 0 0;align-self:flex-start">¿Qué perfil quieres ver?</p>
       <div class="pfGrid" id="pfGrid"></div>
       <button class="pfAdd" id="pfHomeAdd">+ Agregar perfiles</button>
@@ -1522,7 +1524,7 @@
   $("#dMov").addEventListener("close", () => { if (movFoto && movFotoNueva && !movFotoGuardada) fotoDel(movFoto).catch(() => {}); movFotoNueva = false; movFotoGuardada = false; });
   function abrirEscaneo() {
     if (!esPlus()) { alert("Escanear tickets con la cámara es parte de Plus."); irA("plus", "inicio"); return; }
-    $("#scEst").textContent = ""; $("#dScan").showModal();
+    $("#scEst").textContent = ""; $("#dScan").showModal(); ocrCalentar();
   }
   $("#scanBtn").onclick = abrirEscaneo;
   $("#scCerrar").onclick = () => $("#dScan").close();
@@ -1586,15 +1588,35 @@
   };
   $("#scGal").onclick = () => $("#scFileGal").click();
   [$("#scFileCam"), $("#scFileGal")].forEach((inp) => (inp.onchange = async () => { const f = inp.files[0]; inp.value = ""; if (f) procesarTicket(f, scanTipo); }));
+  // El lector de texto (OCR) tarda en arrancar la primera vez: se deja listo en cuanto abres el escaneo y se reutiliza
+  let ocrW = null, ocrProg = null, ocrTimer = null;
+  function ocrWorker() {
+    if (!ocrW) {
+      ocrW = (async () => {
+        const logger = (m) => m.status === "recognizing text" && ocrProg && ocrProg(m.progress);
+        const local = !!document.querySelector('script[src="lib/tesseract.min.js"]');
+        if (!window.Tesseract) await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
+        const opts = local ? { logger, workerPath: "lib/tesseract/worker.min.js", corePath: "lib/tesseract/", langPath: "lib/tesseract/lang", gzip: true, workerBlobURL: false } : { logger };
+        return await window.Tesseract.createWorker("spa", 1, opts);
+      })();
+      ocrW.catch(() => { ocrW = null; });
+    }
+    return ocrW;
+  }
+  function ocrSoltar() {
+    clearTimeout(ocrTimer);
+    ocrTimer = setTimeout(async () => { const p = ocrW; ocrW = null; try { if (p) (await p).terminate(); } catch {} }, 120000);
+  }
+  function ocrCalentar() { try { ocrWorker().then(ocrSoltar).catch(() => {}); } catch {} }
   async function ocrTicket(blob, psm, prog) {
-    const logger = (m) => m.status === "recognizing text" && prog && prog(m.progress);
-    const local = !!document.querySelector('script[src="lib/tesseract.min.js"]');
-    if (!window.Tesseract) await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
-    const opts = local ? { logger, workerPath: "lib/tesseract/worker.min.js", corePath: "lib/tesseract/", langPath: "lib/tesseract/lang", gzip: true, workerBlobURL: false } : { logger };
     let w = null;
-    try { w = await window.Tesseract.createWorker("spa", 1, opts); await w.setParameters({ tessedit_pageseg_mode: String(psm), preserve_interword_spaces: "1" }); const r = await w.recognize(blob); return r.data.text || ""; }
-    catch (e) { if (w) throw e; return await textoFoto(blob, prog || (() => {})); }   // si esta forma no está disponible, la lectura de siempre
-    finally { try { if (w) await w.terminate(); } catch {} }
+    try { w = await ocrWorker(); } catch (e) { return await textoFoto(blob, prog || (() => {})); }   // si esta forma no está disponible, la lectura de siempre
+    try {
+      ocrProg = prog || null; clearTimeout(ocrTimer);
+      await w.setParameters({ tessedit_pageseg_mode: String(psm), preserve_interword_spaces: "1" });
+      const r = await w.recognize(blob); return r.data.text || "";
+    } catch (e) { ocrW = null; try { await w.terminate(); } catch {} throw e; }
+    finally { ocrProg = null; if (ocrW) ocrSoltar(); }
   }
   async function procesarTicket(file, tipo, textoForzado) {
     const est = (t) => ($("#scEst").textContent = t);
@@ -3342,6 +3364,8 @@
       };
       const lm = (i) => lumps.filter((l) => mesIdx(mesDe(l.fecha)) === i);
       if (modo === "full") lm(0).forEach((l) => aplica(l.monto, 0, l.fecha, l.nombre));
+      const totSaldo = () => st.reduce((a, d) => a + d.saldo, 0);
+      const serie = [totSaldo()];
       let i = 0;
       while (st.some((d) => d.saldo > 0.005) && i < 360) {
         i++;
@@ -3357,8 +3381,9 @@
         if (libre < 0) falta += -libre;
         if (modo !== "min" && libre > 0) aplica(libre, i, null, "tu margen del mes");
         if (modo === "full") lm(i).forEach((l) => aplica(l.monto, i, l.fecha, l.nombre));
+        serie.push(totSaldo());
       }
-      return { meses: i, libreEn: st.every((d) => d.saldo <= 0.005) ? i : null, interes, falta, fin: Object.fromEntries(st.map((d) => [d.id, d.fin])), acc, nombres: Object.fromEntries(st.map((d) => [d.id, d.nombre])) };
+      return { serie, meses: i, libreEn: st.every((d) => d.saldo <= 0.005) ? i : null, interes, falta, fin: Object.fromEntries(st.map((d) => [d.id, d.fin])), acc, nombres: Object.fromEntries(st.map((d) => [d.id, d.nombre])) };
     };
     const minimos = sim("min"), metodo = sim("met"), completo = lumps.length ? sim("full") : metodo;
     return { vacio: false, ing, gas, colchon, libre0, ratio, minNom, minOtras, avisos, lumps, minimos, metodo, completo, etiqueta, total: sum(act, (d) => d.saldo) };
@@ -3728,6 +3753,18 @@
     }).join("");
     $$("[data-pfh]").forEach((b) => (b.onclick = () => cambiarPerfil(b.dataset.pfh)));
   }
+  // Enlace para compartir la app: cambiar por el de Google Play cuando esté publicada
+  const ENLACE_APP = "https://bolsilloclaro.net";
+  async function compartirApp() {
+    const texto = "Te recomiendo Bolsillo Claro: una app para ordenar tus pagos, tus deudas y tu dinero de forma sencilla. Conócela aquí:";
+    try {
+      if (NATIVE && P.Share) { await P.Share.share({ title: "Bolsillo Claro", text: texto, url: ENLACE_APP, dialogTitle: "Compartir Bolsillo Claro" }); return; }
+      if (navigator.share) { await navigator.share({ title: "Bolsillo Claro", text: texto, url: ENLACE_APP }); return; }
+    } catch (e) { if (e && (e.name === "AbortError" || /cancel/i.test(String(e.message || e)))) return; }
+    try { await navigator.clipboard.writeText(texto + " " + ENLACE_APP); toast("Enlace copiado. Pégalo donde quieras compartirlo."); }
+    catch { prompt("Copia este enlace para compartir:", ENLACE_APP); }
+  }
+  $("#pfShare").onclick = compartirApp;
   $("#pfHomeAdd").onclick = () => pedirNuevoPerfil();
   $("#pfHomeAdmin").onclick = () => openPerfiles();
   function pedirNuevoPerfil() {
@@ -3953,7 +3990,7 @@
   // ---------- Nube: entrar con código, respaldo automático y licencias ----------
   // Durante las pruebas todo lo de Plus está abierto. Al empezar a cobrar, ponlo en false.
   const PLUS_ABIERTO = true;
-  const APP_VER = "1.0.19";
+  const APP_VER = "1.0.0";
   const NKEY = "misfinanzas_nube";
   let NB = null; try { NB = JSON.parse(localStorage.getItem(NKEY) || "null"); } catch {}
   const nbGuardar = () => { try { if (NB) localStorage.setItem(NKEY, JSON.stringify(NB)); else localStorage.removeItem(NKEY); } catch {} };
@@ -4747,6 +4784,7 @@
     else frases.push(`<b style="color:var(--in)">Ningún mes sale con faltante</b> con lo que llevas registrado.`);
     if (mejor.clave !== peor.clave && Math.abs(mejor.res - peor.res) >= 1) frases.push(`Más holgado: <b>${esc(nomL(mejor))}</b> (${corto(mejor.res)}). Más apretado: <b>${esc(nomL(peor))}</b> (${corto(peor.res)}).`);
     if (tieneP) frases.push(Math.abs(cambio) < Math.max(100, Math.abs(pasRes) * 0.05) ? "Se parece a lo que has tenido en tu historial reciente." : cambio < 0 ? `Se ve <b>más ajustado</b> que antes: ${money0(Math.abs(cambio))} menos al mes.` : `Se ve <b>más holgado</b> que antes: ${money0(cambio)} más al mes.`);
+    let deudaHtml = ""; try { deudaHtml = deudaTendenciaHtml(); } catch (e) { console.error(e); }
     box.innerHTML = `<h2 style="margin-bottom:4px">Tus próximos 12 meses</h2>
       <p class="s muted" style="margin:0 0 8px">Una guía con tus ingresos y gastos que se repiten, tus pagos de deuda y lo que sueles gastar fuera de lo programado.</p>
       <div style="font-size:15px;font-weight:700;color:var(--muted)">En promedio te ${resProm >= 0 ? "sobrarían" : "faltarían"}</div>
@@ -4761,7 +4799,37 @@
         <div class="row s muted" style="padding:2px 0"><span style="flex:1">Mes</span><span style="min-width:70px;text-align:right">Entra</span><span style="min-width:70px;text-align:right">Sale</span><span style="min-width:70px;text-align:right">Queda</span></div>
         ${M.map((x) => `<div class="row s" style="padding:5px 0;border-top:1px solid var(--line)"><span style="flex:1;text-transform:capitalize">${esc(nomL(x))}</span><span style="min-width:70px;text-align:right">${corto(x.ing)}</span><span style="min-width:70px;text-align:right">${corto(x.sal)}</span><b style="min-width:70px;text-align:right;color:${x.res >= 0 ? "var(--in)" : "var(--out)"}">${corto(x.res)}</b></div>`).join("")}
       </details>
-      <p class="s muted" style="margin:10px 0 0">${R.pas ? `Incluye un gasto no programado de ${money0(R.avgG)} y un ingreso extra de ${money0(R.avgI)} por ${nomPer()}, el promedio de tus últimos ${R.pas} ${R.pas === 1 ? "periodo" : "periodos"} con movimientos.` : "Aún no hay gastos fuera de lo programado en tu historial, así que solo cuenta lo que ya tienes programado."} Es una estimación: cambia si cambian tus ingresos, tus gastos o tus deudas.</p>`;
+      <p class="s muted" style="margin:10px 0 0">${R.pas ? `Incluye un gasto no programado de ${money0(R.avgG)} y un ingreso extra de ${money0(R.avgI)} por ${nomPer()}, el promedio de tus últimos ${R.pas} ${R.pas === 1 ? "periodo" : "periodos"} con movimientos.` : "Aún no hay gastos fuera de lo programado en tu historial, así que solo cuenta lo que ya tienes programado."} Es una estimación: cambia si cambian tus ingresos, tus gastos o tus deudas.</p>${deudaHtml}`;
+  }
+  // Cómo bajarían tus deudas en 12 meses siguiendo el plan recomendado, frente a pagar solo mínimos
+  function deudaTendenciaHtml() {
+    const Pl = planSalida(); if (!Pl || Pl.vacio) return "";
+    const plan = Pl.completo && Pl.completo.libreEn != null ? Pl.completo : Pl.metodo;
+    const N = 12, pad = (sr) => Array.from({ length: N + 1 }, (_, i) => (i < sr.length ? sr[i] : 0));
+    const A = pad(plan.serie), B = pad(Pl.minimos.serie);
+    const W = 340, H = 190, l = 6, r = 6, top = 16, base = 152, mx = Math.max(1, ...A, ...B);
+    const xx = (i) => l + (i / N) * (W - l - r), yy = (v) => base - (v / mx) * (base - top);
+    const pts = (a) => a.map((v, i) => xx(i).toFixed(1) + "," + yy(v).toFixed(1)).join(" ");
+    const fin = A.findIndex((v, i) => i > 0 && v <= 0.005);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Cómo bajan tus deudas en los próximos 12 meses con el plan recomendado">`;
+    [0, 0.5, 1].forEach((f) => { const y = yy(mx * f); svg += `<line x1="${l}" y1="${y}" x2="${W - r}" y2="${y}" stroke="var(--line)" ${f ? 'stroke-dasharray="3 4"' : ""}/>`; });
+    svg += `<polyline points="${pts(B)}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    svg += `<polyline points="${pts(A)}" fill="none" stroke="var(--brand)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    A.forEach((v, i) => { if (i % 3 === 0 || i === fin) svg += `<circle cx="${xx(i)}" cy="${yy(v)}" r="4" fill="var(--brand)" stroke="#fff" stroke-width="1.5"/>`; });
+    svg += `<text x="${l}" y="${yy(A[0]) - 8}" font-size="10" font-weight="800" fill="var(--ink)" font-family="Nunito,system-ui">${esc(corto(A[0]))}</text>`;
+    const lab = fin > 0 ? fin : N;
+    svg += `<text x="${Math.min(W - r, xx(lab))}" y="${yy(A[lab]) - 8}" text-anchor="${lab >= N - 1 ? "end" : "middle"}" font-size="10" font-weight="800" fill="var(--brand)" font-family="Nunito,system-ui">${fin > 0 ? "¡Sin deudas!" : esc(corto(A[N]))}</text>`;
+    [0, 3, 6, 9, 12].forEach((i) => { svg += `<text x="${xx(i)}" y="${base + 16}" text-anchor="${i === 0 ? "start" : i === N ? "end" : "middle"}" font-size="9" font-weight="700" fill="var(--muted)" font-family="Nunito,system-ui">${i === 0 ? "Hoy" : esc(i === N ? Pl.etiqueta(i) : Pl.etiqueta(i).replace(/ \d{4}$/, ""))}</text>`; });
+    svg += "</svg>";
+    const baja = A[0] - A[N], metodo = S.config.metodo === "bola" ? "bola de nieve" : "avalancha";
+    const frases = [`Hoy debes <b>${money0(A[0])}</b>. Si sigues el plan (${metodo}), en 12 meses deberías <b style="color:var(--in)">${money0(A[N])}</b>: bajas <b>${money0(baja)}</b>.`];
+    if (Pl.minimos.libreEn == null || B[N] > A[N] + 1) frases.push(`Pagando solo los mínimos deberías ${money0(B[N])} en 12 meses${B[N] > A[0] ? ": la deuda crecería" : ""}.`);
+    frases.push(plan.libreEn != null ? `Con este plan quedas libre de deudas en <b>${esc(Pl.etiqueta(plan.libreEn))}</b>.` : "Con lo que tienes capturado hoy, tus deudas no terminan de pagarse. Revisa tus ingresos, gastos o pagos.");
+    if (Pl.libre0 < 0) frases.push(`<span style="color:var(--out)">Ojo: tus ingresos no alcanzan para tus gastos fijos y pagos mínimos, así que esta línea es optimista.</span>`);
+    return `<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><h3 style="margin:0 0 4px;font-size:16px">Cómo bajarían tus deudas</h3>
+      <p class="s muted" style="margin:0 0 6px">La línea azul es el camino que recomienda la app: pagos mínimos más tu margen del mes aplicado a la deuda que toca primero.</p>${svg}
+      <div class="legend"><span><i class="dot" style="background:var(--brand)"></i>Con el plan recomendado</span><span><i class="dot" style="background:var(--muted)"></i>Solo con mínimos</span></div>
+      <ul class="s" style="margin:10px 0 0;padding-left:18px;line-height:1.55">${frases.map((f) => `<li>${f}</li>`).join("")}</ul></div>`;
   }
   $$("#histN button").forEach((b) => (b.onclick = () => { histN = Number(b.dataset.hn); renderHist(); }));
 
