@@ -640,9 +640,9 @@
     <p class="muted" style="margin:0 4px 12px;line-height:1.45" id="plusSub">Tu primer perfil es gratis para siempre. Para separar el negocio, la casa u otra persona, elige una opción.</p>
     <div role="radiogroup" aria-label="Opciones">
       <button class="planOpt" data-plan="plus" role="radio">
-        <span class="row"><b style="font-size:17px">Plus mensual</b><span class="badge-sun">Recomendado</span></span>
-        <span class="s muted" style="display:block">Precio por definir · cancelas cuando quieras</span>
-        <span class="li" style="display:block">✓ Perfiles ilimitados</span>
+        <span class="row"><b style="font-size:17px" id="plusNombre">Plus mensual</b><span class="badge-sun">Recomendado</span></span>
+        <span class="s muted" style="display:block" id="plusPrecioTxt">Precio por definir · cancelas cuando quieras</span>
+        <span class="li" id="plusLiPerf" style="display:block">✓ Perfiles ilimitados</span>
         <span class="li" style="display:block">✓ Respaldo automático en la nube</span>
         <span class="li" style="display:block">✓ Si cambias de teléfono, recuperas todo</span>
         <span class="li" style="display:block">✓ Reportes del mes en PDF y Excel</span>
@@ -661,6 +661,11 @@
       <div style="margin-top:8px"><button class="small" id="plusMejor" style="background:var(--warn)">Mejor Plus mensual</button></div></div>
     <div class="note" id="plusPrueba" style="font-weight:700">Mientras la app está en prueba, puedes crear perfiles sin costo. El cobro se activará cuando la app esté en Google Play.</div>
     <button class="big" id="plusCta" style="width:100%;margin-top:6px"></button>
+    <div id="plusPagoBox" class="hidden">
+      <button class="big" id="plusPay" style="width:100%;margin-top:8px"></button>
+      <button class="ghost" id="plusRefrescar" style="width:100%;margin-top:8px">Ya pagué: actualizar mi Plus</button>
+      <p class="s muted" id="plusPayNota" style="text-align:center;margin:8px 0 0;line-height:1.45"></p>
+    </div>
     <p class="s muted" style="text-align:center;margin-top:10px;line-height:1.45">Sigue gratis: registrar, recordatorios, apartar, importar nómina y tablas, plan para salir de deudas y «¿Me alcanza?».</p>
   </section>
 
@@ -3702,6 +3707,12 @@
 
   // ---------- Perfiles ----------
   const COBRO_ACTIVO = false; // se activa cuando la app esté en Google Play
+  // Canal de distribución: "web" = APK de bolsilloclaro.net y versión web (Plus se paga con PayPal); "play" = Google Play (sin enlaces a PayPal).
+  // La compilación para Google Play cambia esta línea sola (ver .github/workflows/build-apk.yml).
+  const CANAL = "web";
+  const PAYPAL_PLUS = CANAL === "web";
+  const PLUS_URL = "https://bolsilloclaro.net/plus.html";
+  const PLUS_PRECIO = "$149 MXN";
   const EN_PLAY = false;
   let plusPend = false; let plusSel = "plus";
   function renderPerfil() {
@@ -3713,7 +3724,7 @@
     $("#ajPerfil").textContent = "Perfil: " + p.nombre;
     if (document.activeElement !== $("#perfNom")) $("#perfNom").value = p.nombre;
     const n = REG.lista.length;
-    $("#planTxt").textContent = REG.plan === "plus" ? `Plus mensual · ${n} perfiles` : REG.plan === "unico" ? `Perfiles desbloqueados · ${n} perfiles` : `Gratis · ${n} perfil${n === 1 ? "" : "es"}`;
+    $("#planTxt").textContent = esPlus() && !PLUS_ABIERTO ? `Plus activo · ${n} perfil${n === 1 ? "" : "es"}` : REG.plan === "plus" ? `Plus · ${n} perfiles` : REG.plan === "unico" ? `Perfiles desbloqueados · ${n} perfiles` : `Gratis · ${n} perfil${n === 1 ? "" : "es"}`;
   }
   function renderPerfilMenu() {
     const colores = ["var(--brand)", "var(--in)", "var(--warn)", "var(--out)"];
@@ -3844,11 +3855,37 @@
   $("#planVer").onclick = () => { plusPend = false; irA("plus", "ajustes"); };
 
   // ---------- Plus (sin cobro mientras la app está en prueba) ----------
+  function abrirPagoPlus() {
+    if (!NB || !NB.email) { alert("Primero entra con tu correo en Ajustes → Respaldo en la nube. Plus se activa en ese correo."); irA("ajustes"); return; }
+    window.open(PLUS_URL + "?email=" + encodeURIComponent(NB.email), "_system");
+  }
+  async function actualizarPlus(manual) {
+    if (!NB || !NB.refresh) { if (manual) { alert("Primero entra con tu correo en Ajustes → Respaldo en la nube."); irA("ajustes"); } return; }
+    const antes = esPlus();
+    await nbLicencia();
+    if (esPlus() && !antes) { try { await nbDespuesDeEntrar(); } catch {} toast("¡Plus activado! Gracias por apoyar Bolsillo Claro."); }
+    else if (manual) toast(esPlus() ? "Tu Plus ya está activo." : "Aún no vemos tu pago. Si ya pagaste, espera un minuto e intenta otra vez.");
+    renderPlus(); pintarNube();
+  }
+  $("#plusPay").onclick = abrirPagoPlus;
+  $("#plusRefrescar").onclick = () => actualizarPlus(true);
+  // Al volver de PayPal (la app regresa al primer plano), se revisa solo si ya quedó activo
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && PAYPAL_PLUS && NB && NB.refresh && !esPlus()) actualizarPlus(false); });
   function renderPlus() {
     $("#plusTit").textContent = plusPend ? "Para crear otro perfil" : "Bolsillo Claro Plus";
+    if (PAYPAL_PLUS) {
+      const tiene = !!(NB && NB.licencia);
+      $("#plusNombre").textContent = "Plus · pago único"; $("#plusPrecioTxt").textContent = PLUS_PRECIO + " · una sola vez, sin suscripción · pago con PayPal";
+      $("#plusLiPerf").classList.add("hidden"); $$("[data-plan=unico]").forEach((b) => b.classList.add("hidden")); $("#plusSub").textContent = "Lo básico es gratis. Plus agrega funciones avanzadas y se paga una sola vez.";
+      $("#plusPagoBox").classList.remove("hidden");
+      $("#plusPay").classList.toggle("hidden", tiene); $("#plusRefrescar").classList.toggle("hidden", tiene);
+      $("#plusPay").textContent = NB && NB.email ? "Activar Plus con PayPal · " + PLUS_PRECIO : "Entra con tu correo para activar Plus";
+      $("#plusPayNota").textContent = tiene ? "Tu Plus está activo en " + NB.email + ". ¡Gracias!" : "Se activa en el correo con el que entras a la nube. Si ya pagaste, toca «Ya pagué».";
+    }
     $$("[data-plan]").forEach((b) => { b.classList.toggle("on", b.dataset.plan === plusSel); b.setAttribute("aria-checked", String(b.dataset.plan === plusSel)); });
     $("#plusAviso").classList.toggle("hidden", plusSel !== "unico");
     $("#plusPrueba").classList.toggle("hidden", COBRO_ACTIVO);
+    if (PAYPAL_PLUS) { $("#plusPrueba").textContent = "Crear más perfiles es gratis durante el pre-lanzamiento."; $("#plusPrueba").classList.toggle("hidden", !plusPend); }
     $("#plusCta").textContent = !COBRO_ACTIVO ? (plusPend ? "Crear perfil (gratis durante la prueba)" : "Entendido") : plusSel === "plus" ? "Probar Plus mensual" : "Desbloquear con pago único";
   }
   $$("[data-plan]").forEach((b) => (b.onclick = () => { plusSel = b.dataset.plan; renderPlus(); }));
@@ -3991,14 +4028,15 @@
     guardarReg();
   }
   // ---------- Nube: entrar con código, respaldo automático y licencias ----------
-  // Durante las pruebas todo lo de Plus está abierto. Al empezar a cobrar, ponlo en false.
-  const PLUS_ABIERTO = true;
+  // Con PayPal (canal web) Plus se cobra. En Google Play sigue abierto durante las pruebas hasta definir el cobro de la tienda.
+  const PLUS_ABIERTO = !PAYPAL_PLUS;
   const APP_VER = "1.0.0";
   const NKEY = "misfinanzas_nube";
   let NB = null; try { NB = JSON.parse(localStorage.getItem(NKEY) || "null"); } catch {}
   const nbGuardar = () => { try { if (NB) localStorage.setItem(NKEY, JSON.stringify(NB)); else localStorage.removeItem(NKEY); } catch {} };
   let nbPaso = "correo", nbCorreo = "", nbMsg = "", nbOcupado = false, nbVista = null, nbTimer = null;
-  const esPlus = () => PLUS_ABIERTO || REG.plan === "plus" || !!(NB && NB.licencia);
+  // En el canal web solo cuenta la licencia de la nube (pago con PayPal o cortesía); en la tienda se respeta el plan guardado.
+  const esPlus = () => PLUS_ABIERTO || (PAYPAL_PLUS ? !!(NB && NB.licencia) : REG.plan === "plus" || !!(NB && NB.licencia));
   const nbHdr = (tok) => ({ apikey: SUPA_KEY, Authorization: "Bearer " + (tok || SUPA_KEY), "Content-Type": "application/json" });
   async function nbAuth(ruta, body, query) {
     const r = await fetch(SUPA_URL + "/auth/v1/" + ruta + (query || ""), { method: "POST", headers: nbHdr(), body: JSON.stringify(body) });
@@ -4030,6 +4068,7 @@
       const l = (f || [])[0]; NB.licencia = !!(l && (!l.vence || l.vence >= today()));
       nbGuardar();
       if (NB.licencia && REG.plan === "gratis") { REG.plan = "plus"; guardarReg(); }
+      if (!NB.licencia && PAYPAL_PLUS && REG.plan === "plus") { REG.plan = "gratis"; guardarReg(); }
     } catch {}
   }
   const nbPerfiles = () => REG.lista.map((p) => ({ id: p.id, nombre: p.nombre, datos: p.id === REG.activo ? S : JSON.parse(localStorage.getItem(keyDe(p.id)) || "null") })).filter((p) => p.datos);
@@ -4103,20 +4142,28 @@
     const el = $("#nubeBody"); if (!el) return;
     const caja = (t) => t ? `<p class="s" style="margin:8px 0 0;font-weight:700">${esc(t)}</p>` : "";
     if (!supaOk()) { el.innerHTML = `<p class="s muted">El respaldo en la nube aún no está disponible en esta versión.</p>`; return; }
-    if (!esPlus()) { el.innerHTML = `<p class="s muted">El respaldo automático en la nube es parte de Plus mensual.</p><div class="actions"><button class="ghost" id="nbPlus">Ver Plus</button></div>`; return; }
+    if (!esPlus() && !(PAYPAL_PLUS && !(NB && NB.refresh))) {
+      if (PAYPAL_PLUS && NB && NB.refresh) {
+        el.innerHTML = `<p class="s" style="margin:0 0 6px"><b>${esc(NB.email)}</b> · Sin Plus</p>
+          <p class="s muted">El respaldo automático en la nube es parte de Plus (${PLUS_PRECIO}, pago único). Si ya pagaste, toca «Ya pagué».</p>
+          <div class="actions"><button id="nbPlusIr">Activar Plus</button><button class="ghost" id="nbPlusRef">Ya pagué: actualizar mi Plus</button></div>
+          <div class="actions"><button class="ghost" id="nbSalir">Cerrar sesión</button></div>${caja(nbMsg)}`;
+      } else el.innerHTML = `<p class="s muted">El respaldo automático en la nube es parte de Plus.</p><div class="actions"><button class="ghost" id="nbPlus">Ver Plus</button></div>`;
+      return;
+    }
     if (!NB || !NB.refresh) {
       if (nbPaso === "codigo") {
         el.innerHTML = `<p class="s muted">Te enviamos un código a <b>${esc(nbCorreo)}</b>. Escríbelo aquí.</p>
           <label for="nbCodigo">Código</label><input id="nbCodigo" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Código de tu correo">
           <div class="actions"><button id="nbEntrar" ${nbOcupado ? "disabled" : ""}>${nbOcupado ? "Entrando…" : "Entrar"}</button><button class="ghost" id="nbOtro">Cambiar correo</button></div>${caja(nbMsg)}`;
       } else {
-        el.innerHTML = `<p class="s muted">Respalda tus perfiles automáticamente. Si cambias de teléfono, entras con tu correo y los recuperas. Tus datos son privados: solo tú los ves.</p>
+        el.innerHTML = `<p class="s muted">${PAYPAL_PLUS && !esPlus() ? "Entra con tu correo para activar o recuperar tu Plus. El respaldo en la nube es parte de Plus." : "Respalda tus perfiles automáticamente. Si cambias de teléfono, entras con tu correo y los recuperas."} Tus datos son privados: solo tú los ves.</p>
           <label for="nbCorreo">Tu correo</label><input id="nbCorreo" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" value="${esc(nbCorreo)}">
           <div class="actions"><button id="nbPedir" ${nbOcupado ? "disabled" : ""}>${nbOcupado ? "Enviando…" : "Enviarme un código"}</button></div>${caja(nbMsg)}`;
       }
       return;
     }
-    const plan = NB.licencia ? "Plus de cortesía" : PLUS_ABIERTO ? "Abierto durante las pruebas" : "Plus mensual";
+    const plan = NB.licencia ? "Plus activo" : "Abierto durante las pruebas";
     let h = `<p class="s" style="margin:0 0 6px"><b>${esc(NB.email)}</b> · ${esc(plan)}</p>`;
     if (!NB.vinculado) {
       if (!nbVista) h += `<p class="s muted">Revisando tu respaldo…</p>`;
@@ -4139,6 +4186,7 @@
   async function nbDespuesDeEntrar() {
     nbVista = null; NB.vinculado = false; nbGuardar(); pintarNube();
     await nbLicencia();
+    if (!esPlus()) { pintarNube(); return; }   // sin Plus solo se inicia sesión: el respaldo es parte de Plus
     try {
       const filas = await nbTraer(false);
       if (!filas.length) { NB.vinculado = true; nbGuardar(); await nbRespaldar(true); }
@@ -4151,6 +4199,8 @@
     const id = b.id;
     try {
       if (id === "nbPlus") irA("plus", "ajustes");
+      else if (id === "nbPlusIr") abrirPagoPlus();
+      else if (id === "nbPlusRef") await actualizarPlus(true);
       else if (id === "nbPedir") {
         const em = $("#nbCorreo").value.trim().toLowerCase();
         if (!/^\S+@\S+\.\S+$/.test(em)) { nbMsg = "Escribe un correo válido."; nbCorreo = em; pintarNube(); return; }
@@ -4393,7 +4443,7 @@
   let infActual = null;
   function pintarInformes() {
     const el = $("#infBody"); if (!el) return;
-    if (!esPlus()) { el.innerHTML = `<p class="s muted">Los informes en Excel y PDF son parte de Plus mensual.</p>`; return; }
+    if (!esPlus()) { el.innerHTML = `<p class="s muted">Los informes en Excel y PDF son parte de Plus.</p>`; return; }
     const sel = $("#infSel") ? $("#infSel").value : "";
     el.innerHTML = `<p class="s muted">Elige la quincena o el mes. El informe lista cada sección con su total y cuadra con las cifras de la app.</p>
       <label for="infSel">Periodo</label><select id="infSel">${infOpciones().map((o) => `<option value="${o.v}">${esc(o.t)}</option>`).join("")}</select>
