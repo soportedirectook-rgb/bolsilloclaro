@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activar Plus | Bolsillo Claro</title>
+<meta name="description" content="Activa Bolsillo Claro Plus con un pago único de $149 MXN por PayPal.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://bolsilloclaro.net/plus.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Activar Plus">
+<meta property="og:description" content="Activa Bolsillo Claro Plus con un pago único de $149 MXN por PayPal.">
+<meta property="og:url" content="https://bolsilloclaro.net/plus.html">
+<meta property="og:site_name" content="Bolsillo Claro">
+<meta property="og:locale" content="es_MX">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/estilos.css">
+
+</head>
+<body>
+<header class="cabecera">
+  <div class="contenedor">
+    <a class="logo" href="/"><span class="logo-marca">$</span><span>Bolsillo<span class="claro">Claro</span></span></a>
+    <nav class="menu" aria-label="Principal"><a href="/">Inicio</a><a href="/calculadoras/aguinaldo.html">Aguinaldo</a><a href="/calculadoras/sueldo-neto.html">Sueldo neto</a><a href="/calculadoras/ahorro.html">Ahorro</a><a href="/guias/">Guías</a></nav>
+  </div>
+</header>
+<main>
+<div class="articulo">
+<h1>Activar Bolsillo Claro Plus</h1>
+<div class="meta">Versión de pre-lanzamiento · pago único, sin suscripción</div>
+<p>Plus desbloquea las funciones avanzadas de la app. Lo pagas <strong>una sola vez</strong> y queda activo en tu correo, aunque cambies de teléfono.</p>
+<div class="plus-precio"><span class="plus-monto">$149 <small>MXN</small></span><span>pago único con PayPal (tarjeta o saldo PayPal)</span></div>
+<h2>Qué incluye</h2>
+<ul class="plus-lista">
+<li>Escanear tickets con la cámara y «Mejorar con IA»</li>
+<li>Respaldo automático en la nube y recuperación al cambiar de teléfono</li>
+<li>Proyección a 12 meses, con la gráfica de cómo bajan tus deudas</li>
+<li>Reportes del mes en PDF y Excel</li>
+<li>Planeación de aguinaldo y PTU</li>
+</ul>
+<p class="s">Lo básico sigue siendo gratis: registrar, recordatorios, apartar, importar nómina y tablas, y el plan para salir de deudas.</p>
+
+<h2>1. Escribe tu correo</h2>
+<p>Usa <strong>el mismo correo con el que entras a la nube en la app</strong> (Ajustes → Respaldo en la nube). Ahí se activa Plus. Revísalo bien: no se puede cambiar después.</p>
+<form id="plusForm" novalidate>
+  <label for="plusEmail">Tu correo</label>
+  <input id="plusEmail" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" required>
+  <label for="plusEmail2">Repite tu correo</label>
+  <input id="plusEmail2" type="email" inputmode="email" autocomplete="off" placeholder="tucorreo@ejemplo.com" required>
+  <label class="plus-chk"><input type="checkbox" id="plusAcepto"> Entiendo que es un pago único de $149 MXN por Plus en el correo indicado, y acepto las condiciones de abajo.</label>
+</form>
+<h2>2. Paga con PayPal</h2>
+<div id="plusPaypal" aria-live="polite"></div>
+<p id="plusMsg" class="plus-msg" role="status"></p>
+<div id="plusListo" class="plus-listo" hidden>
+  <h2 style="margin-top:0">¡Listo, Plus está activo!</h2>
+  <p>Activamos Plus en <strong id="plusListoCorreo"></strong>. Abre la app, entra a <strong>Ajustes → Respaldo en la nube</strong> con ese correo y toca <strong>Actualizar mi Plus</strong>. Si ya habías entrado, solo cierra y abre la app.</p>
+  <p>Guarda tu comprobante de PayPal: llegó a tu correo de PayPal.</p>
+</div>
+
+<h2>Condiciones</h2>
+<ul>
+<li><strong>Pago único:</strong> no hay cobros recurrentes ni renovaciones.</li>
+<li><strong>Quién cobra:</strong> el pago lo procesa PayPal. Nosotros no vemos ni guardamos los datos de tu tarjeta; solo registramos tu correo, el monto y el número de orden para activar tu Plus.</li>
+<li><strong>Reembolso:</strong> si algo falla o no te convence, escríbenos desde <a href="/contacto.html">contacto</a> dentro de los primeros 7 días naturales y te devolvemos tu pago completo.</li>
+<li><strong>Versión de pre-lanzamiento:</strong> puede tener detalles. Tu Plus se conserva cuando la app llegue a Google Play, con el mismo correo.</li>
+<li>Más información en el <a href="/privacidad.html">aviso de privacidad</a> y el <a href="/aviso-legal.html">aviso legal</a>.</li>
+</ul>
+</div>
+<style>
+.plus-precio{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border:1.5px solid var(--linea);border-radius:var(--radio);padding:16px 20px;margin:16px 0}
+.plus-monto{font-size:2.2rem;font-weight:800;color:var(--verde)}.plus-monto small{font-size:1rem;font-weight:700}
+.plus-lista li{margin:4px 0}
+#plusForm label{display:block;font-weight:700;margin:14px 0 4px}
+#plusForm input[type=email]{width:100%;padding:13px 14px;font-size:1rem;border:1.5px solid var(--linea);border-radius:10px;background:#fff}
+#plusForm .plus-chk{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin-top:18px;line-height:1.4}
+#plusForm .plus-chk input{width:22px;height:22px;margin-top:2px;flex:none}
+#plusPaypal{max-width:420px;min-height:60px}
+.plus-aviso{background:#fff7e0;border:1.5px solid #f0d58a;border-radius:10px;padding:12px 14px;font-weight:600}
+.plus-msg{font-weight:700;min-height:1.4em}.plus-msg.mal{color:#b42318}
+.plus-listo{background:#e8f6ee;border:2px solid #9fd9b8;border-radius:var(--radio);padding:20px;margin:18px 0}
+</style>
+<script>
+// Pegar aquí el Client ID de PayPal (público). Mientras diga PENDIENTE, la página no cobra.
+const PAYPAL_CLIENT_ID = "PENDIENTE";
+const FUNCION = "https://dvksifxztnvdvhzbjimr.supabase.co/functions/v1/paypal-plus";
+const ANON = "sb_publishable_-Z3TCbcnJDGUfBLPLowXMg_cp5vueDW";
+
+const $ = (s) => document.querySelector(s);
+const emailOk = (e) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(e);
+const msg = (t, mal) => { const m = $("#plusMsg"); m.textContent = t || ""; m.classList.toggle("mal", !!mal); };
+const llamar = (cuerpo) => fetch(FUNCION, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON }, body: JSON.stringify(cuerpo) })
+  .then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || ("Error " + r.status)); return j; });
+const correo = () => $("#plusEmail").value.trim().toLowerCase();
+const datosOk = () => {
+  if (!emailOk(correo())) { msg("Escribe un correo válido.", true); return false; }
+  if (correo() !== $("#plusEmail2").value.trim().toLowerCase()) { msg("Los dos correos no coinciden.", true); return false; }
+  if (!$("#plusAcepto").checked) { msg("Marca la casilla para aceptar las condiciones.", true); return false; }
+  msg(""); return true;
+};
+try { const e = new URLSearchParams(location.search).get("email"); if (e && emailOk(e)) { $("#plusEmail").value = e; $("#plusEmail2").value = e; } } catch (_) {}
+
+if (PAYPAL_CLIENT_ID === "PENDIENTE") {
+  $("#plusPaypal").innerHTML = '<p class="plus-aviso">Los pagos se activarán muy pronto. Vuelve a intentarlo en unos días.</p>';
+} else {
+  const s = document.createElement("script");
+  s.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(PAYPAL_CLIENT_ID) + "&currency=MXN&intent=capture&locale=es_MX&components=buttons";
+  s.onload = () => {
+    paypal.Buttons({
+      style: { layout: "vertical", shape: "rect", label: "pay" },
+      onClick: (d, a) => (datosOk() ? a.resolve() : a.reject()),
+      createOrder: () => llamar({ accion: "crear", email: correo() }).then((j) => j.id),
+      onApprove: (d) => { msg("Confirmando tu pago…"); return llamar({ accion: "capturar", orderID: d.orderID })
+        .then((j) => { msg(""); $("#plusListoCorreo").textContent = j.email; $("#plusListo").hidden = false; $("#plusForm").style.display = "none"; $("#plusPaypal").style.display = "none"; $("#plusListo").scrollIntoView({ behavior: "smooth" }); })
+        .catch((e) => msg("No pudimos activar tu Plus: " + e.message + ". Si PayPal te cobró, escríbenos desde contacto y lo resolvemos.", true)); },
+      onCancel: () => msg("Cancelaste el pago. No se hizo ningún cobro."),
+      onError: () => msg("PayPal no pudo continuar. Intenta de nuevo en un momento.", true),
+    }).render("#plusPaypal");
+  };
+  s.onerror = () => msg("No se pudo cargar PayPal. Revisa tu conexión e intenta de nuevo.", true);
+  document.head.appendChild(s);
+}
+</script>
+</main>
+<footer class="pie">
+  <div class="contenedor">
+    <div>
+      <h4>Bolsillo Claro</h4>
+      <p>Calculadoras y guías de finanzas personales para México, explicadas sin rodeos.</p>
+    </div>
+    <div>
+      <h4>Calculadoras</h4>
+      <a href="/calculadoras/aguinaldo.html">Aguinaldo 2026</a>
+      <a href="/calculadoras/sueldo-neto.html">Sueldo neto 2026</a>
+      <a href="/calculadoras/ahorro.html">Ahorro e interés compuesto</a>
+    </div>
+    <div>
+      <h4>Sitio</h4>
+      <a href="/acerca.html">Acerca de</a>
+      <a href="/contacto.html">Contacto</a>
+      <a href="/#app">App Bolsillo Claro</a>
+      <a href="/guia-app.html">Guía de uso de la app</a>
+      <a href="/privacidad.html">Aviso de privacidad y cookies</a>
+      <a href="/aviso-legal.html">Aviso legal</a>
+    </div>
+    <div>
+      <h4>Síguenos</h4>
+      <a href="https://www.facebook.com/profile.php?id=61597091157291" target="_blank" rel="noopener">Facebook</a>
+      <a href="https://www.instagram.com/bolsillo_claro" target="_blank" rel="noopener">Instagram · @bolsillo_claro</a>
+      <a href="https://www.tiktok.com/@bolsillo.claro7" target="_blank" rel="noopener">TikTok · @bolsillo.claro7</a>
+      <a href="https://www.youtube.com/@Bolsillo_Claro" target="_blank" rel="noopener">YouTube · @Bolsillo_Claro</a>
+    </div>
+    <p class="legal">La información de este sitio es educativa y no constituye asesoría fiscal, legal ni de inversión. Los cálculos son estimaciones con los parámetros vigentes en 2026. © 2026 Bolsillo Claro.</p>
+  </div>
+</footer>
+<script src="/js/fiscal2026.js"></script>
+
+</body>
+</html>
