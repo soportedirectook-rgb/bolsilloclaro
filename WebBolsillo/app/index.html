@@ -1744,15 +1744,25 @@
     return f;
   }
   function eventosDe(f, from, to) {
-    let start = from;
+    // Un ingreso o gasto ya registrado con otra fecha (cobré el 8 y estaba programado el 20) cuenta en el periodo de la fecha real:
+    // se buscan también las fechas programadas cercanas y se acomodan según la fecha del movimiento.
+    const mueve = typeof f.ref === "string" && f.ref.startsWith("r:");
+    const from0 = mueve ? addDays(from, -62) : from, to0 = mueve ? addDays(to, 62) : to;
+    let start = from0;
     if (f.desde && f.desde > start) start = f.desde;
     if (f.base && f.freq !== "tabla" && !MESES_INT[f.freq] && f.base > start) start = f.base;
-    return occurrences(f, start, to).map((fecha) => {
+    const out = occurrences(f, start, to0).map((fecha) => {
       const key = f.ref + "|" + fecha;
       const fila = f.tabla ? f.tabla.find((r) => r.fecha === fecha) : null;
-      return { ...f, fecha, key, st: S.eventos[key] || null,
+      const e = { ...f, fecha, key, st: S.eventos[key] || null,
         ...(fila ? { monto: fila.pago, capital: fila.capital, interes: fila.interes } : {}) };
+      if (mueve && e.st && e.st.estado === "hecho" && e.st.movId) {
+        const m = S.movs.find((x) => x.id === e.st.movId);
+        if (m && m.fecha && m.fecha !== fecha) { e.fechaProg = fecha; e.fecha = m.fecha; }
+      }
+      return e;
     });
+    return mueve ? out.filter((e) => e.fecha >= from && e.fecha <= to) : out;
   }
   function eventosEntre(from, to) {
     const ev = [];
