@@ -2192,6 +2192,9 @@
     setRecUI();
   }));
   ["#rBase", "#rDia", "#rCada", "#rMonto", "#rYa"].forEach((s) => ($(s).oninput = setRecUI));
+  // Si cambian la fecha de un pago o ingreso mensual, el "día del mes" la sigue (antes quedaba el día viejo y el pago no cambiaba de periodo)
+  const rBaseCambio = () => { const b = $("#rBase").value; if (b && !$("#rDiaWrap").classList.contains("hidden")) $("#rDia").value = parseISO(b).getDate(); setRecUI(); };
+  $("#rBase").oninput = rBaseCambio; $("#rBase").onchange = rBaseCambio;
 
   function openRec(id, tipoIni) {
     editRec = id;
@@ -2238,7 +2241,11 @@
       cuentaEn: recTipo === "ingreso" && S.config.desfase ? $("#rCuenta").value : undefined,
       apartar: recTipo === "gasto" && !$("#rApaWrap").classList.contains("hidden") && $("#rApartar").checked };
     let r;
-    if (editRec) { r = S.recurrentes.find((x) => x.id === editRec); Object.assign(r, data); }
+    if (editRec) {
+      r = S.recurrentes.find((x) => x.id === editRec); Object.assign(r, data);
+      // Si adelantan la fecha a un día anterior al que se capturó, el aviso debe seguirla (antes "desde" la ocultaba y el ingreso desaparecía de ambos periodos)
+      if (r.base && r.desde && r.base < r.desde && (r.freq === "unica" || MESES_INT[r.freq])) r.desde = r.base;
+    }
     else { r = { id: uid(), desde: recTipo === "ingreso" ? desdeIngreso(data.cuentaEn === "siguiente") : today(), ...data }; S.recurrentes.push(r); }
     depurarEventos();
     if (data.apartar) { const fo = fondoDe("r:" + r.id); const ya = Math.max(0, parseFloat($("#rYa").value) || 0); if (ya !== fo.saldo) fo.saldo = r2(ya); }
