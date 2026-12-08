@@ -30,6 +30,7 @@
 <div class="meta">Versión de pre-lanzamiento 1.0.0</div>
 <p>Estás a punto de instalar la versión <strong>pre-lanzamiento</strong> de Bolsillo Claro, antes de que llegue a Google Play. Ya tiene todas las funciones; puede traer pequeños detalles y nos ayudas mucho si nos los cuentas.</p>
 <p><a class="boton" id="dlBtn" href="/descargas/BolsilloClaro-prelanzamiento.apk" download>Descargar APK (Android)</a></p>
+<p class="s" id="dlCuenta" aria-live="polite" hidden style="font-weight:600;color:#1b7a52"></p>
 <p class="s" id="dlInfo">Archivo: BolsilloClaro-prelanzamiento.apk · <span id="dlTam">20,5 MB</span> · Requiere Android 7 o superior.</p>
 <p class="s">Huella de verificación (SHA-256): <code id="dlHash" style="word-break:break-all">e902576ddec1e67035b37e7293b2e1594663ffa5ef231f94cb70c4d58783a360</code></p>
 
@@ -88,6 +89,24 @@
     <p class="legal">La información de este sitio es educativa y no constituye asesoría fiscal, legal ni de inversión. Los cálculos son estimaciones con los parámetros vigentes en 2026. © 2026 Bolsillo Claro.</p>
   </div>
 </footer>
+<script>
+(function(){
+  var URL="https://dvksifxztnvdvhzbjimr.supabase.co/rest/v1/rpc/", KEY="sb_publishable_-Z3TCbcnJDGUfBLPLowXMg_cp5vueDW";
+  var MIN_MOSTRAR=1; /* solo se muestra el texto cuando ya hay al menos este numero de descargas */
+  var el=document.getElementById("dlCuenta"), btn=document.getElementById("dlBtn");
+  function rpc(n){return fetch(URL+n,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:"{}"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
+  function pintar(t){ if(typeof t!=="number"||t<MIN_MOSTRAR) return;
+    el.textContent="✓ "+t.toLocaleString("es-MX")+(t===1?" persona ha descargado la app":" personas han descargado la app");
+    el.hidden=false; }
+  rpc("total_descargas").then(pintar);
+  btn.addEventListener("click",function(){
+    var ya=false; try{ya=localStorage.getItem("bc_dl")==="1";}catch(e){}
+    if(ya) return; /* cada navegador cuenta una sola vez */
+    try{localStorage.setItem("bc_dl","1");}catch(e){}
+    rpc("registrar_descarga").then(pintar);
+  });
+})();
+</script>
 <script src="/js/fiscal2026.js"></script>
 
 </body>
