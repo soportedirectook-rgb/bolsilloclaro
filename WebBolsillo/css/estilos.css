@@ -122,6 +122,8 @@ form.contacto textarea{min-height:150px}
 .app-pronto{display:inline-block;margin-left:12px;font-size:.92rem;font-weight:700;color:var(--gris)}
 .app-capturas{display:flex;gap:14px;justify-content:center}
 .app-capturas img{width:46%;max-width:216px;height:auto;border-radius:18px;border:6px solid var(--tinta);box-shadow:0 14px 30px rgba(15,61,46,.18)}
+.app-video{display:flex;justify-content:center}
+.app-video video{width:100%;max-width:300px;height:auto;aspect-ratio:9/16;border-radius:18px;border:6px solid var(--tinta);box-shadow:0 14px 30px rgba(15,61,46,.18);background:#0f3d2e}
 @media (max-width:760px){.app-promo{grid-template-columns:1fr;padding:22px}.app-pronto{display:block;margin:10px 0 0}}
 .app-deuda{background:var(--menta);border-radius:14px;padding:12px 14px;color:var(--tinta)!important}
 .app-promo .boton{margin:4px 8px 4px 0}
