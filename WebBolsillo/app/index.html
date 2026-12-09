@@ -298,6 +298,8 @@
   .focus{outline:2px solid var(--brand);outline-offset:-2px;border-radius:10px;padding:10px 8px!important;margin:6px 0}
   .tag.info{background:#e3ecfd;color:#1e4fb0}
   @media (prefers-color-scheme: dark){ .tag.info{background:#1c2c4a;color:#9dbbf5} }
+  .avPlan.r{background:#fdeaec;color:#7a1a12} .avPlan.a{background:#fff4dd;color:#6b4300}
+  @media (prefers-color-scheme: dark){ .avPlan.r{background:#4a1d22;color:#ffd5d2} .avPlan.a{background:#3a2f16;color:#ffe6a8} }
 </style>
 </head>
 <body>
@@ -751,6 +753,7 @@
     <div class="seg" id="mDeuModo" role="group" aria-labelledby="mDeuModoLbl">
       <button type="button" data-dm="pago" class="on">Pago del periodo</button>
       <button type="button" data-dm="abono">Abono a capital</button>
+      <button type="button" data-dm="compra">Compra con tarjeta</button>
     </div>
     <p class="s muted" id="mDeuTxt" style="margin:6px 0 0"></p>
     <div id="mIntWrap" class="hidden"><label for="mInt">Intereses del periodo (MXN)</label>
@@ -1271,7 +1274,7 @@
   }
   function toggleDeudaSel() {
     const deu = tipo === "deuda";
-    $("#mCatWrap").classList.toggle("hidden", deu);
+    $("#mCatWrap").classList.toggle("hidden", deu && movModo !== "compra");
     $("#mDeuWrap").classList.toggle("hidden", !deu);
     $("#mRepWrap").classList.toggle("hidden", !!editId || deu);
     if (deu) renderMovDeudas();
@@ -1289,7 +1292,7 @@
   }
   $("#mInt").addEventListener("input", () => (intAuto = false));
   function renderMovDeudas() {
-    const lista = S.deudas.filter((d) => (d.saldo > 0 && !d.nominaRef) || d.id === movDeuda);
+    const lista = S.deudas.filter((d) => (!d.nominaRef && (d.saldo > 0 || movModo === "compra")) || d.id === movDeuda);
     if (!lista.length) {
       $("#mDeuList").innerHTML = `<p class="s muted" style="margin:6px 0">No tienes deudas registradas.</p><button type="button" class="ghost small" id="mDeuNueva" style="width:100%">＋ Agregar una deuda</button>`;
       $("#mDeuNueva").onclick = () => { $("#dMov").close(); openDeuda(null); };
@@ -1302,9 +1305,16 @@
       }).join("");
       $$("[data-md]").forEach((b) => (b.onclick = () => { movDeuda = b.dataset.md; renderMovDeudas(); autoMontoDeuda(); }));
     }
-    $$("#mDeuModo button").forEach((b) => b.classList.toggle("on", b.dataset.dm === movModo));
+    $$("#mDeuModo button").forEach((b) => {
+      b.classList.toggle("on", b.dataset.dm === movModo);
+      // Al editar no se cambia entre compra y pago/abono: son movimientos de distinta naturaleza
+      if (editId) b.classList.toggle("hidden", (b.dataset.dm === "compra") !== (movModo === "compra"));
+      else b.classList.remove("hidden");
+    });
+    $("#mCatWrap").classList.toggle("hidden", movModo !== "compra");
     const e = movDeuda ? pagoPendDeuda(movDeuda) : null;
-    $("#mDeuTxt").textContent = movModo === "abono" ? "Un abono extra baja tu saldo; no cuenta como el pago programado."
+    $("#mDeuTxt").textContent = movModo === "compra" ? "La compra sube el saldo de la tarjeta. No cuenta como gasto hasta que la pagues."
+      : movModo === "abono" ? "Un abono extra baja tu saldo; no cuenta como el pago programado."
       : e ? `Se registra como el pago del ${corta(e.fecha)}.` : "Esta deuda no tiene un pago pendiente en este periodo; se registra como pago.";
     mostrarInt();
   }
@@ -1324,7 +1334,7 @@
     const m = id ? S.movs.find((x) => x.id === id) : null;
     const t = m ? (m.deudaId ? "deuda" : m.tipo) : pre.tipo || "gasto";
     movDeuda = m ? m.deudaId || null : pre.deudaId || null;
-    movModo = m ? (m.extra ? "abono" : "pago") : pre.modo || "pago";
+    movModo = m ? (m.compra ? "compra" : m.extra ? "abono" : "pago") : pre.modo || "pago";
     setTipo(t);
     // Desde Mis ingresos / Mis gastos / Mis deudas, o al editar: solo su propio tipo
     $("#tipoSeg").classList.toggle("hidden", !!(m || pre.solo));
@@ -1342,6 +1352,8 @@
     mostrarFotoMov(m ? m.foto : pre.foto, pre.scan);
     $("#mDel").classList.toggle("hidden", !m);
     if (t === "deuda") { renderMovDeudas(); autoMontoDeuda(); }
+    if (m && m.compra && ![...$("#mCat").options].some((o) => o.value === m.categoria)) $("#mCat").insertAdjacentHTML("beforeend", `<option>${esc(m.categoria)}</option>`);
+    if (m && m.compra) $("#mCat").value = m.categoria;
     if (m && m.deudaId) $("#mInt").value = m.interes || "";
     $("#dMov").showModal();
     setTimeout(() => $("#mMonto").focus(), 50);
@@ -1363,6 +1375,15 @@
     const fecha = $("#mFecha").value || today();
     const categoria = deu ? "Pago de deuda" : $("#mCat").value;
     const deudaId = deu ? movDeuda : null;
+    if (deu && movModo === "compra") {
+      // Compra con tarjeta: sube el saldo de la deuda y no cuenta como gasto del periodo; el gasto se refleja cuando se paga
+      const dc = { tipo: "compra", compra: true, monto, categoria: $("#mCat").value || "Otros", fecha, nota: $("#mNota").value.trim(), deudaId, foto: movFoto || undefined };
+      if (editId) { const m = S.movs.find((x) => x.id === editId); applyDebtPayment(m.deudaId, m.monto, 1); Object.assign(m, dc); }
+      else S.movs.push({ id: uid(), ...dc });
+      applyDebtPayment(deudaId, monto, -1);
+      S.checkins[fecha] = "registrado";
+      save(); setTimeout(runCheck, 50); render(); return;
+    }
     const data = { tipo: deu ? "gasto" : tipo, monto, categoria, fecha, nota: $("#mNota").value.trim(), deudaId, extra: deu && movModo === "abono" ? true : undefined, foto: movFoto || undefined };
     movFotoGuardada = true;
     let abono = monto;
@@ -1404,7 +1425,8 @@
   $("#mDel").onclick = () => {
     if (!confirm("¿Eliminar este movimiento?")) return;
     const m = S.movs.find((x) => x.id === editId);
-    if (m && m.deudaId) { applyDebtPayment(m.deudaId, m.abono != null ? m.abono : m.monto, -1); aplicarInteres(m.deudaId, m.interes, -1); }
+    if (m && m.compra) applyDebtPayment(m.deudaId, m.monto, 1);
+    else if (m && m.deudaId) { applyDebtPayment(m.deudaId, m.abono != null ? m.abono : m.monto, -1); aplicarInteres(m.deudaId, m.interes, -1); }
     if (m && m.eventKey) {
       const st = S.eventos[m.eventKey];
       if (st && st.fondo) { const ref = m.eventKey.split("|")[0]; fondoDe(ref).saldo = r2(fondoDe(ref).saldo + st.fondo); }
@@ -1772,7 +1794,7 @@
   // Un pago de deuda capturado a mano cerca de la fecha también cuenta como cumplido
   function pagoManual(e) {
     if (e.tipo !== "deuda" || e.atrasado) return null;
-    return S.movs.find((m) => m.deudaId === e.deudaId && !m.eventKey && !m.extra &&
+    return S.movs.find((m) => m.deudaId === e.deudaId && !m.eventKey && !m.extra && !m.compra &&
       m.fecha >= addDays(e.fecha, -10) && m.fecha <= addDays(e.fecha, 10)) || null;
   }
   function estadoEvento(e) {
@@ -3427,7 +3449,7 @@
         <div class="kpi"><small>Tus deudas / tu ingreso</small><b class="${P.ratio > 0.30 ? "out" : ""}">${Math.round(P.ratio * 100)}%</b></div>
       </div>
       <p class="s muted" style="margin:6px 0 0">Ingreso ${money(P.ing)} − gastos fijos ${money(P.gas)} − pagos de deuda ${money(P.minOtras)}${P.minNom ? " (más " + money(P.minNom) + " que ya te descuentan en nómina)" : ""}. Recomendado por la Condusef: no pasar de 30%.</p>
-      ${P.avisos.map((a) => `<div class="s" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:${a.t === "r" ? "var(--outbg,#fdeaec)" : "#fff4dd"}">⚠️ ${esc(a.x)}</div>`).join("")}
+      ${P.avisos.map((a) => `<div class="s avPlan ${a.t === "r" ? "r" : "a"}" style="margin-top:8px;padding:8px 10px;border-radius:10px">⚠️ ${esc(a.x)}</div>`).join("")}
       <h3 style="margin:14px 0 6px;font-size:15px">¿Cuándo quedas libre de deudas?</h3>
       <ul class="list">
         <li><div class="t">Solo con pagos mínimos</div><b class="${P.minimos.libreEn == null ? "out" : ""}">${f(P.minimos)}</b></li>
@@ -3463,6 +3485,8 @@
         const nx = eventosDe({ ...d, ref: "d:" + d.id, tipo: "deuda" }, today(), addDays(today(), 800)).find((e) => !cerrado(estadoEvento(e)));
         det += ` · ${money(d.minimo)} ${freqCorta(d)}` + (nx ? ` · siguiente ${corta(nx.fecha)}` : "") + (d.restantes ? ` · ${d.restantes} pagos` : "");
       } else if (d.dia) det += ` · mínimo ${money(d.minimo)} el día ${d.dia}`;
+      const cm = sum(S.movs.filter((m) => m.compra && m.deudaId === d.id && monthKey(m.fecha) === monthKey(today())), (m) => m.monto);
+      if (cm > 0) det += ` · compras este mes ${money(cm)}`;
       const atr = sum((d.atrasos || []).filter((a) => !cerrado(estadoEvento({ ...a, key: `v:${d.id}@${a.fecha}|${a.fecha}`, fecha: a.fecha, tipo: "deuda", atrasado: true, st: S.eventos[`v:${d.id}@${a.fecha}|${a.fecha}`] }))), (a) => a.monto);
       if (atr > 0) det += ` · <span style="color:var(--out)">atrasado ${money(atr)}</span>`;
       const foco = top && SUG && SUG.extra > 0 && SUG.target && SUG.target.id === d.id ? `abona ${money(SUG.extra)} extra` : "pon aquí todo lo extra";
@@ -3474,10 +3498,11 @@
     $$("[data-deuda]").forEach((li) => (li.onclick = () => openDeuda(li.dataset.deuda)));
   }
   function movLi(m) {
-    const sign = m.tipo === "ingreso" ? "+" : "−";
+    const sign = m.tipo === "ingreso" || m.compra ? "+" : "−";
+    const dn = m.compra ? ((S.deudas.find((x) => x.id === m.deudaId) || {}).nombre || "tarjeta") : "";
     const rec = m.recId || (m.eventKey && m.eventKey.startsWith("r:")) ? " 🔁" : "";
-    return `<li data-mov="${m.id}" style="cursor:pointer"><div><div class="t">${esc(m.categoria)}${rec}${m.foto ? " 📎" : ""}</div>
-      <div class="s">${esc(m.nota || "")}${m.nota ? " · " : ""}${parseISO(m.fecha).toLocaleDateString("es-MX", { day: "numeric", month: "short" })}</div></div>
+    return `<li data-mov="${m.id}" style="cursor:pointer"><div><div class="t">${esc(m.categoria)}${m.compra ? " 💳" : ""}${rec}${m.foto ? " 📎" : ""}</div>
+      <div class="s">${m.compra ? "Compra con " + esc(dn) + " · " : ""}${esc(m.nota || "")}${m.nota ? " · " : ""}${parseISO(m.fecha).toLocaleDateString("es-MX", { day: "numeric", month: "short" })}</div></div>
       <b class="${m.tipo === "ingreso" ? "in" : "out"}">${sign}${money(m.monto)}</b></li>`;
   }
 
@@ -4777,7 +4802,7 @@
     $("#histDeudaCard").classList.toggle("hidden", !S.deudas.length);
     if (S.deudas.length) {
       const pagos = S.movs.filter((m) => m.deudaId);
-      const pts = datos.map((d) => ({ P: d.P, v: total + sum(pagos.filter((m) => m.fecha > d.P.fin), (m) => (m.abono != null ? m.abono : m.monto)) }));
+      const pts = datos.map((d) => ({ P: d.P, v: total + sum(pagos.filter((m) => m.fecha > d.P.fin), (m) => (m.compra ? -m.monto : m.abono != null ? m.abono : m.monto)) }));
       const mx = Math.max(...pts.map((p) => p.v), 1), mn = Math.min(...pts.map((p) => p.v));
       const yy = (v) => 20 + (mx === mn ? 50 : (1 - (v - mn) / (mx - mn)) * 90);
       const xs = (i) => n === 1 ? W / 2 : 16 + i * ((W - 32) / (n - 1));
