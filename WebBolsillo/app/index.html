@@ -193,6 +193,7 @@
   .histBtn{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:14px;background:var(--brand-soft);color:var(--brand);padding:0;display:flex;align-items:center;justify-content:center}
   .pfImg{border-radius:99px;object-fit:cover;display:block}
   .pfAdd{background:none;color:var(--ink);font-size:17px;font-weight:900;padding:12px 16px;margin-top:10px}
+  .pfVer{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:50%;background:var(--brand-soft);color:var(--brand);padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.18);z-index:5}
   .pfAdmin{background:none;color:var(--muted);font-size:14px;font-weight:700;padding:8px 16px}
   nav .navLogo img{width:28px;height:28px;border-radius:8px;display:block}
   /* Ronda 2 */
@@ -234,6 +235,10 @@
   .apRow .dot2{width:20px;height:20px;border-radius:99px;border:2px solid var(--muted);flex-shrink:0;box-sizing:border-box}
   .apRow.on .dot2{border:6px solid var(--in)}
   .apRow .s{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600;text-align:right}
+  .apRow{padding-top:8px;padding-bottom:8px;align-items:flex-start} .apRow .dot2{margin-top:2px}
+  .apRow .apTx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1} .apRow .apTx .s{margin-left:0;text-align:left;line-height:1.35}
+  .apRow .apTx .falta{color:var(--warn);font-weight:700} .apRow .apTx .ok{color:var(--in);font-weight:700}
+  .apRow .apBar{height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:3px} .apRow .apBar i{display:block;height:100%;background:var(--in)}
   .apItemBtn{display:block;width:100%;text-align:left;background:none;color:var(--ink);padding:10px 0;font-weight:400;border-radius:0;border-bottom:1px solid var(--line)}
   .apItemBtn:last-child{border-bottom:0}
   .pill2{font-size:12px;font-weight:800;border-radius:99px;padding:3px 9px;background:var(--brand-soft);color:var(--brand);white-space:nowrap}
@@ -318,6 +323,7 @@
       <button class="pfAdd" id="pfHomeAdd">+ Agregar perfiles</button>
       <button class="pfAdmin" id="pfHomeAdmin">Renombrar o eliminar perfiles</button>
     </div>
+    <button type="button" class="pfVer" id="pfVer" aria-label="Versiones anteriores de tus respaldos"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12"/><path d="M7 3v3.5c0 1.6 1 2.6 2.4 3.6L12 12l2.6-1.9C16 9.1 17 8.1 17 6.5V3"/><path d="M7 21v-3.5c0-1.6 1-2.6 2.4-3.6L12 12l2.6 1.9c1.4 1 2.4 2 2.4 3.6V21"/></svg></button>
   </section>
 
   <!-- INICIO -->
@@ -331,7 +337,7 @@
     <div id="avRespaldo" class="alert hidden" style="margin:8px 0"></div>
     <div id="guia" class="card hidden"></div>
     <div class="hola" style="margin-top:8px"><div class="s muted" id="hoyTxt"></div><h2 id="holaTit">Hola, así va tu quincena</h2></div>
-    <div class="chips" id="perChips" role="group" aria-label="Elegir periodo"></div>
+    <div class="chips" id="perChips" data-noswipe role="group" aria-label="Elegir periodo"></div>
     <div id="pendingBanner" class="alert hidden"></div>
     <div class="card gauge" id="gaugeCard"></div>
     <div class="tiles" id="tilesRow">
@@ -384,6 +390,12 @@
     <div class="sect">Todo lo que debo</div>
     <div class="box"><ul class="list" id="deuTodas"></ul></div>
     <button class="ghost big" id="deuPlan" style="width:100%">Ver mi plan para salir de deudas</button>
+  </section>
+
+  <!-- VERSIONES ANTERIORES -->
+  <section id="v-versiones" class="hidden">
+    <div class="subhead"><button class="back" data-back aria-label="Volver">‹</button><div><h2>Versiones anteriores</h2><div class="s muted">Para volver atrás si algo sale mal</div></div></div>
+    <div id="verBody"></div>
   </section>
 
   <!-- HISTORIAL -->
@@ -1165,6 +1177,7 @@
   const save = () => {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { alert("No se pudo guardar: " + e.message); }
     if (NATIVE) { clearTimeout(notifTimer); notifTimer = setTimeout(() => scheduleNative().catch(() => {}), 800); }
+    try { if (NB && NB.vinculado && !NB.sucio) { NB.sucio = true; nbGuardar(); } } catch {}   // cambios de este teléfono aún sin respaldar
     try { nubeCambio(); } catch {}
   };
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -3512,7 +3525,7 @@
   }
 
   // ---------- Navegación ----------
-  const SUBS = ["ingresos", "pagar", "mdeudas", "sobra", "plus", "sug", "hist"];
+  const SUBS = ["ingresos", "pagar", "mdeudas", "sobra", "plus", "sug", "hist", "versiones"];
   let volverA = "inicio";
   // ---------- Secciones desplegables ----------
   const acLeer = () => { try { return JSON.parse(localStorage.getItem("mf_ac") || "{}"); } catch (e) { return {}; } };
@@ -3550,17 +3563,50 @@
     const sub = SUBS.includes(v); const tab = sub ? volverA : v;
     $("#fab").classList.add("hidden");
     $$("nav button").forEach((x) => x.classList.toggle("on", x.dataset.v === tab));
-    ["perfiles", "inicio", "ingresos", "pagar", "mdeudas", "sobra", "movs", "cal", "deudas", "ajustes", "plus", "sug", "hist"].forEach((k) => $("#v-" + k).classList.toggle("hidden", k !== vista));
+    ["perfiles", "inicio", "ingresos", "pagar", "mdeudas", "sobra", "movs", "cal", "deudas", "ajustes", "plus", "sug", "hist", "versiones"].forEach((k) => $("#v-" + k).classList.toggle("hidden", k !== vista));
     $("nav").classList.toggle("hidden", v === "perfiles");
     if (v === "perfiles") { $("#fab").classList.add("hidden"); renderPerfilesHome(); }
     $("#perfilMenu").classList.add("hidden");
     if (v === "sug") renderSug();
     if (v === "plus") renderPlus();
     if (v === "hist") renderHist();
+    if (v === "versiones") renderVersiones();
     cerrarPerPop();
     window.scrollTo(0, 0);
   }
   $$("nav button").forEach((b) => (b.onclick = () => irA(b.dataset.v)));
+  // Deslizar con el dedo a la izquierda o derecha para moverse entre Perfiles ‹› Inicio ‹› Movimientos ‹› Calendario ‹› Deudas ‹› Ajustes
+  const ORDEN_TABS = ["perfiles", "inicio", "movs", "cal", "deudas", "ajustes"];
+  let sw = null;
+  // Solo en la franja de periodos: deslizar a la izquierda pasa al periodo siguiente y a la derecha al anterior
+  { let pa = null; const box = $("#perChips");
+    box.addEventListener("touchstart", (e) => { pa = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null; }, { passive: true });
+    box.addEventListener("touchend", (e) => {
+      const a = pa; pa = null; if (!a || !e.changedTouches.length) return;
+      const t = e.changedTouches[0], dx = t.clientX - a.x, dy = t.clientY - a.y;
+      if (Date.now() - a.t > 800 || Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      perOff += dx < 0 ? 1 : -1; render();
+    }, { passive: true }); }
+  const swIgnorar = (el) => {
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      if (/^(INPUT|TEXTAREA|SELECT|CANVAS)$/.test(n.tagName) || n.isContentEditable || (n.dataset && n.dataset.noswipe != null)) return true;
+      if (n.scrollWidth > n.clientWidth + 4 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return true;   // listas que se desplazan de lado
+    }
+    return false;
+  };
+  document.addEventListener("touchstart", (e) => {
+    sw = null;
+    if (e.touches.length !== 1 || !ORDEN_TABS.includes(vista) || document.querySelector("dialog[open]") || swIgnorar(e.target)) return;
+    const t = e.touches[0]; sw = { x: t.clientX, y: t.clientY, t: Date.now() };
+  }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    const a = sw; sw = null; if (!a || !e.changedTouches.length) return;
+    const t = e.changedTouches[0], dx = t.clientX - a.x, dy = t.clientY - a.y;
+    if (Date.now() - a.t > 800 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+    if (String(window.getSelection && window.getSelection())) return;
+    const i = ORDEN_TABS.indexOf(vista) + (dx < 0 ? 1 : -1);
+    if (i >= 0 && i < ORDEN_TABS.length) irA(ORDEN_TABS[i]);
+  }, { passive: true });
   $$("[data-back]").forEach((b) => (b.onclick = () => irA(volverA || "inicio")));
   $("#tIng").onclick = () => irA("ingresos", "inicio");
   $("#tPag").onclick = () => irA("pagar", "inicio");
@@ -3791,7 +3837,7 @@
   };
   document.addEventListener("click", (ev) => { if (!$("#perfilMenu").contains(ev.target)) { $("#perfilMenu").classList.add("hidden"); $("#perfilBtn").setAttribute("aria-expanded", "false"); } });
   function cambiarPerfil(id) {
-    if (id === REG.activo) { $("#perfilMenu").classList.add("hidden"); if (vista === "perfiles") { irA("inicio"); setTimeout(runCheck, 50); } return; }
+    if (id === REG.activo) { $("#perfilMenu").classList.add("hidden"); if (vista === "perfiles") { irA("inicio"); setTimeout(runCheck, 50); nbAlEntrar(); } return; }
     save(); REG.activo = id; guardarReg();
     try { sessionStorage.setItem("mf_entrar", "1"); } catch {}
     location.reload();
@@ -3829,6 +3875,7 @@
   $("#pfShare").onclick = compartirApp;
   $("#pfHomeAdd").onclick = () => pedirNuevoPerfil();
   $("#pfHomeAdmin").onclick = () => openPerfiles();
+  $("#pfVer").onclick = () => irA("versiones", "perfiles");
   function pedirNuevoPerfil() {
     if (REG.lista.length >= 1 && REG.plan === "gratis") { plusPend = true; irA("plus"); return; }
     $("#pfNom").value = ""; pfImgNueva = null; $("#pfImgPrev").innerHTML = ""; $("#dPerfil").showModal(); setTimeout(() => $("#pfNom").focus(), 50);
@@ -3946,32 +3993,52 @@
   };
 
   // ---------- Apartar (desde lo que te sobra) ----------
-  let gSel = null;
+  let gSel = null, gMontoTocado = false, gLibreVal = 0;
   function fuentesApartables() {
     return fuentes().filter((f) => f.tipo !== "ingreso" && !f.atrasado).map((f) => ({ f, e: eventosDe(f, today(), addDays(today(), 800)).find((x) => !cerrado(estadoEvento(x))) })).filter((x) => x.e);
   }
   function openGuardar() {
     const A = analizar(periodoActual());
     const libre = Math.max(0, A.resultado);
-    gSel = null;
+    gSel = null; gMontoTocado = false; gLibreVal = libre;
     $("#gMonto").value = libre > 0 ? r2(libre) : "";
-    $("#gLibre").textContent = `Libre en ${esta()}: ${money(libre)}`;
     $("#gConcepto").value = "";
     renderGuardarLista(); gNota();
     $("#dGuardar").showModal();
   }
+  // Cuánto hay apartado para el próximo pago de una fuente y cuánto falta para cubrirlo
+  function estadoApartado(f, e) {
+    const apartado = Math.max(0, fondoVer(f.ref).saldo), pago = e.monto || 0;
+    return { apartado, pago, falta: Math.max(0, r2(pago - apartado)), pct: pago > 0 ? Math.min(100, Math.round(apartado / pago * 100)) : 0 };
+  }
   function renderGuardarLista() {
     const L = fuentesApartables();
-    $("#gLista").innerHTML = L.length ? L.map(({ f, e }) => `<button type="button" class="apRow ${gSel === f.ref ? "on" : ""}" data-gs="${esc(f.ref)}" role="radio" aria-checked="${gSel === f.ref}">
-        <span class="dot2"></span><span>${esc(f.nombre)}</span><span class="s">${f.tipo === "deuda" ? "Deuda" : "Gasto"} · ${corta(e.fecha)}</span></button>`).join("")
+    $("#gLista").innerHTML = L.length ? L.map(({ f, e }) => { const q = estadoApartado(f, e); return `<button type="button" class="apRow ${gSel === f.ref ? "on" : ""}" data-gs="${esc(f.ref)}" role="radio" aria-checked="${gSel === f.ref}">
+        <span class="dot2"></span><span class="apTx"><span>${esc(f.nombre)} <span class="s" style="margin:0">· ${f.tipo === "deuda" ? "Deuda" : "Gasto"} · ${corta(e.fecha)}</span></span>
+        <span class="s">Pago ${money(q.pago)} · apartado ${money(q.apartado)} · ${q.falta > 0 ? `<span class="falta">falta ${money(q.falta)}</span>` : `<span class="ok">cubierto ✓</span>`}</span>
+        <span class="apBar"><i style="width:${q.pct}%"></i></span></span></button>`; }).join("")
       : `<p class="s muted" style="margin:6px 0">Aún no tienes gastos ni deudas programados.</p>`;
-    $$("[data-gs]").forEach((b) => (b.onclick = () => { gSel = b.dataset.gs; $("#gConcepto").value = ""; renderGuardarLista(); gNota(); }));
+    $$("[data-gs]").forEach((b) => (b.onclick = () => {
+      gSel = b.dataset.gs; $("#gConcepto").value = ""; renderGuardarLista();
+      // Si el monto no se escribió a mano, se propone lo que falta para cubrir el pago (sin pasar de lo libre)
+      const it = L.find((x) => x.f.ref === gSel);
+      if (it && !gMontoTocado) { const q = estadoApartado(it.f, it.e); if (q.falta > 0) $("#gMonto").value = r2(Math.min(q.falta, gLibreVal)); }
+      gNota();
+    }));
   }
   function gNota() {
     const c = $("#gConcepto").value.trim();
     const f = gSel ? fuentes().find((x) => x.ref === gSel) : null;
-    $("#gNota").textContent = c ? "Se guarda sin fecha en «Ahorro requerido para pagos grandes»." : f ? `Se suma a lo juntado para ${f.nombre}.` : "Escribe un concepto o elige un gasto o deuda.";
+    const m = r2(parseFloat($("#gMonto").value)) || 0;
+    $("#gLibre").textContent = `Libre en ${esta()}: ${money(gLibreVal)}` + (m > 0 ? ` · te quedarían ${money(Math.max(0, r2(gLibreVal - m)))}` : "");
+    let t = c ? "Se guarda sin fecha en «Ahorro requerido para pagos grandes»." : f ? `Se suma a lo juntado para ${f.nombre}.` : "Escribe un concepto o elige un gasto o deuda.";
+    if (f && !c) {
+      const e = fuentesApartables().find((x) => x.f.ref === gSel);
+      if (e) { const q = estadoApartado(f, e.e); t = q.falta <= 0 ? `Ya tienes cubierto el pago de ${money(q.pago)} del ${corta(e.e.fecha)}.` : !(m > 0) ? `Para el pago de ${money(q.pago)} del ${corta(e.e.fecha)} te faltan ${money(q.falta)}.` : m > q.falta + 0.005 ? `Para cubrir el pago de ${money(q.pago)} del ${corta(e.e.fecha)} solo te faltan ${money(q.falta)}; el resto quedaría como adelanto.` : `Con esto llevarías ${money(q.apartado + m)} de ${money(q.pago)} para el pago del ${corta(e.e.fecha)}${m + 0.005 >= q.falta ? " (cubierto ✓)" : ` · aún faltarían ${money(r2(q.falta - m))}`}.`; }
+    }
+    $("#gNota").textContent = t;
   }
+  $("#gMonto").oninput = () => { gMontoTocado = true; gNota(); };
   $("#gConcepto").oninput = () => { if ($("#gConcepto").value.trim() && gSel) { gSel = null; renderGuardarLista(); } gNota(); };
   $("#gCancel").onclick = () => $("#dGuardar").close();
   $("#fGuardar").addEventListener("submit", (ev) => {
@@ -4131,8 +4198,9 @@
       const tam = ps.map((p) => ({ n: p.nombre, kb: Math.round(JSON.stringify(p.datos).length / 1024) })); NB.kb = sum(tam, (x) => x.kb);
       const gran = tam.find((x) => x.kb > 4000);
       if (gran) throw new Error(`El perfil «${gran.n}» pesa ${(gran.kb / 1024).toFixed(1)} MB y el límite del respaldo es 5 MB. Exporta un respaldo y empieza un perfil nuevo.`);
+      if (NB.hash === h) NB.sucio = false;   // idéntico a lo ya respaldado
       if (manual || NB.hash !== h) {
-        const ahora = new Date().toISOString();
+        const ahora = new Date().toISOString(); NB.sucio = false;
         await nbRest("POST", "respaldos?on_conflict=user_id,perfil_id",
           ps.map((p) => ({ user_id: NB.uid, perfil_id: p.id, nombre: p.nombre, datos: p.datos, app_version: APP_VER, dispositivo: REG.dispositivo, actualizado: ahora })),
           { Prefer: "resolution=merge-duplicates,return=minimal" });
@@ -4140,7 +4208,7 @@
         NB.hash = h; NB.ultimo = ahora;
       }
       NB.err = "";
-    } catch (e) { NB.err = nbTraduce(e); }
+    } catch (e) { NB.err = nbTraduce(e); NB.sucio = true; }
     nbOcupado = false; nbGuardar(); pintarNube();
   }
   function nubeCambio() {
@@ -4162,7 +4230,7 @@
     c.perfiles.forEach((p) => localStorage.setItem(keyDe(p.id), JSON.stringify(p.datos)));
     REG.lista = c.reg.lista; REG.activo = c.reg.activo;
     localStorage.setItem("misfinanzas_antes_restaurar", JSON.stringify({ fecha: new Date().toISOString(), reg: c.reg, perfiles: ahora }));
-    if (NB) { NB.hash = ""; nbGuardar(); }
+    if (NB) { NB.hash = ""; NB.sucio = true; nbGuardar(); }
     guardarReg(); location.reload();
   }
   $("#undoRest").onclick = deshacerRestaurar;
@@ -4174,11 +4242,74 @@
     filas.forEach((f) => localStorage.setItem(keyDe(f.perfil_id), JSON.stringify(f.datos)));
     REG.lista = filas.map((f) => Object.assign({ id: f.perfil_id, nombre: f.nombre }, imgs[f.perfil_id] ? { img: imgs[f.perfil_id] } : {}));
     if (!REG.lista.some((p) => p.id === REG.activo)) REG.activo = REG.lista[0].id;
-    NB.vinculado = true; NB.hash = ""; NB.ultimo = new Date().toISOString(); nbGuardar(); guardarReg(); location.reload();
+    NB.vinculado = true; NB.hash = ""; NB.sucio = false; NB.ultimo = new Date().toISOString(); nbGuardar(); guardarReg(); location.reload();
+  }
+  // Al entrar a un perfil con Plus: si en la nube hay un respaldo más nuevo de ESTE perfil (hecho desde otro dispositivo)
+  // y este teléfono no tiene cambios sin respaldar, se actualiza solo. Si sí los tiene, no se pisa nada: solo se avisa.
+  let nbSyncOcupado = false;
+  async function nbAlEntrar(sucioInicial) {
+    if (nbSyncOcupado || !NB || !NB.refresh || !NB.vinculado || !supaOk() || !navigator.onLine) return;
+    nbSyncOcupado = true;
+    try {
+      if (!esPlus()) { await nbLicencia(); if (!esPlus()) return; }
+      const id = REG.activo;
+      const filas = await nbRest("GET", "respaldos?select=perfil_id,nombre,actualizado,dispositivo&perfil_id=eq." + encodeURIComponent(id));
+      const f = (filas || [])[0]; if (!f) return;
+      if (f.dispositivo === REG.dispositivo) return;                                    // el último respaldo lo hizo este teléfono
+      if (!NB.ultimo || !(Date.parse(f.actualizado) > Date.parse(NB.ultimo) + 1000)) return;   // la nube no es más nueva
+      // sucio: este teléfono tiene cambios que aún no se respaldan (al abrir la app se toma el valor previo a los ajustes del arranque)
+      const sucio = sucioInicial != null ? sucioInicial : !!NB.sucio;
+      if (sucio) { toast("Hay un respaldo más nuevo en la nube, pero este teléfono tiene cambios sin respaldar. Revisa Ajustes → Restaurar desde la nube."); return; }
+      const d = (await nbRest("GET", "respaldos?select=perfil_id,nombre,actualizado,datos&perfil_id=eq." + encodeURIComponent(id)))[0];
+      if (!d || !d.datos || !Array.isArray(d.datos.movs)) return;
+      copiaAntes();
+      localStorage.setItem(keyDe(id), JSON.stringify(d.datos));
+      const pf = REG.lista.find((x) => x.id === id); if (pf && d.nombre) pf.nombre = d.nombre;
+      NB.ultimo = d.actualizado; NB.hash = ""; NB.sucio = false; nbGuardar(); guardarReg();
+      try { sessionStorage.setItem("mf_entrar", "1"); sessionStorage.setItem("mf_nube_ok", "1"); } catch {}
+      location.reload();
+    } catch {} finally { nbSyncOcupado = false; }
   }
   async function nbTraer(conDatos) {
     return (await nbRest("GET", "respaldos?select=perfil_id,nombre,actualizado" + (conDatos ? ",datos" : "") + "&order=actualizado.desc")) || [];
   }
+  // Versiones anteriores: la nube guarda las últimas 5 de cada perfil (tabla respaldos_historial). Aquí se listan y se restauran.
+  async function renderVersiones() {
+    const el = $("#verBody"); if (!el) return;
+    const aviso = (t) => `<div class="card"><p class="s muted" style="margin:0">${t}</p></div>`;
+    if (!supaOk()) { el.innerHTML = aviso("El respaldo en la nube aún no está disponible en esta versión."); return; }
+    if (!NB || !NB.refresh) { el.innerHTML = aviso("Entra con tu correo en Ajustes → Respaldo en la nube para ver tus versiones anteriores. Es parte de Plus."); return; }
+    if (!esPlus()) { el.innerHTML = aviso("Las versiones anteriores son parte del respaldo en la nube de Plus."); return; }
+    el.innerHTML = aviso("Buscando tus versiones…");
+    let filas;
+    try { filas = (await nbRest("GET", "respaldos_historial?select=id,perfil_id,nombre,creado&order=creado.desc&limit=100")) || []; }
+    catch (e) { el.innerHTML = aviso("No se pudieron consultar: " + esc(nbTraduce(e))); return; }
+    if (vista !== "versiones") return;
+    if (!filas.length) { el.innerHTML = aviso("Todavía no hay versiones anteriores. Se guardan solas cada vez que tu respaldo se actualiza (las últimas 5 de cada perfil)."); return; }
+    const ids = []; filas.forEach((f) => { if (!ids.includes(f.perfil_id)) ids.push(f.perfil_id); });
+    ids.sort((a, b) => (REG.lista.findIndex((p) => p.id === a) + 1 || 99) - (REG.lista.findIndex((p) => p.id === b) + 1 || 99));
+    el.innerHTML = `<p class="s muted" style="margin:0 0 10px">Cada vez que tu respaldo en la nube se actualiza, la versión anterior se guarda aquí. Se conservan las últimas 5 de cada perfil. Restaurar reemplaza solo ese perfil en este teléfono y antes guarda una copia por si te arrepientes (Ajustes → Deshacer).</p>` +
+      ids.map((id) => {
+        const fs = filas.filter((f) => f.perfil_id === id);
+        const nom = (REG.lista.find((p) => p.id === id) || {}).nombre || fs[0].nombre || "Perfil";
+        return `<div class="card"><h2 style="margin-bottom:6px">${esc(nom)}</h2><ul class="list">${fs.map((f, i) => `<li><div><div class="t">${esc(nbFecha(f.creado))}</div><div class="s">${i === 0 ? "La más reciente" : "Anterior"}</div></div><button class="ghost" data-verrest="${f.id}" style="width:auto;padding:8px 14px">Restaurar</button></li>`).join("")}</ul></div>`;
+      }).join("");
+  }
+  async function restaurarVersion(vid) {
+    try {
+      const f = ((await nbRest("GET", "respaldos_historial?select=id,perfil_id,nombre,creado,datos&id=eq." + encodeURIComponent(vid))) || [])[0];
+      if (!f || !f.datos || !Array.isArray(f.datos.movs)) return alert("Esa versión no es válida.");
+      const nom = (REG.lista.find((p) => p.id === f.perfil_id) || {}).nombre || f.nombre || "este perfil";
+      if (!confirm("Se reemplazará el perfil «" + nom + "» de este teléfono por la versión del " + nbFecha(f.creado) + ". Antes se guarda una copia por si quieres deshacerlo. ¿Continuar?")) return;
+      copiaAntes();
+      localStorage.setItem(keyDe(f.perfil_id), JSON.stringify(f.datos));
+      if (!REG.lista.some((p) => p.id === f.perfil_id)) REG.lista.push({ id: f.perfil_id, nombre: f.nombre || "Perfil" });
+      if (NB) { NB.hash = ""; NB.sucio = true; nbGuardar(); }
+      try { sessionStorage.setItem("mf_ver_ok", "1"); sessionStorage.removeItem("mf_entrar"); } catch {}
+      guardarReg(); location.reload();
+    } catch (e) { alert("No se pudo restaurar: " + nbTraduce(e)); }
+  }
+  document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-verrest]"); if (b) restaurarVersion(b.dataset.verrest); });
   function nbTraduce(e) {
     const m = String((e && e.message) || e);
     if (/rate|seconds|too many/i.test(m)) return "Espera un minuto antes de pedir otro código.";
@@ -4295,6 +4426,7 @@
     } catch (e) { nbOcupado = false; if (NB) NB.err = nbTraduce(e); else nbMsg = nbTraduce(e); pintarNube(); }
   });
   if (NB && NB.refresh && supaOk()) setTimeout(() => nbLicencia(), 2500);
+  const NB_SUCIO0 = !!(NB && NB.sucio);
 
   // ---------- Informes (Excel y PDF) ----------
   function infOpciones() {
@@ -4943,7 +5075,7 @@
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { render(); runCheck(); } });
   lkMostrar();
-  window.__mf = { leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
+  window.__mf = { nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
   try { if (depurarEventos() > 0) save(); } catch (e) {}
   render(); sugBadge();
   let nuevoPerfil = null; try { nuevoPerfil = sessionStorage.getItem("mf_nuevo"); sessionStorage.removeItem("mf_nuevo"); } catch {}
@@ -4953,7 +5085,9 @@
     irA("ajustes");
     $("#perfNuevo").classList.remove("hidden");
     $("#perfNuevo").innerHTML = `Creaste el perfil <b>${esc(nuevoPerfil)}</b>. Empieza vacío, con sus propios ingresos, gastos y deudas. Define aquí cómo quieres ver tu dinero y toca «Listo».`;
-  } else { irA("inicio"); runCheck(); }
+  } else { irA("inicio"); runCheck(); nbAlEntrar(NB_SUCIO0); }
+  try { if (sessionStorage.getItem("mf_ver_ok")) { sessionStorage.removeItem("mf_ver_ok"); toast("Versión restaurada. Si te arrepientes: Ajustes → Deshacer."); } } catch {}
+  try { if (sessionStorage.getItem("mf_nube_ok")) { sessionStorage.removeItem("mf_nube_ok"); toast("Tu perfil se actualizó con el último respaldo de la nube."); } } catch {}
   remindLater(); renderAvisos();
   enviarPendientes().then(cargarRespuestas);
 })();
