@@ -374,6 +374,7 @@
   <section id="v-mdeudas" class="hidden">
     <div class="subhead"><button class="back" data-back aria-label="Volver">‹</button><div><h2>Mis deudas</h2><button class="perSel" id="deuPer" aria-haspopup="listbox"></button></div></div>
     <div class="topBtns"><button id="dRap" style="background:var(--warn)">+ Abono rápido</button><button class="ghost" id="dNueva" style="color:var(--warn);border:2px solid var(--sun)">＋ Nueva deuda</button></div>
+    <div class="topBtns" style="margin-top:8px"><button class="ghost" id="dCompra" style="color:var(--warn);border:2px solid var(--sun);width:100%">💳 Compra con tarjeta</button></div>
     <p class="s muted" style="margin:0 4px 10px">En «Nueva deuda» también puedes importar una tabla de amortización o tu lista de deudas.</p>
     <div class="pillBox sunBox" id="deuProg"></div>
     <div class="box box-sun"><div class="boxt">Pagos de este periodo, toca para registrar</div><ul class="list" id="deuList"></ul><div class="secTot" id="deuListTot"></div></div>
@@ -717,14 +718,14 @@
   <div class="camTop"><button type="button" id="camX" aria-label="Cerrar cámara">✕</button><button type="button" id="camLuz" class="hidden" aria-label="Linterna">🔦</button></div>
   <div class="camFlash" id="camFlash"></div>
   <div class="camMsg" id="camMsg">Pon el ticket plano y completo, con buena luz</div>
-  <div class="camBar"><div class="camZ" id="camZ"><button type="button" data-z="1">1x</button><button type="button" data-z="2" class="on">2x</button><button type="button" data-z="3">3x</button></div>
+  <div class="camBar"><div class="camZ" id="camZ"><button type="button" data-z="1" class="on">1x</button><button type="button" data-z="2">2x</button><button type="button" data-z="3">3x</button></div>
     <button type="button" id="camShot" aria-label="Tomar foto"></button></div>
 </div></dialog>
 <dialog id="dScan"><form method="dialog" class="dlg" id="fScan">
   <h3>Escanear ticket o nota</h3>
   <p class="s muted" style="margin:0 0 8px">Toma una foto y la app llena el registro por ti. Tú revisas antes de guardar.</p>
   <p class="s hidden" id="scTip" style="margin:0 0 8px;background:var(--brand-soft);border-radius:12px;padding:8px 10px">💡 Para que lea mejor: en tu cámara acércate a <b>2x</b>, deja el ticket plano, con buena luz y que se vea completo.</p>
-  <div class="seg" id="scTipo" role="group" aria-label="Tipo de registro"><button type="button" data-t="gasto" class="on gasto">Gasto</button><button type="button" data-t="ingreso" class="ingreso">Ingreso</button></div>
+  <div class="seg" id="scTipo" role="group" aria-label="Tipo de registro"><button type="button" data-t="gasto" class="on gasto">Gasto</button><button type="button" data-t="ingreso" class="ingreso">Ingreso</button><button type="button" data-t="compra" class="deuda">Compra con tarjeta</button></div>
   <div class="actions" style="flex-direction:column;gap:8px;margin-top:12px">
     <button type="button" class="p" id="scCam">📷 Tomar foto</button>
     <button type="button" class="ghost" id="scGal">🖼️ Elegir de la galería</button>
@@ -1377,6 +1378,7 @@
     const deudaId = deu ? movDeuda : null;
     if (deu && movModo === "compra") {
       // Compra con tarjeta: sube el saldo de la deuda y no cuenta como gasto del periodo; el gasto se refleja cuando se paga
+      movFotoGuardada = true;
       const dc = { tipo: "compra", compra: true, monto, categoria: $("#mCat").value || "Otros", fecha, nota: $("#mNota").value.trim(), deudaId, foto: movFoto || undefined };
       if (editId) { const m = S.movs.find((x) => x.id === editId); applyDebtPayment(m.deudaId, m.monto, 1); Object.assign(m, dc); }
       else S.movs.push({ id: uid(), ...dc });
@@ -1557,7 +1559,7 @@
   $("#scCerrar").onclick = () => $("#dScan").close();
   $$("#scTipo button").forEach((b) => (b.onclick = () => { scanTipo = b.dataset.t; $$("#scTipo button").forEach((x) => x.classList.toggle("on", x === b)); }));
   // ---------- Cámara propia (2x por defecto) ----------
-  const cam = { stream: null, track: null, zoom: 2, hw: false, luz: false };
+  const cam = { stream: null, track: null, zoom: 1, hw: false, luz: false };
   function camParar() { try { if (cam.stream) cam.stream.getTracks().forEach((t) => t.stop()); } catch (e) {} cam.stream = null; cam.track = null; const v = $("#camVid"); if (v) v.srcObject = null; }
   async function camZoom(z) {
     cam.zoom = z; $$("#camZ button").forEach((b) => b.classList.toggle("on", Number(b.dataset.z) === z));
@@ -1581,7 +1583,7 @@
     const c = cam.track.getCapabilities ? cam.track.getCapabilities() : {};
     $("#camLuz").classList.toggle("hidden", !c.torch); cam.luz = false;
     $("#dCam").showModal();
-    await camZoom(2);
+    await camZoom(1);
     return true;
   }
   async function camTomar() {
@@ -1657,12 +1659,14 @@
         const limite = (pr) => Promise.race([pr, new Promise((_, no) => setTimeout(() => no(new Error("tardó demasiado")), 80000))]);
         texto = "";
         try { texto = await limite(ocrTicket(ocrImg, 6, (p) => est(`Leyendo el ticket… ${Math.round(p * 100)}%`))); } catch (e) { errOcr = String((e && e.message) || e); }
-        if (!leerTicket(texto, tipo).monto && !errOcr) { try { est("Segunda lectura…"); texto = (await limite(ocrTicket(ocrImg, 3))) + "\n" + texto; } catch (e) { errOcr = String((e && e.message) || e); } }
+        if (!leerTicket(texto, tipo === "compra" ? "gasto" : tipo).monto && !errOcr) { try { est("Segunda lectura…"); texto = (await limite(ocrTicket(ocrImg, 3))) + "\n" + texto; } catch (e) { errOcr = String((e && e.message) || e); } }
       }
-      const L = leerTicket(texto, tipo); L.error = errOcr || undefined;
+      const L = leerTicket(texto, tipo === "compra" ? "gasto" : tipo); L.error = errOcr || undefined;
       const id = uid(); await fotoPut(id, guardar); movFotoNueva = true;
       $("#dScan").close();
-      openMov(null, L.fecha || today(), { tipo, solo: true, monto: L.monto || 0, categoria: L.categoria, nota: L.comercio, titulo: "Revisa tu " + (tipo === "ingreso" ? "ingreso" : "gasto"), foto: id, scan: L });
+      openMov(null, L.fecha || today(), tipo === "compra"
+        ? { tipo: "deuda", modo: "compra", solo: true, monto: L.monto || 0, categoria: L.categoria, nota: L.comercio, titulo: "Revisa tu compra con tarjeta", foto: id, scan: L }
+        : { tipo, solo: true, monto: L.monto || 0, categoria: L.categoria, nota: L.comercio, titulo: "Revisa tu " + (tipo === "ingreso" ? "ingreso" : "gasto"), foto: id, scan: L });
       movFotoNueva = true;
     } catch (e) { est("No pude leer la foto: " + (e && e.message || e) + ". Puedes registrarlo a mano."); }
   }
@@ -1675,7 +1679,8 @@
       if (!confirm("Para mejorar la lectura se enviará esta foto a nuestro servidor y a un servicio de IA. No se guarda allá. ¿Continuar?")) return;
       btn.disabled = true; txt.textContent = "Leyendo con IA…";
       const blob = await fotoGet(movFoto); const tok = await nbToken();
-      const tipo = $("#tipoSeg").querySelector(".on") ? $("#tipoSeg").querySelector(".on").dataset.t : "gasto";
+      const tipoSel = $("#tipoSeg").querySelector(".on") ? $("#tipoSeg").querySelector(".on").dataset.t : "gasto";
+      const tipo = tipoSel === "ingreso" ? "ingreso" : "gasto"; // una compra con tarjeta se lee como gasto
       const r = await fetch(SUPA_URL + "/functions/v1/leer-ticket", { method: "POST", headers: nbHdr(tok), body: JSON.stringify({ imagen: await aBase64(blob), tipo, categorias: tipo === "ingreso" ? S.config.catI : S.config.catG }) });
       const j = await r.json().catch(() => ({}));
       if (r.status === 429) { txt.textContent = "Ya usaste tus lecturas con IA de este mes."; return; }
@@ -3568,6 +3573,7 @@
   $("#gRap").onclick = () => openMov(null, today(), { tipo: "gasto", titulo: "Gasto rápido", solo: true });
   $("#gRec").onclick = () => openRec(null, "gasto");
   $("#dRap").onclick = () => openMov(null, today(), { tipo: "deuda", titulo: "Abono rápido", solo: true });
+  $("#dCompra").onclick = () => openMov(null, today(), { tipo: "deuda", modo: "compra", titulo: "Compra con tarjeta", solo: true });
   $("#dNueva").onclick = () => openDeuda(null);
   $("#deuPlan").onclick = () => irA("deudas");
   $("#mPrev").onclick = () => { const d = parseISO(mesVista + "-01"); d.setMonth(d.getMonth() - 1); mesVista = monthKey(iso(d)); render(); };
