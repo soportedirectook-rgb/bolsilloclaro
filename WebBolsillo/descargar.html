@@ -95,7 +95,7 @@
 <script>
 (function(){
   var URL="https://dvksifxztnvdvhzbjimr.supabase.co/rest/v1/rpc/", KEY="sb_publishable_-Z3TCbcnJDGUfBLPLowXMg_cp5vueDW";
-  var MIN_MOSTRAR=1; /* solo se muestra el texto cuando ya hay al menos este numero de descargas */
+  var MIN_MOSTRAR=20; /* solo se muestra el texto cuando ya hay al menos este numero de descargas (se sigue contando aunque no se muestre) */
   var el=document.getElementById("dlCuenta"), btn=document.getElementById("dlBtn");
   function rpc(n){return fetch(URL+n,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:"{}"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
   function pintar(t){ if(typeof t!=="number"||t<MIN_MOSTRAR) return;
