@@ -127,6 +127,18 @@
   nav button.on{color:var(--sun)}
   nav svg{width:22px;height:22px}
   .fab{bottom:calc(96px + env(safe-area-inset-bottom));background:var(--brand)}
+  .fab{transition:transform .22s var(--ease-fab,cubic-bezier(.2,.8,.2,1))} .fab.abierto{transform:rotate(45deg)}
+  .fabVeil{position:fixed;inset:0;z-index:5;background:rgba(20,26,40,.28)}
+  .fabMenu{position:fixed;right:18px;bottom:calc(96px + env(safe-area-inset-bottom));width:58px;height:58px;z-index:7;pointer-events:none}
+  .fabMenu button{position:absolute;left:6px;top:6px;width:46px;height:46px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid;box-shadow:0 4px 12px rgba(0,0,0,.22);transform:translate(0,0) scale(.4);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s}
+  .fabMenu.abierto button{opacity:1;pointer-events:auto;transform:translate(var(--dx),var(--dy)) scale(1)}
+  .fabMenu svg{width:22px;height:22px}
+  .fabMenu .fIng{--dx:0px;--dy:-86px;background:var(--in-soft);color:var(--in);border-color:var(--in-mid)}
+  .fabMenu .fGas{--dx:-62px;--dy:-62px;background:var(--out-soft);color:var(--out);border-color:var(--out-mid)}
+  .fabMenu .fDeu{--dx:-86px;--dy:0px;background:var(--sun-soft);color:var(--warn);border-color:var(--sun)}
+  .fabMenu .fLb{position:absolute;font-size:12px;font-weight:800;color:var(--ink);background:var(--card);padding:3px 9px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:nowrap;pointer-events:none}
+  .fabMenu .fIng .fLb,.fabMenu .fGas .fLb{right:calc(100% + 8px);top:50%;transform:translateY(-50%)}
+  .fabMenu .fDeu .fLb{top:calc(100% + 6px);left:50%;transform:translateX(-50%)}
   header{display:none}
   .hola{margin:14px 0 0}
   .hola h2{font-size:24px;font-weight:900;margin:2px 0 0;line-height:1.2}
@@ -713,7 +725,13 @@
   </section>
 </main>
 
-<button class="fab hidden" id="fab" aria-label="Agregar movimiento" style="display:none">+</button>
+<div class="fabVeil hidden" id="fabVeil"></div>
+<div class="fabMenu" id="fabMenu" role="menu" aria-label="Agregar">
+  <button type="button" class="fDeu" id="fDeu" role="menuitem" aria-label="Deuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18"/></svg><span class="fLb">Deuda</span></button>
+  <button type="button" class="fGas" id="fGas" role="menuitem" aria-label="Gasto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span class="fLb">Gasto</span></button>
+  <button type="button" class="fIng" id="fIng" role="menuitem" aria-label="Ingreso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span class="fLb">Ingreso</span></button>
+</div>
+<button class="fab hidden" id="fab" aria-label="Agregar" aria-haspopup="menu" aria-expanded="false">+</button>
 
 <nav>
   <button data-v="perfiles" class="navLogo" aria-label="Mis perfiles"><img src="icon-192.png" alt="">Perfiles</button>
@@ -1451,7 +1469,15 @@
     S.movs = S.movs.filter((x) => x.id !== editId);
     save(); $("#dMov").close(); render(); setTimeout(runCheck, 50);
   };
-  $("#fab").onclick = () => openMov(null);
+  function fabCerrar() { $("#fab").classList.remove("abierto"); $("#fabMenu").classList.remove("abierto"); $("#fabVeil").classList.add("hidden"); $("#fab").setAttribute("aria-expanded", "false"); }
+  $("#fab").onclick = () => {
+    const abrir = !$("#fabMenu").classList.contains("abierto");
+    $("#fab").classList.toggle("abierto", abrir); $("#fabMenu").classList.toggle("abierto", abrir); $("#fabVeil").classList.toggle("hidden", !abrir); $("#fab").setAttribute("aria-expanded", abrir ? "true" : "false");
+  };
+  $("#fabVeil").onclick = fabCerrar;
+  $("#fIng").onclick = () => { fabCerrar(); irA("ingresos", "inicio"); };
+  $("#fGas").onclick = () => { fabCerrar(); irA("pagar", "inicio"); };
+  $("#fDeu").onclick = () => { fabCerrar(); irA("mdeudas", "inicio"); };
 
 
   // ---------- Escanear ticket o nota de compra (Plus) ----------
@@ -3561,7 +3587,7 @@
     if (SUBS.includes(v)) volverA = desde || (SUBS.includes(vista) ? volverA : vista);
     vista = v;
     const sub = SUBS.includes(v); const tab = sub ? volverA : v;
-    $("#fab").classList.add("hidden");
+    fabCerrar(); $("#fab").classList.toggle("hidden", v !== "inicio");
     $$("nav button").forEach((x) => x.classList.toggle("on", x.dataset.v === tab));
     ["perfiles", "inicio", "ingresos", "pagar", "mdeudas", "sobra", "movs", "cal", "deudas", "ajustes", "plus", "sug", "hist", "versiones"].forEach((k) => $("#v-" + k).classList.toggle("hidden", k !== vista));
     $("nav").classList.toggle("hidden", v === "perfiles");
@@ -5075,7 +5101,7 @@
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { render(); runCheck(); } });
   lkMostrar();
-  window.__mf = { nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
+  window.__mf = { openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
   try { if (depurarEventos() > 0) save(); } catch (e) {}
   render(); sugBadge();
   let nuevoPerfil = null; try { nuevoPerfil = sessionStorage.getItem("mf_nuevo"); sessionStorage.removeItem("mf_nuevo"); } catch {}
