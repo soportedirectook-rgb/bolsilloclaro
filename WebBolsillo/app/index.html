@@ -820,6 +820,7 @@
   <label for="mNota">Nota (opcional)</label>
   <input id="mNota" maxlength="80" placeholder="">
   <div id="mRepWrap">
+    <div id="mItems" class="hidden" style="margin:10px 0"></div>
     <label for="mRep"><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg> ¿Se repite?</label>
     <select id="mRep"></select>
     <p class="s muted" id="mRepTxt" style="margin:6px 0 0"></p>
@@ -1424,6 +1425,18 @@ window.__bcArrancar = () => {
   $("#mRep").onchange = repHint;
   $("#mFecha").onchange = repHint;
 
+  // Conceptos leídos del ticket con IA: resumen (concepto e importe) que se guarda con el movimiento
+  function pintarItems() {
+    const el = $("#mItems"); if (!el) return;
+    if (!movItems.length) { el.classList.add("hidden"); el.innerHTML = ""; return; }
+    const suma = r2(sum(movItems, (x) => x.i)); const total = parseFloat($("#mMonto").value) || 0;
+    const dif = r2(total - suma);
+    el.classList.remove("hidden");
+    el.innerHTML = `<div class="row" style="margin-bottom:4px"><b>Conceptos del ticket</b><button type="button" class="ghost small" id="mItemsQuitar">Quitar detalle</button></div>
+      <ul class="list" style="margin:0">${movItems.map((x) => `<li style="padding:6px 0"><div class="t" style="flex:1;min-width:0">${esc(x.c)}</div><b>${money(x.i)}</b></li>`).join("")}</ul>
+      <p class="s muted" style="margin:6px 0 0">Suma de conceptos: ${money(suma)}${Math.abs(dif) > 0.5 ? ` · el total del ticket es ${money(total)}; la diferencia (${money(dif)}) puede ser IVA, propina o renglones que no se leyeron.` : "."}</p>`;
+    $("#mItemsQuitar").onclick = () => { movItems = []; pintarItems(); };
+  }
   function openMov(id, fecha, pre) {
     editId = id; pre = pre || {}; montoAuto = true; intAuto = !id;
     const m = id ? S.movs.find((x) => x.id === id) : null;
@@ -1442,6 +1455,7 @@ window.__bcArrancar = () => {
     $("#mFecha").value = m ? m.fecha : (fecha || today());
     $("#mFecha").max = today();
     $("#mNota").value = m ? m.nota || "" : pre.nota || "";
+    movItems = m && Array.isArray(m.items) ? m.items.map((x) => ({ ...x })) : []; pintarItems();
     $("#mRep").value = "no"; repHint();
     $("#dMovTitle").textContent = m ? "Editar movimiento" : pre.titulo || "Registro rápido";
     mostrarFotoMov(m ? m.foto : pre.foto, pre.scan);
@@ -1480,14 +1494,14 @@ window.__bcArrancar = () => {
     if (deu && movModo === "compra") {
       // Compra con tarjeta: sube el saldo de la deuda y no cuenta como gasto del periodo; el gasto se refleja cuando se paga
       movFotoGuardada = true;
-      const dc = { tipo: "compra", compra: true, monto, categoria: $("#mCat").value || "Otros", fecha, nota: $("#mNota").value.trim(), deudaId, foto: movFoto || undefined };
+      const dc = { tipo: "compra", compra: true, monto, categoria: $("#mCat").value || "Otros", fecha, nota: $("#mNota").value.trim(), deudaId, foto: movFoto || undefined, items: movItems.length ? movItems : undefined };
       if (editId) { const m = S.movs.find((x) => x.id === editId); applyDebtPayment(m.deudaId, m.monto, 1); Object.assign(m, dc); }
       else S.movs.push({ id: uid(), ...dc });
       applyDebtPayment(deudaId, monto, -1);
       S.checkins[fecha] = "registrado";
       save(); setTimeout(runCheck, 50); render(); return;
     }
-    const data = { tipo: deu ? "gasto" : tipo, monto, categoria, fecha, nota: $("#mNota").value.trim(), deudaId, extra: deu && movModo === "abono" ? true : undefined, foto: movFoto || undefined };
+    const data = { tipo: deu ? "gasto" : tipo, monto, categoria, fecha, nota: $("#mNota").value.trim(), deudaId, extra: deu && movModo === "abono" ? true : undefined, foto: movFoto || undefined, items: movItems.length ? movItems : undefined };
     movFotoGuardada = true;
     let abono = monto;
     const interes = deu && movModo === "pago" && deudaConInt(deudaId) ? Math.max(0, r2(parseFloat($("#mInt").value) || 0)) : 0;
@@ -1554,7 +1568,7 @@ window.__bcArrancar = () => {
 
   // ---------- Escanear ticket o nota de compra (Plus) ----------
   // 1) Lee el texto de la foto en el teléfono (sin internet). 2) Si no queda claro, el usuario puede pedir "Mejorar con IA".
-  let movFoto = null, movFotoNueva = false, movFotoGuardada = false, scanTipo = "gasto";
+  let movFoto = null, movFotoNueva = false, movFotoGuardada = false, scanTipo = "gasto"; let movItems = [];
   const idb = () => new Promise((ok, no) => { const r = indexedDB.open("bc-fotos", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   async function fotoPut(id, blob) { const db = await idb(); return new Promise((ok, no) => { const t = db.transaction("f", "readwrite"); t.objectStore("f").put(blob, id); t.oncomplete = () => ok(); t.onerror = () => no(t.error); }); }
   async function fotoGet(id) { const db = await idb(); return new Promise((ok, no) => { const r = db.transaction("f").objectStore("f").get(id); r.onsuccess = () => ok(r.result || null); r.onerror = () => no(r.error); }); }
@@ -1799,8 +1813,10 @@ window.__bcArrancar = () => {
       if (j.monto > 0) { $("#mMonto").value = r2(j.monto); montoAuto = false; }
       if (j.fecha && /^\d{4}-\d{2}-\d{2}$/.test(j.fecha) && j.fecha <= today()) $("#mFecha").value = j.fecha;
       if (j.comercio) $("#mNota").value = String(j.comercio).slice(0, 80);
+      movItems = (Array.isArray(j.conceptos) ? j.conceptos : []).filter((x) => x && x.concepto && x.importe >= 0).slice(0, 80).map((x) => ({ c: String(x.concepto).slice(0, 60), i: r2(x.importe) }));
+      pintarItems();
       if (j.categoria && [...$("#mCat").options].some((o) => o.value === j.categoria)) $("#mCat").value = j.categoria;
-      txt.textContent = "Listo, leído con IA. Revisa los datos antes de guardar.";
+      txt.textContent = movItems.length ? `Listo, leído con IA: ${movItems.length} concepto${movItems.length === 1 ? "" : "s"}. Revisa los datos antes de guardar.` : "Listo, leído con IA. Revisa los datos antes de guardar.";
     } catch (e) { txt.textContent = "No pude usar la IA ahora: " + (e && e.message || e) + ". Corrige los datos a mano."; }
     finally { btn.disabled = false; }
   };
@@ -3461,7 +3477,7 @@ window.__bcArrancar = () => {
     $("#mLabel").textContent = monthName(mesVista);
     const q = movQ.trim().toLowerCase(); const filtrando = !!q || movT !== "todos";
     $("#mLabel").parentElement.classList.toggle("hidden", filtrando);
-    const lista = S.movs.filter((m) => filtrando ? ((movT === "todos" || m.tipo === movT) && (!q || [m.nota, m.categoria, String(m.monto), money(m.monto)].some((x) => String(x || "").toLowerCase().includes(q)))) : monthKey(m.fecha) === mesVista).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id.localeCompare(a.id)).slice(0, filtrando ? 300 : 100000);
+    const lista = S.movs.filter((m) => filtrando ? ((movT === "todos" || m.tipo === movT) && (!q || [m.nota, m.categoria, String(m.monto), money(m.monto), ...(m.items || []).map((x) => x.c)].some((x) => String(x || "").toLowerCase().includes(q)))) : monthKey(m.fecha) === mesVista).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id.localeCompare(a.id)).slice(0, filtrando ? 300 : 100000);
     let html = ""; let lastDay = "";
     lista.forEach((m) => {
       if (m.fecha !== lastDay) { if (lastDay) html += "</ul>"; lastDay = m.fecha; html += `<div class="day">${parseISO(m.fecha).toLocaleDateString("es-MX", { weekday: "long", day: "numeric" })}</div><ul class="list">`; }
@@ -3642,7 +3658,7 @@ window.__bcArrancar = () => {
     const dn = m.compra ? ((S.deudas.find((x) => x.id === m.deudaId) || {}).nombre || "tarjeta") : "";
     const rec = m.recId || (m.eventKey && m.eventKey.startsWith("r:")) ? " <svg class='ic' aria-hidden='true'><use href='#i-repeat'/></svg>" : "";
     return `<li data-mov="${m.id}" role="button" tabindex="0" style="cursor:pointer"><div><div class="t">${esc(m.categoria)}${m.compra ? " <svg class='ic' aria-hidden='true'><use href='#i-card'/></svg>" : ""}${rec}${m.foto ? " <svg class='ic' aria-hidden='true'><use href='#i-clip'/></svg>" : ""}</div>
-      <div class="s">${m.compra ? "Compra con " + esc(dn) + " · " : ""}${esc(m.nota || "")}${m.nota ? " · " : ""}${parseISO(m.fecha).toLocaleDateString("es-MX", { day: "numeric", month: "short" })}</div></div>
+      <div class="s">${m.compra ? "Compra con " + esc(dn) + " · " : ""}${esc(m.nota || "")}${m.nota ? " · " : ""}${m.items && m.items.length ? m.items.length + " concepto" + (m.items.length === 1 ? "" : "s") + " · " : ""}${parseISO(m.fecha).toLocaleDateString("es-MX", { day: "numeric", month: "short" })}</div></div>
       <b class="${m.tipo === "ingreso" ? "in" : "out"}">${sign}${money(m.monto)}</b></li>`;
   }
 
