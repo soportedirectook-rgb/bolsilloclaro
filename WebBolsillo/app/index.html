@@ -420,9 +420,9 @@
     <div class="topBtns"><button id="dRap" style="background:var(--warn)">+ Abono rápido</button><button class="ghost" id="dNueva" style="color:var(--warn);border:2px solid var(--sun)">＋ Nueva deuda</button></div>
     <div class="topBtns" style="margin-top:8px"><button class="ghost" id="dCompra" style="color:var(--warn);border:2px solid var(--sun);width:100%"><svg class="ic" aria-hidden="true"><use href="#i-card"/></svg> Compra con tarjeta</button></div>
     <div class="pillBox sunBox" id="deuProg"></div>
-    <div class="box box-sun"><div class="boxt">Pagos de este periodo, toca para registrar</div><ul class="list" id="deuList"></ul><div class="secTot" id="deuListTot"></div></div>
+    <div class="box box-sun"><div class="boxt">Pagos de este periodo, toca para registrar</div><ul class="list" id="deuList"></ul><div class="secTot" id="deuListTot"></div><p class="s muted hidden" id="deuCubNota" style="margin:6px 0 0"></p></div>
     <button class="apLink box-sun hidden" id="apaDBox"></button>
-    <div class="box box-sun" id="deuTotBox" style="padding:12px 16px"><div class="row"><b style="font-size:18px">Total deudas del periodo</b><b style="font-size:22px" id="deuTotV"></b></div></div>
+    <div class="box box-sun" id="deuTotBox" style="padding:12px 16px"><div class="row"><b style="font-size:18px">Total deudas del periodo</b><b style="font-size:22px" id="deuTotV"></b></div><div class="s muted" id="deuTotNota" style="margin-top:4px"></div></div>
     <div class="note hidden" id="deuNomNota" style="background:var(--card);color:var(--muted);border:1.5px dashed var(--line);border-radius:14px;padding:10px 14px"></div>
     <div class="sect">Todo lo que debo</div>
     <div class="box"><ul class="list" id="deuTodas"></ul></div>
@@ -1555,7 +1555,15 @@ window.__bcArrancar = () => {
       movFotoGuardada = true;
       const dc = { tipo: "compra", compra: true, monto, categoria: $("#mCat").value || "Otros", fecha, nota: $("#mNota").value.trim(), deudaId, foto: movFoto || undefined, items: movItems.length ? movItems : undefined };
       if (editId) { const m = S.movs.find((x) => x.id === editId); applyDebtPayment(m.deudaId, m.monto, 1); Object.assign(m, dc); }
-      else S.movs.push({ id: uid(), ...dc });
+      else {
+        const nm = { id: uid(), ...dc };
+        const prog = pagoParecido(monto, fecha, dc.nota, dc.categoria);
+        // Si ya tenías ese gasto programado (p. ej. el súper), la compra lo cubre: queda pagado con tarjeta y no se cuenta dos veces
+        if (prog && confirm(`Ya tienes programado «${prog.nombre}» por ${money(prog.monto)} para el ${longDate(prog.fecha)}. ¿Esta compra con tarjeta es ese gasto?\n\nAceptar: queda como pagado con tarjeta; se cuenta cuando pagues la tarjeta, no dos veces.\nCancelar: se guarda como una compra aparte.`)) {
+          nm.eventKey = prog.key; S.eventos[prog.key] = { estado: "hecho", movId: nm.id, monto: 0, tarjeta: true };
+        }
+        S.movs.push(nm);
+      }
       applyDebtPayment(deudaId, monto, -1);
       S.checkins[fecha] = "registrado";
       save(); setTimeout(runCheck, 50); render(); return;
@@ -3384,9 +3392,13 @@ window.__bcArrancar = () => {
       A.otrosGD.map((m) => `<li class="li2" data-mov="${m.id}" role="button" tabindex="0" style="cursor:pointer"><span class="ck on" aria-hidden="true">✓</span><span style="flex:1;min-width:0"><span class="t">${esc((S.deudas.find((d) => d.id === m.deudaId) || {}).nombre || "Deuda")}</span><span class="s" style="display:block">${esc(m.extra ? "Abono a capital" : "Pago")} · ${esc(cap(fechaLarga(m.fecha)))}</span></span><b style="font-size:16px">${money(m.monto)}</b></li>`).join("") ||
       `<li class="empty">Sin pagos de deudas en esta ${nom}.</li>`;
     $("#deuListTot").innerHTML = `<span>Total pagos de deudas</span><span>${money(r2(A.deudasTot - A.apartDTot))}</span>`;
+    const cubD = r2(sum(A.pagosD.filter((p) => p.hecho), (p) => p.cubierto)), pagD = r2(sum(A.pagosD.filter((p) => p.hecho), (p) => p.real));
+    $("#deuCubNota").classList.toggle("hidden", !(cubD > 0));
+    $("#deuCubNota").textContent = cubD > 0 ? `Pagaste ${money(pagD)} en total: ${money(cubD)} ya los tenías apartados de antes y ${money(r2(pagD - cubD))} salen de esta ${nom}.` : "";
     $("#apaDBox").classList.toggle("hidden", !A.apartD.length);
     $("#apaDBox").innerHTML = apLinkHtml(A.apartD.length, A.apartDTot);
     $("#deuTotV").textContent = money(A.deudasTot);
+    const dn = $("#deuTotNota"); if (dn) dn.textContent = `${money(r2(A.deudasTot - A.apartDTot))} de pagos de esta ${nom} + ${money(A.apartDTot)} que apartas para pagos futuros.`;
     $$("#deuList [data-pe]").forEach((el) => (el.onclick = () => clickEvento(A.pagos.find((x) => x.e.key === el.dataset.pe))));
     const ded = S.deudas.filter((d) => d.nominaRef && d.saldo > 0);
     $("#deuNomNota").classList.toggle("hidden", !ded.length);
@@ -3406,6 +3418,7 @@ window.__bcArrancar = () => {
   function pagadoTxt(e) {
     const m = movDe(e); if (!m) return "Pagado";
     const dif = Math.round((parseISO(m.fecha) - parseISO(e.fecha)) / 864e5);
+    if (e.st && e.st.tarjeta) return `Pagado con tarjeta el ${corta(m.fecha)} · se cuenta al pagar la tarjeta`;
     return `Pagado el ${corta(m.fecha)}` + (dif < 0 ? ` · antes de su fecha (${corta(e.fecha)})` : dif > 0 && !e.atrasado ? ` · ${dif} día${dif === 1 ? "" : "s"} después (vencía el ${corta(e.fecha)})` : "");
   }
   // Renglón que lleva de Mis gastos / Mis deudas a la pantalla Apartados
