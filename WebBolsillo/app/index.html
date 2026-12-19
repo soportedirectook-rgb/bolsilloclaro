@@ -99,6 +99,9 @@
   .lsTools>*{flex:1 1 45%}
   .masOpt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:14px;margin-bottom:8px;font-weight:700}
   .masOpt small{display:block;font-weight:400;color:var(--muted)}
+  .pfExtras{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:28px}
+  .pfExtras button{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:16px;padding:16px 8px;font-weight:700;font-size:14px}
+  .pfExtras span{font-size:26px}
   .audNum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .audNum span{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
   .audNum b{display:block;font-size:18px;color:var(--ink)}
@@ -419,6 +422,7 @@
       <div class="pfGrid" id="pfGrid"></div>
       <button class="pfAdd" id="pfHomeAdd">+ Agregar perfiles</button>
       <button class="pfAdmin" id="pfHomeAdmin">Renombrar o eliminar perfiles</button>
+      <div class="pfExtras"><button type="button" id="pfBtnLista"><span>🛒</span>Lista del súper</button><button type="button" id="pfBtnAudit"><span>🔍</span>Auditoría financiera</button></div>
     </div>
   </section>
 
@@ -496,6 +500,7 @@
   <!-- LISTA DEL SÚPER -->
   <section id="v-lista" class="hidden">
     <div class="subhead"><button class="back" data-back aria-label="Volver">‹</button><div><h2>🛒 Lista del súper</h2><div class="s muted">Tacha lo que metes al carrito; al pagar, escanea el ticket.</div></div></div>
+    <div class="card hidden" id="lsVinc" style="margin-bottom:10px"><label class="s" for="lsPerfilSel"><b>¿De qué perfil es esta lista?</b></label><select id="lsPerfilSel" style="margin-top:6px"></select><p class="s muted" style="margin:6px 0 0">Si eliges un perfil, la lista siempre se abre en ese perfil, sin importar cuál abriste al final. Las compras que registres como gasto se guardan ahí.</p></div>
     <div class="card" id="lsHead"></div>
     <form class="lsAddF" id="lsAdd" autocomplete="off"><input id="lsNom" placeholder="Agregar producto…" maxlength="60" required><input id="lsQty" placeholder="Cant." maxlength="12" inputmode="numeric" style="text-align:center"><select id="lsCat" aria-label="Departamento"></select><button class="p" type="submit" aria-label="Agregar">+</button></form>
     <div class="actions" style="flex-direction:column;gap:8px;margin-top:0">
@@ -512,10 +517,11 @@
   <!-- AUDITORÍA FINANCIERA -->
   <section id="v-audit" class="hidden">
     <div class="subhead"><button class="back" data-back aria-label="Volver">‹</button><div><h2>🔍 Auditoría financiera</h2><div class="s muted">Un análisis con IA de tus finanzas, con tus propios números.</div></div></div>
+    <div id="audAlc" class="card hidden" style="margin-bottom:12px"><label class="s" for="audAlcance"><b>¿Qué analizar?</b></label><select id="audAlcance" style="margin-top:6px"><option value="todos">Todos mis perfiles juntos</option><option value="uno">Solo el perfil abierto</option></select></div>
     <div id="audNums"></div>
     <div class="card" style="margin-top:12px">
       <b>Tu privacidad primero</b>
-      <p class="s" style="margin:6px 0 0">A la IA solo llega un resumen <b>anónimo</b>: totales por mes y por categoría, y tus deudas como «Deuda 1», «Deuda 2». <b>No se envía</b> tu nombre, correo, notas, nombres de deudas, comercios ni personas, fotos ni fechas exactas.</p>
+      <p class="s" style="margin:6px 0 0">A la IA solo llega un resumen <b>anónimo</b>: totales por mes y por categoría, tus perfiles como «Perfil 1», «Perfil 2» y tus deudas como «Deuda 1», «Deuda 2». <b>No se envía</b> tu nombre, correo, notas, nombres de deudas, comercios ni personas, fotos ni fechas exactas.</p>
       <details style="margin-top:8px"><summary class="s" style="cursor:pointer;color:var(--brand);font-weight:700">Qué se envía (revísalo)</summary><pre id="audPrev"></pre></details>
     </div>
     <div class="actions" style="flex-direction:column;gap:8px"><button type="button" class="p" id="audGo">Generar auditoría con IA</button></div>
@@ -3909,7 +3915,7 @@ window.__bcArrancar = () => {
   });
   acIniciar();
 
-  // Botón atrás de Android: cierra lo que esté abierto, luego vuelve un paso y solo sale desde Inicio con un segundo toque
+  // Botón atrás de Android: cierra lo que esté abierto, luego vuelve un paso (Inicio → Perfiles) y solo sale desde Perfiles con un segundo toque
   let atrasUltimo = 0;
   function atras() {
     if (!$("#lock").classList.contains("hidden")) return;
@@ -3918,7 +3924,8 @@ window.__bcArrancar = () => {
     if ($("#fabMenu").classList.contains("abierto")) { fabCerrar(); return "menu"; }
     if (!$("#perfilMenu").classList.contains("hidden")) { $("#perfilMenu").classList.add("hidden"); return "menu"; }
     if (SUBS.includes(vista)) { irA(volverA || "inicio"); return "atras"; }
-    if (vista !== "inicio") { irA("inicio"); return "inicio"; }
+    if (vista !== "inicio" && vista !== "perfiles") { irA("inicio"); return "inicio"; }
+    if (vista === "inicio") { irA("perfiles"); return "perfiles"; }
     if (Date.now() - atrasUltimo < 2200) { try { if (P.App && P.App.exitApp) P.App.exitApp(); } catch {} return "salir"; }
     atrasUltimo = Date.now(); toast("Toca atrás otra vez para salir"); return "aviso";
   }
@@ -3929,7 +3936,7 @@ window.__bcArrancar = () => {
     fabCerrar(); $("#fab").classList.toggle("hidden", v !== "inicio");
     $$("nav button").forEach((x) => x.classList.toggle("on", x.dataset.v === (v === "lista" || v === "audit" || tab === "ajustes" ? "mas" : tab === "cal" ? "movs" : tab)));
     ["perfiles", "inicio", "ingresos", "pagar", "mdeudas", "apartados", "sobra", "movs", "cal", "deudas", "ajustes", "plus", "sug", "hist", "versiones", "lista", "audit"].forEach((k) => $("#v-" + k).classList.toggle("hidden", k !== vista));
-    $("nav").classList.toggle("hidden", v === "perfiles");
+    $("nav").classList.toggle("hidden", v === "perfiles" || (sub && volverA === "perfiles"));
     pintarSeccion(SECCION[v]);
     if (v === "perfiles") { $("#fab").classList.add("hidden"); renderPerfilesHome(); }
     $("#perfilMenu").classList.add("hidden");
@@ -3939,7 +3946,7 @@ window.__bcArrancar = () => {
     if (v === "versiones") renderVersiones();
     $("#lsBar").classList.toggle("hidden", v !== "lista");
     if (v === "audit") audRender();
-    if (v === "lista") { $("#lsBar").style.bottom = $("nav").offsetHeight + "px"; lsRender(); }
+    if (v === "lista") { lsVincRender(); $("#lsBar").style.bottom = $("nav").offsetHeight + "px"; lsRender(); }
     cerrarPerPop();
     window.scrollTo(0, 0);
   }
@@ -4264,6 +4271,30 @@ window.__bcArrancar = () => {
   $("#pfShare").onclick = compartirApp;
   $("#pfHomeAdd").onclick = () => pedirNuevoPerfil();
   $("#pfHomeAdmin").onclick = () => openPerfiles();
+  // La lista del súper puede quedar ligada a un solo perfil (REG.listaPerfil); si no, usa el último abierto
+  const listaPerfilId = () => (REG.listaPerfil && REG.lista.some((p) => p.id === REG.listaPerfil) ? REG.listaPerfil : null);
+  function abrirLista(desde) {
+    const id = listaPerfilId();
+    if (id && id !== REG.activo) {
+      save(); REG.activo = id; guardarReg();
+      try { sessionStorage.setItem("mf_entrar", "1"); sessionStorage.setItem("mf_abrir", JSON.stringify({ v: "lista", desde: desde || "perfiles" })); } catch {}
+      recargar(); return;
+    }
+    irA("lista", desde || "perfiles");
+  }
+  function lsVincRender() {
+    const box = $("#lsVinc"); box.classList.toggle("hidden", REG.lista.length < 2); if (REG.lista.length < 2) return;
+    $("#lsPerfilSel").innerHTML = `<option value="">El último que abrí</option>` + REG.lista.map((p) => `<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join("");
+    $("#lsPerfilSel").value = listaPerfilId() || "";
+  }
+  $("#lsPerfilSel").onchange = () => {
+    const v = $("#lsPerfilSel").value;
+    if (v) REG.listaPerfil = v; else delete REG.listaPerfil;
+    guardarReg();
+    if (v && v !== REG.activo) { toast("Listo. La lista se abrirá siempre en ese perfil."); abrirLista("perfiles"); }
+  };
+  $("#pfBtnLista").onclick = () => abrirLista("perfiles");
+  $("#pfBtnAudit").onclick = () => irA("audit", "perfiles");
   $("#ajVersiones").onclick = () => irA("versiones", "ajustes");
   function pedirNuevoPerfil() {
     if (REG.lista.length >= 1 && REG.plan === "gratis") { plusPend = true; irA("plus"); return; }
@@ -6184,7 +6215,7 @@ window.__bcArrancar = () => {
     $("#lsGal").onclick = () => $("#lsFileGal").click();
     $$("#lsBar button").forEach((b) => (b.onclick = () => { lsFiltro = b.dataset.f; lsRender(); window.scrollTo(0, 0); }));
     $("nav button[data-v=mas]").onclick = () => { try { $("#dMas").showModal(); } catch {} };
-    $("#masLista").onclick = () => { $("#dMas").close(); irA("lista", SUBS.includes(vista) ? volverA : vista); };
+    $("#masLista").onclick = () => { $("#dMas").close(); const d = SUBS.includes(vista) ? volverA : vista; const id = listaPerfilId(); if (id && id !== REG.activo) abrirLista(d); else irA("lista", d); };
     $("#masAjustes").onclick = () => { $("#dMas").close(); irA("ajustes"); };
     $("#masCerrar").onclick = () => $("#dMas").close();
   })();
@@ -6192,7 +6223,7 @@ window.__bcArrancar = () => {
   // Solo se envía un resumen ANÓNIMO: sin nombre, correo, notas, nombres de deudas ni de pagos, ni fechas exactas.
   const AUD_CATS = new Set([...CAT_G, ...CAT_I]);
   const audNum = (n) => (isFinite(n) ? r2(n) : 0);
-  function audResumen() {
+  function audUno() {
     const mesHoy = today().slice(0, 7), meses = [];
     for (let i = 5; i >= 0; i--) { const d = parseISO(mesHoy + "-01"); d.setMonth(d.getMonth() - i); meses.push(iso(d).slice(0, 7)); }
     const cust = {}; let nc = 0;
@@ -6211,21 +6242,36 @@ window.__bcArrancar = () => {
     const gastosPorCategoria3m = Object.entries(gastoCat).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([categoria, total]) => ({ categoria, total: audNum(total) }));
     const fijos = S.recurrentes.map((r, i) => { const occ = occPorAno(r) || 0; return { n: i + 1, tipo: r.tipo === "ingreso" ? "ingreso" : "gasto", categoria: cat(r.categoria), monto: audNum(r.monto), vecesAlAnio: Math.round(occ), equivalenteMensual: audNum((r.monto || 0) * occ / 12) }; });
     const deudas = S.deudas.map((d, i) => ({ id: "Deuda " + (i + 1), tipo: String(d.tipoDeuda || "Crédito").slice(0, 40), saldo: audNum(d.saldo), saldoInicial: audNum(d.saldoInicial), tasaAnualPct: audNum(d.tasa), pagoMinimo: audNum(d.minimo), atrasos: (d.atrasos || []).length, descuentoPorNomina: !!d.nominaRef }));
+    const fx = { ingresos: 0, gastos: 0 };
+    S.recurrentes.forEach((r) => { if (r.freq === "unica") return; const occ = occPorAno(r) || 0; if (r.tipo === "ingreso") { if (occ >= 4) fx.ingresos += (r.monto || 0) * occ / 12; } else fx.gastos += (r.monto || 0) * occ / 12; });
     let plan = null;
     try {
       const P = planSalida();
       if (P && !P.vacio) {
         const sc = (x) => x ? { mesesParaLiquidar: x.libreEn, mesesSimulados: x.meses, interesTotal: audNum(x.interes), faltanteAcumulado: audNum(x.falta) } : null;
-        plan = { ingresoMensual: audNum(P.ing), gastosFijosMensual: audNum(P.gas), colchonSugerido: audNum(P.colchon), libreAntesDeExtras: audNum(P.libre0), pagosDeudaSobreIngresoPct: Math.round((P.ratio || 0) * 100), deudaTotal: audNum(P.total), metodoElegido: S.config.metodo === "bola" ? "bola de nieve" : "avalancha", soloPagosMinimos: sc(P.minimos), conElMetodoElegido: sc(P.metodo), conPagosExtraProgramados: P.lumps && P.lumps.length ? sc(P.completo) : null, avisos: (P.avisos || []).length };
+        plan = { ingresoMensual: audNum(P.ing), gastosFijosMensual: audNum(P.gas), colchonSugerido: audNum(P.colchon), libreAntesDeExtras: audNum(P.libre0), pagosDeudaSobreIngresoPct: Math.round((P.ratio || 0) * 100), deudaTotal: audNum(P.total), metodoElegido: S.config.metodo === "bola" ? "bola de nieve" : "avalancha", soloPagosMinimos: sc(P.minimos), conElMetodoElegido: sc(P.metodo), conElOtroMetodo: (() => { const m0 = S.config.metodo; try { S.config.metodo = m0 === "bola" ? "avalancha" : "bola"; const Q = planSalida(); return Q && !Q.vacio ? { metodo: m0 === "bola" ? "avalancha" : "bola de nieve", ...sc(Q.metodo) } : null; } catch { return null; } finally { S.config.metodo = m0; } })(), conPagosExtraProgramados: P.lumps && P.lumps.length ? sc(P.completo) : null, avisos: (P.avisos || []).length };
       }
     } catch {}
     const ah = S.ahorros || [];
     return {
-      moneda: "MXN", aviso: "Datos anónimos de una persona en México",
-      ultimosMeses: filas, gastosPorCategoria3m, pagosYCobrosFijos: fijos, deudas, planDeDeudas: plan,
+      ultimosMeses: filas, fijosMensualesEquivalentes: { ingresos: audNum(fx.ingresos), gastos: audNum(fx.gastos) }, gastosPorCategoria3m, pagosYCobrosFijos: fijos, deudas, planDeDeudas: plan,
       ahorro: { cuentas: ah.length, totalAhorrado: audNum(ah.reduce((s, a) => s + (+a.saldo || 0), 0)) },
       configuracion: { periodo: S.config.periodo || "quincenal", presupuestoMensual: audNum(S.config.presupuesto), metaAhorroPct: audNum(S.config.meta) },
     };
+  }
+  // Ejecuta fn con los datos de otro perfil (solo en memoria; no se guarda nada de ese perfil)
+  function audConDatos(D, fn) { const old = S; S = D; try { normalizar(); return fn(); } finally { S = old; } }
+  let audAlcance = "todos";
+  function audResumen() {
+    const base = { moneda: "MXN", aviso: "Datos anónimos de una persona (o de su hogar) en México" };
+    if (audAlcance !== "todos" || REG.lista.length < 2) return Object.assign(base, audUno());
+    const perfiles = REG.lista.map((p, i) => {
+      const r = p.id === REG.activo ? audUno() : audConDatos(leerDatos(keyDe(p.id)) || blank(), audUno);
+      return Object.assign({ perfil: "Perfil " + (i + 1) }, r);
+    });
+    const sm = (f) => audNum(perfiles.reduce((t, x) => t + (f(x) || 0), 0));
+    return Object.assign(base, { aviso: base.aviso + ". Son varios perfiles de la misma persona o familia: analízalos juntos.", perfiles,
+      consolidado: { perfiles: perfiles.length, deudaTotal: sm((x) => x.deudas.reduce((t, d) => t + d.saldo, 0)), numeroDeDeudas: sm((x) => x.deudas.length), totalAhorrado: sm((x) => x.ahorro.totalAhorrado), pagosFijosMensualesGastos: sm((x) => x.fijosMensualesEquivalentes.gastos), ingresosFijosMensuales: sm((x) => x.fijosMensualesEquivalentes.ingresos) } });
   }
   const audTxt = (x, n) => String(x == null ? "" : x).slice(0, n || 600);
   function audLista(titulo, arr, cls) {
@@ -6245,14 +6291,22 @@ window.__bcArrancar = () => {
     return h + `<p class="s muted" style="margin:14px 4px">Es una orientación educativa generada con IA a partir de tus números; no sustituye a un asesor financiero.</p>`;
   }
   function audNumeros() {
-    const R = audResumen(), f = R.ultimosMeses.filter((x) => !x.parcial && (x.ingresos || x.gastos));
-    if (!f.length) return `<p class="s muted">Aún hay pocos movimientos cerrados para calcular promedios; la auditoría usará lo que hay.</p>`;
-    const p = (k) => audNum(f.reduce((s, x) => s + x[k], 0) / f.length);
-    const ing = p("ingresos"), gas = p("gastos"), deu = R.deudas.reduce((s, d) => s + d.saldo, 0);
-    return `<div class="audNum"><span>Ingresos al mes<b>${money(ing)}</b></span><span>Gastos al mes<b>${money(gas)}</b></span><span>Te queda<b style="color:${ing - gas < 0 ? "var(--out)" : "var(--in)"}">${money(ing - gas)}</b></span><span>Deuda total<b>${money(deu)}</b></span></div><p class="s muted" style="margin:6px 4px 0">Promedio de ${f.length} mes${f.length === 1 ? "" : "es"} cerrado${f.length === 1 ? "" : "s"}.</p>`;
+    const R = audResumen(), L = R.perfiles || [R];
+    let ing = 0, gas = 0, deu = 0, usoFijos = false, meses = 0;
+    L.forEach((x) => {
+      const f = x.ultimosMeses.filter((m) => !m.parcial && (m.ingresos || m.gastos));
+      meses = Math.max(meses, f.length);
+      let i = f.length ? f.reduce((t, m) => t + m.ingresos, 0) / f.length : 0, g = f.length ? f.reduce((t, m) => t + m.gastos, 0) / f.length : 0;
+      if (g < 1 && x.fijosMensualesEquivalentes.gastos > 0) { g = x.fijosMensualesEquivalentes.gastos; usoFijos = true; }
+      if (i < 1 && x.fijosMensualesEquivalentes.ingresos > 0) { i = x.fijosMensualesEquivalentes.ingresos; usoFijos = true; }
+      ing += i; gas += g; deu += x.deudas.reduce((t, d) => t + d.saldo, 0);
+    });
+    const nota = usoFijos ? "Donde aún no hay movimientos registrados se usan tus ingresos y gastos fijos programados." : meses ? `Promedio de ${meses} mes${meses === 1 ? "" : "es"} cerrado${meses === 1 ? "" : "s"}.` : "Aún hay pocos movimientos cerrados; la auditoría usará lo que hay.";
+    return `<div class="audNum"><span>Ingresos al mes<b>${money(ing)}</b></span><span>Gastos al mes<b>${money(gas)}</b></span><span>Te queda<b style="color:${ing - gas < 0 ? "var(--out)" : "var(--in)"}">${money(ing - gas)}</b></span><span>Deuda total<b>${money(deu)}</b></span></div><p class="s muted" style="margin:6px 4px 0">${nota}${L.length > 1 ? ` Suma de ${L.length} perfiles.` : ""}</p>`;
   }
   function audRender() {
     const box = $("#audBody"); if (!box) return;
+    $("#audAlc").classList.toggle("hidden", REG.lista.length < 2); $("#audAlcance").value = audAlcance;
     $("#audNums").innerHTML = audNumeros();
     $("#audPrev").textContent = JSON.stringify(audResumen(), null, 1);
     box.innerHTML = S.auditoria && S.auditoria.informe ? audPintaInforme(S.auditoria.informe, S.auditoria.fecha) : "";
@@ -6278,9 +6332,10 @@ window.__bcArrancar = () => {
   }
   (function audEventos() {
     $("#audGo").onclick = audGenerar;
+    $("#audAlcance").onchange = () => { audAlcance = $("#audAlcance").value; audRender(); };
     $("#masAudit").onclick = () => { $("#dMas").close(); irA("audit", SUBS.includes(vista) ? volverA : vista); };
   })();
-  if (location.protocol === "file:") window.__mf = {audResumen, audPintaInforme, audRender, lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
+  if (location.protocol === "file:") window.__mf = {abrirLista, irA, atras, audResumen, audPintaInforme, audRender, lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
   try { if (depurarEventos() > 0) save(); } catch (e) {}
   render(); sugBadge();
   let nuevoPerfil = null; try { nuevoPerfil = sessionStorage.getItem("mf_nuevo"); sessionStorage.removeItem("mf_nuevo"); } catch {}
@@ -6291,6 +6346,7 @@ window.__bcArrancar = () => {
     $("#perfNuevo").classList.remove("hidden");
     $("#perfNuevo").innerHTML = `Creaste el perfil <b>${esc(nuevoPerfil)}</b>. Empieza vacío, con sus propios ingresos, gastos y deudas. Define aquí cómo quieres ver tu dinero y toca «Listo».`;
   } else { irA("inicio"); runCheck(); nbAlEntrar(NB_SUCIO0); setTimeout(() => cpSync(), 1500); }
+  try { const ab = JSON.parse(sessionStorage.getItem("mf_abrir") || "null"); sessionStorage.removeItem("mf_abrir"); if (ab && ab.v === "lista") irA("lista", ab.desde || "perfiles"); } catch {}
   try { if (sessionStorage.getItem("mf_ver_ok")) { sessionStorage.removeItem("mf_ver_ok"); toast("Versión restaurada. Si te arrepientes: Ajustes → Deshacer."); } } catch {}
   try { if (sessionStorage.getItem("mf_nube_ok")) { sessionStorage.removeItem("mf_nube_ok"); toast("Tu perfil se actualizó con el último respaldo de la nube."); } } catch {}
   remindLater(); renderAvisos();
