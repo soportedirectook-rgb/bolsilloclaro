@@ -51,6 +51,54 @@
   nav button{flex:1;background:none;color:var(--muted);border-radius:0;padding:10px 4px;font-size:12px;font-weight:600}
   nav button.on{color:var(--brand)}
   nav button.navOculto{display:none}
+  /* Lista del súper */
+  .lsBar{position:fixed;left:0;right:0;bottom:56px;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:6px 10px}
+  .lsBar .seg{max-width:560px;margin:0 auto}
+  .lsBar button{font-size:13px;padding:8px 2px}
+  #v-lista{padding-bottom:70px}
+  .lsBarra{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:2px 0 6px}
+  .lsBarra i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--in))}
+  .lsProg{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+  .lsProg b{color:var(--ink);font-size:16px}
+  .lsAddF{display:grid;grid-template-columns:1fr 70px;gap:8px;margin:0 0 10px}
+  .lsAddF input,.lsAddF select,.lsForm input,.lsTk input,.lsTools select{min-width:0}
+  .lsAddF button{grid-column:2;grid-row:2}
+  .lsH{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:16px 4px 6px;display:flex;justify-content:space-between;gap:8px}
+  .lsH.rev{color:var(--out)}
+  .lsList{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .lsIt{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .lsIt:last-child{border-bottom:0}
+  .lsChk{appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--brand);background:transparent;display:grid;place-content:center;margin:0;padding:0}
+  .lsChk:checked{background:var(--brand)}
+  .lsChk:checked::after{content:"";width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+  .lsOk{flex:none;width:26px;height:26px;border-radius:8px;background:var(--in);color:#fff;border:0;font-weight:900;line-height:26px;text-align:center;padding:0}
+  .lsOk.red{background:var(--out)}
+  .lsLbl{flex:1;min-width:0;overflow-wrap:anywhere}
+  .lsLbl small{color:var(--brand);font-weight:700;margin-left:6px}
+  .lsSub{display:block;color:var(--muted);font-size:12.5px}
+  .lsIt.done .lsLbl b{text-decoration:line-through;color:var(--muted)}
+  .lsIt.extra{background:color-mix(in srgb,var(--out) 11%,transparent);box-shadow:inset 4px 0 0 var(--out)}
+  .lsIt.extra .lsLbl b{color:var(--out)}
+  .lsIt.ghost{background:color-mix(in srgb,var(--muted) 12%,transparent)}
+  .lsIt.ghost .lsLbl b{color:var(--muted);text-decoration:line-through}
+  .lsAsoc{display:block;width:100%;margin-top:6px;font-size:13px;padding:6px}
+  .lsPrecio{width:70px;text-align:right;padding:6px 8px;font-size:14px}
+  .lsTag{flex:none;font-size:11px;font-weight:700;color:#fff;background:var(--out);border:0;border-radius:99px;padding:4px 8px}
+  .lsDel{flex:none;border:0;background:transparent;color:var(--muted);font-size:20px;width:32px;height:32px;padding:0}
+  .lsCat{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,transparent);padding:6px 12px;border-bottom:1px solid var(--line)}
+  .lsTk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .lsTk label{margin:0;font-size:12px}
+  .lsForm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .lsDet{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}
+  .lsDet summary{padding:11px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .lsHl{display:flex;justify-content:space-between;gap:10px;padding:6px 12px;border-top:1px solid var(--line);font-size:14px}
+  .lsHl i{font-style:normal;color:var(--muted);font-size:12px;display:block}
+  .lsHl.x b{color:var(--out)}
+  .lsHact{display:block;width:calc(100% - 24px);margin:8px 12px 12px}
+  .lsTools{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .lsTools>*{flex:1 1 45%}
+  .masOpt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:14px;margin-bottom:8px;font-weight:700}
+  .masOpt small{display:block;font-weight:400;color:var(--muted)}
   .ajGrupo{margin:22px 4px 8px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800}
   #v-deudas[data-dv="periodo"] .dvPlan,#v-deudas[data-dv="plan"] .dvPeriodo{display:none}  /* data-dv="todo" muestra todo (pruebas) */
   .vistaSel{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 12px}
@@ -437,6 +485,22 @@
     <div class="box hidden" id="apvHechosBox" style="border:2px solid var(--line)"><div class="boxt">Ya pagados, toca para ver el movimiento</div><ul class="list" id="apvHechos"></ul></div>
   </section>
 
+  <!-- LISTA DEL SÚPER -->
+  <section id="v-lista" class="hidden">
+    <div class="subhead"><button class="back" data-back aria-label="Volver">‹</button><div><h2>🛒 Lista del súper</h2><div class="s muted">Tacha lo que metes al carrito; al pagar, escanea el ticket.</div></div></div>
+    <div class="card" id="lsHead"></div>
+    <form class="lsAddF" id="lsAdd" autocomplete="off"><input id="lsNom" placeholder="Agregar producto…" maxlength="60" required><input id="lsQty" placeholder="Cant." maxlength="12" inputmode="numeric" style="text-align:center"><select id="lsCat" aria-label="Departamento"></select><button class="p" type="submit" aria-label="Agregar">+</button></form>
+    <div class="actions" style="flex-direction:column;gap:8px;margin-top:0">
+      <button type="button" class="p" id="lsCam"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg> Escanear ticket</button>
+      <button type="button" class="ghost" id="lsGal"><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg> Elegir la foto del ticket</button>
+    </div>
+    <input type="file" id="lsFileCam" accept="image/*" capture="environment" class="hidden">
+    <input type="file" id="lsFileGal" accept="image/*" class="hidden">
+    <p class="s muted" id="lsEst" role="status" style="margin:8px 4px 0">La foto se lee en tu teléfono, no sale de él. Lo que coincida con tu lista queda ✓ pagado con su precio.</p>
+    <div id="lsBody"></div>
+    <div id="lsTools"></div>
+  </section>
+
   <!-- VERSIONES ANTERIORES -->
   <section id="v-versiones" class="hidden">
     <div class="subhead"><button class="back" data-back aria-label="Volver">‹</button><div><h2>Versiones anteriores</h2><div class="s muted">Para volver atrás si algo sale mal</div></div></div>
@@ -788,7 +852,8 @@
   <button data-v="movs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>Movimientos</button>
   <button data-v="cal" class="navOculto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendario</button>
   <button data-v="deudas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18"/></svg>Deudas</button>
-  <button data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ajustes</button>
+  <button data-v="ajustes" class="navOculto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ajustes</button>
+  <button data-v="mas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Más</button>
 </nav>
 
 <!-- Diálogo: movimiento -->
@@ -800,6 +865,11 @@
   <div class="camBar"><div class="camZ" id="camZ"><button type="button" data-z="1" class="on">1x</button><button type="button" data-z="2">2x</button><button type="button" data-z="3">3x</button></div>
     <button type="button" id="camShot" aria-label="Tomar foto"></button></div>
 </div></dialog>
+<div class="lsBar hidden" id="lsBar"><div class="seg" role="tablist"><button type="button" data-f="all" class="on">Todos</button><button type="button" data-f="pend">Pendientes</button><button type="button" data-f="paid">Ticket ✓</button><button type="button" data-f="hist">Historial</button></div></div>
+<dialog id="dMas"><div class="dlg"><h3>Más</h3><p class="s muted" style="margin:0 0 10px">Complementos de Bolsillo Claro</p>
+  <button type="button" class="masOpt" id="masLista"><span style="font-size:24px">🛒</span><span>Lista del súper<small>Tacha, escanea el ticket y guarda tus compras</small></span></button>
+  <button type="button" class="masOpt" id="masAjustes"><span style="font-size:24px">⚙️</span><span>Ajustes<small>Respaldo, recordatorios, perfiles y más</small></span></button>
+  <div class="actions"><button type="button" class="ghost" id="masCerrar">Cerrar</button></div></div></dialog>
 <dialog id="dScan"><form method="dialog" class="dlg" id="fScan">
   <h3>Escanear ticket o nota</h3>
   <p class="s muted" style="margin:0 0 8px">Toma una foto y la app llena el registro por ti. Tú revisas antes de guardar.</p>
@@ -1295,6 +1365,8 @@ window.__bcArrancar = () => {
     S.config = Object.assign(blank().config, S.config || {});
     ["movs", "deudas", "recurrentes", "nominas", "ahorros"].forEach((k) => (S[k] = S[k] || []));
     ["checkins", "eventos", "apartados"].forEach((k) => (S[k] = S[k] || {}));
+    if (!S.lista || !Array.isArray(S.lista.items)) S.lista = { items: [], ticketTotal: 0, history: [], cur: null };
+    if (!Array.isArray(S.lista.history)) S.lista.history = [];
     S.deudas.forEach((d) => { if (d.vencido > 0 && d.vencidoFecha && !d.atrasos) d.atrasos = [{ fecha: d.vencidoFecha, monto: d.vencido }]; delete d.vencido; delete d.vencidoFecha; });
     CAT_I.forEach((c) => { if (!S.config.catI.includes(c) && ["Bono", "Aguinaldo", "Fondo de ahorro"].includes(c)) S.config.catI.push(c); });
     S.deudas.forEach((d) => { d.nombre = arreglaTexto(d.nombre); d.tipoDeuda = arreglaTexto(d.tipoDeuda); });
@@ -1315,7 +1387,7 @@ window.__bcArrancar = () => {
     try { cpCambio(); } catch {}
   };
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  const dialogos = ["dInforme", "dMov", "dDeuda", "dRec", "dImp", "dNomina", "dLista", "dGuardar", "dEditAp", "dPerfil", "dPerfiles"];
+  const dialogos = ["dMas", "dInforme", "dMov", "dDeuda", "dRec", "dImp", "dNomina", "dLista", "dGuardar", "dEditAp", "dPerfil", "dPerfiles"];
   const algunoAbierto = () => dialogos.some((id) => $("#" + id).open);
 
   // ---------- Registro obligatorio ----------
@@ -3548,7 +3620,7 @@ window.__bcArrancar = () => {
       <div class="s" style="margin-top:6px">Entran ${money(B.ingTot)}${S.config.desfase && B.ingresos.some((x) => x.e.fecha < B.P.ini) ? ` (incluye lo que cobras del ${rango(A.P)})` : ""}.</div>`;
   }
   // Pintado por pantallas: solo se pinta la que está a la vista; las demás quedan marcadas y se pintan al entrar a ellas
-  const SECCION = { inicio: "inicio", ingresos: "inicio", pagar: "inicio", mdeudas: "inicio", apartados: "inicio", sobra: "inicio", movs: "movs", cal: "cal", deudas: "deudas", ajustes: "ajustes", plus: "ajustes", sug: "ajustes", hist: "ajustes", versiones: "ajustes" };
+  const SECCION = { inicio: "inicio", ingresos: "inicio", pagar: "inicio", mdeudas: "inicio", apartados: "inicio", sobra: "inicio", movs: "movs", cal: "cal", deudas: "deudas", ajustes: "ajustes", plus: "ajustes", sug: "ajustes", hist: "ajustes", versiones: "ajustes", lista: "ajustes" };
   const sucias = new Set();
   const PINTA = {
     inicio() {
@@ -3782,7 +3854,7 @@ window.__bcArrancar = () => {
   }
 
   // ---------- Navegación ----------
-  const SUBS = ["ingresos", "pagar", "mdeudas", "apartados", "sobra", "plus", "sug", "hist", "versiones"];
+  const SUBS = ["lista", "ingresos", "pagar", "mdeudas", "apartados", "sobra", "plus", "sug", "hist", "versiones"];
   let volverA = "inicio";
   // ---------- Secciones desplegables ----------
   const acLeer = () => { try { return JSON.parse(localStorage.getItem("mf_ac") || "{}"); } catch (e) { return {}; } };
@@ -3832,8 +3904,8 @@ window.__bcArrancar = () => {
     vista = v;
     const sub = SUBS.includes(v); const tab = sub ? volverA : v;
     fabCerrar(); $("#fab").classList.toggle("hidden", v !== "inicio");
-    $$("nav button").forEach((x) => x.classList.toggle("on", x.dataset.v === (tab === "cal" ? "movs" : tab)));
-    ["perfiles", "inicio", "ingresos", "pagar", "mdeudas", "apartados", "sobra", "movs", "cal", "deudas", "ajustes", "plus", "sug", "hist", "versiones"].forEach((k) => $("#v-" + k).classList.toggle("hidden", k !== vista));
+    $$("nav button").forEach((x) => x.classList.toggle("on", x.dataset.v === (v === "lista" || tab === "ajustes" ? "mas" : tab === "cal" ? "movs" : tab)));
+    ["perfiles", "inicio", "ingresos", "pagar", "mdeudas", "apartados", "sobra", "movs", "cal", "deudas", "ajustes", "plus", "sug", "hist", "versiones", "lista"].forEach((k) => $("#v-" + k).classList.toggle("hidden", k !== vista));
     $("nav").classList.toggle("hidden", v === "perfiles");
     pintarSeccion(SECCION[v]);
     if (v === "perfiles") { $("#fab").classList.add("hidden"); renderPerfilesHome(); }
@@ -3842,6 +3914,8 @@ window.__bcArrancar = () => {
     if (v === "plus") renderPlus();
     if (v === "hist") renderHist();
     if (v === "versiones") renderVersiones();
+    $("#lsBar").classList.toggle("hidden", v !== "lista");
+    if (v === "lista") { $("#lsBar").style.bottom = $("nav").offsetHeight + "px"; lsRender(); }
     cerrarPerPop();
     window.scrollTo(0, 0);
   }
@@ -5797,7 +5871,300 @@ window.__bcArrancar = () => {
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { render(); runCheck(); } });
   lkMostrar();
-  if (location.protocol === "file:") window.__mf = {cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
+  // ---------- Lista del súper (complemento en «Más») ----------
+  const LS_CATS = ["Abarrotes", "Panadería y tortillas", "Lácteos y huevo", "Carnes frías", "Bebidas", "Limpieza", "Higiene"];
+  let lsFiltro = "all";
+  const LS = () => S.lista;
+  const lsMk = (name, cat, qty, done) => ({ id: uid(), name, cat, qty: qty || "", price: "", done: !!done, paid: false, extra: false, unmatched: false, alias: "", ord: 0, tk: "", tq: 0, manual: false });
+  const lsFind = (id) => LS().items.find((x) => x.id === id);
+  const lsCap = (s) => { s = String(s || "").trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
+  const lsPrecio = (i) => { const p = parseFloat(i.price); return p > 0 ? p : 0; };
+  const lsEst = (t, err) => { const e = $("#lsEst"); if (!e) return; e.textContent = t || ""; e.style.color = err ? "var(--out)" : ""; };
+  const lsTodayOk = (f) => /^\d{4}-\d{2}-\d{2}$/.test(String(f || "")) && f <= today();
+  function lsCats() { const a = LS_CATS.slice(); LS().items.forEach((i) => { if (i.cat && !a.includes(i.cat)) a.push(i.cat); }); return a; }
+  // La compra en curso se guarda sola en el historial, con la fecha del ticket, y se actualiza con cada cambio.
+  function lsSyncHist() {
+    const L = LS(), c = L.cur; if (!c || !c.hid) return;
+    const tl = L.items.filter((i) => i.paid || i.extra).sort((a, b) => (a.ord || 1e9) - (b.ord || 1e9));
+    if (!tl.length) return;
+    const lines = tl.map((i) => ({ c: i.cat, n: i.name, tk: i.tk || "", q: i.tq || 0, p: lsPrecio(i), x: i.extra ? 1 : 0 }));
+    const tot = Math.round(lines.reduce((s, l) => s + l.p, 0) * 100) / 100;
+    const rec = { id: c.hid, fecha: c.fecha, hora: c.hora || "", tienda: c.tienda || "", total: tot, ticketTotal: L.ticketTotal || 0, lines };
+    const k = L.history.findIndex((h) => h.id === c.hid);
+    if (k >= 0) L.history[k] = rec; else L.history.push(rec);
+  }
+  const lsSave = () => { lsSyncHist(); save(); lsRender(); };
+
+  // --- Lectura del ticket (local, sin IA) ---
+  const lsNorm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ ]/g, " ").replace(/\s+/g, " ").trim();
+  const LS_STOP = new Set(["de", "la", "el", "los", "las", "con", "sin", "y", "en", "del", "al", "un", "una"]);
+  const lsToks = (s) => lsNorm(s).split(" ").filter((t) => t.length > 1 && !LS_STOP.has(t));
+  const lsEsq = (t) => t.replace(/[aeiou]/g, "");
+  // Parecido entre un producto de tu lista y el texto del ticket (los tickets abrevian: LCHE ENT = Leche entera)
+  function lsSim(nombre, tk) {
+    const a = lsToks(nombre), b = lsToks(tk); if (!a.length || !b.length) return 0;
+    let s = 0;
+    a.forEach((x) => {
+      let best = 0;
+      b.forEach((y) => {
+        const m = Math.min(x.length, y.length); let v = 0;
+        if (x === y) v = 1;
+        else if (m >= 3 && (x.startsWith(y) || y.startsWith(x))) v = 0.85;
+        else if (m >= 3 && lsEsq(x).length >= 2 && lsEsq(x) === lsEsq(y)) v = 0.75;
+        if (v > best) best = v;
+      });
+      s += best;
+    });
+    return s / a.length;
+  }
+  function lsParse(texto) {
+    const lineas = String(texto || "").replace(/ /g, " ").split(/\n/).map((l) => l.trim()).filter(Boolean);
+    const RUIDO = /sub\s*-?\s*total|\bt[o0]tal\b|\biva\b|ieps|cambio|efectivo|tarjeta|visa|master|d[eé]bito|cr[eé]dito|art[ií]culos|folio|\brfc\b|ticket|gracias|sucursal|\bcaja\b|cajero|fecha|\bhora\b|tel[eé]fono|www\.|http|redondeo|descuento|ahorro|puntos|monedero|autorizaci|\bpago\b|a pagar/i;
+    const AMT = /(?:^|\s)\$?\s*(\d{1,3}(?:,\d{3})*\.\d{2}|\d+\.\d{2})\s*-?\s*[A-Za-z]{0,2}$/;
+    let dept = ""; const out = [];
+    lineas.forEach((l) => {
+      if (RUIDO.test(l)) return;
+      const m = l.match(AMT);
+      if (m) {
+        let name = l.slice(0, m.index).trim().replace(/^\d{5,14}\s+/, ""), cant = 1;
+        const q = name.match(/^(\d{1,3}(?:\.\d+)?)\s*[xX]\s+(.+)$/); if (q) { cant = parseFloat(q[1]) || 1; name = q[2]; }
+        name = name.replace(/\s{2,}/g, " ").trim();
+        const imp = parseFloat(m[1].replace(/,/g, ""));
+        if (!/[a-zñáéíóú]{2,}/i.test(name) || !(imp > 0) || imp > 99999) return;
+        out.push({ tk: name.slice(0, 50), importe: Math.round(imp * 100) / 100, cant, cat: dept });
+      } else if (!/\d/.test(l) && l === l.toUpperCase() && /^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ ,.&\/-]{2,38}$/.test(l) && l.split(" ").length <= 5) dept = l.replace(/\s+/g, " ");
+    });
+    return out;
+  }
+  // Aplica el ticket: coincidencias -> ✓ pagado; lo demás del ticket -> rojo; lo tachado sin coincidir -> gris.
+  function lsAplicarTexto(texto) {
+    const L = LS(), filas = lsParse(texto);
+    if (!filas.length) return { ok: false };
+    const meta = leerTicket(texto, "gasto");
+    const libres = L.items.filter((i) => !i.extra && !i.paid);
+    const vistos = {}, rows = [];
+    filas.forEach((f) => {
+      let mejor = null, s1 = 0, s2 = 0;
+      libres.forEach((i) => { const s = lsSim(i.name, f.tk); if (s > s1) { s2 = s1; s1 = s; mejor = i; } else if (s > s2) s2 = s; });
+      const it = (mejor && s1 >= 0.5 && s1 > s2 + 0.001) ? mejor : null;
+      if (it && vistos[it.id]) { const r = vistos[it.id]; r.importe = Math.round((r.importe + f.importe) * 100) / 100; r.cant += f.cant; r.tk += " + " + f.tk; return; }
+      const r = { it, nombre: lsCap(f.tk.toLowerCase()), cant: f.cant, importe: f.importe, cat: f.cat, tk: f.tk };
+      if (it) vistos[it.id] = r;
+      rows.push(r);
+    });
+    let base = 0; L.items.forEach((i) => { if (i.ord > base) base = i.ord; });
+    let m = 0, x = 0, u = 0;
+    rows.forEach((r, ix) => {
+      if (r.it) {
+        const it = r.it; it.ord = base + ix + 1; it.paid = true; it.done = true; it.unmatched = false; it.extra = false;
+        it.price = String(r.importe); if (r.cat) it.cat = r.cat; it.tk = r.tk; it.tq = r.cant; m++;
+      } else {
+        const ni = lsMk(r.nombre, r.cat || "Abarrotes", r.cant > 1 ? String(r.cant) : "", true);
+        ni.price = String(r.importe); ni.paid = true; ni.extra = true; ni.ord = base + ix + 1; ni.tk = r.tk; ni.tq = r.cant;
+        L.items.push(ni); x++;
+      }
+    });
+    L.items.forEach((i) => { if (i.done && !i.paid && !i.extra) { i.unmatched = true; u++; } });
+    L.ticketTotal = (base > 0 ? (L.ticketTotal || 0) : 0) + (meta.monto || 0);
+    if (!L.cur || !L.cur.hid) L.cur = { fecha: lsTodayOk(meta.fecha) ? meta.fecha : today(), hora: "", tienda: String(meta.comercio || "").trim().slice(0, 60), hid: uid() };
+    lsFiltro = "paid"; lsSave();
+    return { ok: true, m, x, u };
+  }
+  async function lsLeerFoto(file) {
+    try {
+      lsEst("Preparando la foto…");
+      const img = await fotoPrep(file, 2000, true, 0.92);
+      lsEst("Leyendo el ticket… 0%");
+      const limite = (pr) => Promise.race([pr, new Promise((_, no) => setTimeout(() => no(new Error("tardó demasiado")), 80000))]);
+      const texto = await limite(ocrTicket(img, 6, (p) => lsEst(`Leyendo el ticket… ${Math.round(p * 100)}%`)));
+      const r = lsAplicarTexto(texto);
+      if (!r.ok) { lsEst("No encontré productos en esa foto. Acércate, de frente y con buena luz; o agrega las líneas a mano en Ticket ✓.", true); return; }
+      lsEst(`Listo (guardado en el historial): ${r.m} ✓ pagados${r.u ? " · " + r.u + " tachados sin coincidir (gris)" : ""}${r.x ? " · " + r.x + " fuera de lista (rojo)" : ""}.${r.u && r.x ? " Asocia los grises con los rojos." : ""} Revisa los precios.`);
+    } catch (e) { lsEst("No pude leer la foto: " + ((e && e.message) || e) + ". Puedes agregar las líneas a mano.", true); }
+  }
+
+  // --- Pantalla ---
+  function lsRow(i, kind) {
+    const L = LS();
+    let h = `<div class="lsIt ${kind}${kind === "norm" && i.done ? " done" : ""}" data-id="${i.id}">`;
+    if (kind === "paid") h += `<button class="lsOk" type="button" data-a="undo" aria-label="Pagado, toca para deshacer">✓</button>`;
+    else if (kind === "extra") h += `<span class="lsOk red" aria-hidden="true">✓</span>`;
+    else h += `<input class="lsChk" type="checkbox" aria-label="Tachar: ${esc(i.name)}"${i.done ? " checked" : ""}>`;
+    h += `<div class="lsLbl"><b>${esc(i.name)}</b>${i.qty ? `<small>×${esc(i.qty)}</small>` : ""}`;
+    if (i.alias) h += `<span class="lsSub">En tu lista: ${esc(i.alias)}</span>`;
+    if (i.manual) h += `<span class="lsSub">Agregado a mano</span>`;
+    if (i.tk && (kind === "paid" || kind === "extra")) h += `<span class="lsSub">Ticket: ${esc(i.tk)}${i.tq ? " · ×" + esc(i.tq) : ""}</span>`;
+    if (kind === "extra") h += `<span class="lsSub">Departamento del ticket: ${esc(i.cat)}</span>`;
+    if (kind === "ghost") {
+      const ex = L.items.filter((x) => x.extra);
+      h += `<select class="lsAsoc" data-a="asoc" aria-label="Asociar con un producto del ticket"${ex.length ? "" : " disabled"}><option value="">${ex.length ? "Asociar con un producto del ticket…" : "No hay productos del ticket por asociar"}</option>${ex.map((x) => `<option value="${x.id}">${esc(x.name)}${lsPrecio(x) ? " · " + money(lsPrecio(x)) : ""}</option>`).join("")}</select>`;
+    }
+    if (kind === "extra") {
+      const tg = L.items.filter((x) => !x.extra), g1 = tg.filter((x) => x.paid || x.unmatched), g2 = tg.filter((x) => !x.paid && !x.unmatched);
+      const op = (x) => `<option value="${x.id}">${esc(x.name)}${x.paid && lsPrecio(x) ? " · " + money(lsPrecio(x)) : ""}${x.unmatched ? " (gris)" : ""}</option>`;
+      h += `<select class="lsAsoc" data-a="sumar" aria-label="Sumar a otro producto"><option value="">Es otra pieza de… (sumar a un producto)</option>${g1.length ? `<optgroup label="Ya pagados o sin coincidir">${g1.map(op).join("")}</optgroup>` : ""}${g2.length ? `<optgroup label="Otros de tu lista">${g2.map(op).join("")}</optgroup>` : ""}</select>`;
+    }
+    h += `</div>`;
+    if (kind === "extra") h += `<button class="lsTag" type="button" data-a="fuera">Fuera de lista</button>`;
+    if (kind !== "ghost") h += `<input class="lsPrecio" inputmode="decimal" placeholder="$" aria-label="Precio de ${esc(i.name)}" value="${esc(i.price)}">`;
+    if (kind === "norm" || kind === "ghost") h += `<button class="lsDel" type="button" data-a="del" aria-label="Quitar ${esc(i.name)}">×</button>`;
+    return h + `</div>`;
+  }
+  function lsHistHtml() {
+    const H = LS().history.slice().sort((a, b) => (b.fecha + (b.hora || "")).localeCompare(a.fecha + (a.hora || "")));
+    if (!H.length) return `<p class="empty">Aún no hay compras guardadas. Al escanear un ticket, la compra se guarda aquí con su fecha.</p>`;
+    const MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    let h = `<p class="s muted">${H.length} compra(s) · total ${money(H.reduce((s, x) => s + (x.total || 0), 0))}</p><button type="button" class="ghost" data-a="csv" style="width:100%;margin-bottom:10px">Copiar historial (CSV)</button>`;
+    const meses = [], por = {};
+    H.forEach((x) => { const k = String(x.fecha || "").slice(0, 7); if (!por[k]) { por[k] = []; meses.push(k); } por[k].push(x); });
+    meses.forEach((k) => {
+      const ms = por[k], p = k.split("-");
+      h += `<h3 class="lsH">${esc((MES[+p[1] - 1] || k) + " " + p[0])} <span>${ms.length} · ${money(ms.reduce((s, x) => s + (x.total || 0), 0))}</span></h3>`;
+      ms.forEach((x) => {
+        h += `<details class="lsDet"><summary><span><b>${esc(corta(x.fecha))}${x.hora ? " " + esc(x.hora) : ""}</b><br><small class="muted">${esc(x.tienda || "Compra")} · ${(x.lines || []).length} líneas</small></span><b>${money(x.total || 0)}</b></summary>`;
+        let last = null;
+        (x.lines || []).forEach((l) => {
+          if (l.c !== last) { h += `<div class="lsCat">${esc(l.c)}</div>`; last = l.c; }
+          h += `<div class="lsHl${l.x ? " x" : ""}"><span><b>${esc(l.n)}</b>${l.tk ? `<i>${esc(l.tk)}${l.q ? " · ×" + esc(l.q) : ""}</i>` : ""}</span><span>${money(l.p || 0)}</span></div>`;
+        });
+        if (x.ticketTotal) h += `<div class="lsHl"><span><i>Total del ticket</i></span><span>${money(x.ticketTotal)}</span></div>`;
+        h += `<button type="button" class="ghost lsHact" data-a="delh" data-h="${esc(x.id)}">Eliminar esta compra del historial</button></details>`;
+      });
+    });
+    return h;
+  }
+  function lsRender() {
+    const L = LS(), box = $("#lsBody"); if (!box) return;
+    const items = L.items, inList = items.filter((i) => !i.extra);
+    const hecho = inList.filter((i) => i.done || i.paid).length;
+    const pend = inList.filter((i) => !i.done && !i.paid).length, nr = items.filter((i) => i.extra || i.unmatched).length;
+    let cart = 0, est = 0; items.forEach((i) => { const p = lsPrecio(i); if (p) { if (i.paid) cart += p; else if (!i.done && !i.extra) est += p; } });
+    $("#lsHead").innerHTML = `<div class="lsBarra"><i style="width:${inList.length ? hecho / inList.length * 100 : 0}%"></i></div><div class="lsProg"><span>${hecho} de ${inList.length} en el carrito</span><span>${pend} pendientes${nr ? ` · <b style="color:var(--out)">${nr} por revisar</b>` : ""}</span></div>`
+      + `<div class="lsProg" style="margin-top:6px"><span>Pagado (ticket)<br><b>${money(cart)}</b></span><span style="text-align:right">Pendiente est.<br><b>${money(est)}</b></span></div>`;
+    const sel = $("#lsCat"); if (sel && !sel.options.length) LS_CATS.forEach((c) => sel.add(new Option(c, c)));
+    $$("#lsBar button").forEach((b) => b.classList.toggle("on", b.dataset.f === lsFiltro));
+    const f = lsFiltro; let h = "";
+    if (f === "hist") { box.innerHTML = lsHistHtml(); $("#lsTools").innerHTML = ""; return; }
+    const ord = (i) => i.ord || 1e9;
+    const ghosts = items.filter((i) => i.unmatched && !i.paid && !i.extra), extras = items.filter((i) => i.extra).sort((a, b) => ord(a) - ord(b)), paid = items.filter((i) => i.paid && !i.extra);
+    if (f !== "paid" && (ghosts.length || extras.length)) {
+      h += `<h3 class="lsH rev">Por revisar con el ticket <span>${ghosts.length + extras.length}</span></h3><p class="s muted">Gris tachado: lo tachaste pero no salió en el ticket. Rojo: salió en el ticket y no estaba en tu lista. Asocia cada gris con su rojo. Si un producto salió en dos líneas, en la segunda elige «Es otra pieza de…».</p><div class="lsList">`;
+      ghosts.forEach((i) => (h += lsRow(i, "ghost"))); extras.forEach((i) => (h += lsRow(i, "extra"))); h += `</div>`;
+    }
+    if (f !== "paid") {
+      lsCats().forEach((c) => {
+        const rows = items.filter((i) => i.cat === c && !i.paid && !i.extra && !i.unmatched && (f === "all" || !i.done)); if (!rows.length) return;
+        h += `<h3 class="lsH">${esc(c)} <span>${rows.filter((r) => r.done).length}/${rows.length}</span></h3><div class="lsList">${rows.map((r) => lsRow(r, "norm")).join("")}</div>`;
+      });
+    }
+    if (f === "paid") {
+      if (L.cur) h += `<div class="card lsTk"><label>Fecha de la compra<input type="date" id="lsFecha" value="${esc(L.cur.fecha)}" max="${today()}"></label><label>Tienda<input id="lsTienda" maxlength="60" value="${esc(L.cur.tienda || "")}"></label><p class="s" style="grid-column:1/-1;margin:0;color:var(--in)">✓ Guardada en el historial; se actualiza sola con cada cambio.</p></div>`;
+      const tl = items.filter((i) => i.paid || i.extra).sort((a, b) => ord(a) - ord(b));
+      if (tl.length) {
+        const ts = tl.reduce((s, i) => s + lsPrecio(i), 0), tt = L.ticketTotal || 0, dif = tt && Math.abs(tt - ts) > 0.5;
+        h += `<h3 class="lsH">✓ Ticket · mismo orden <span>${tl.length} líneas</span></h3><p class="s muted">Suma de líneas: <b>${money(ts)}</b>${tt ? ` · Total del ticket: <b>${money(tt)}</b>${dif ? ` <span style="color:var(--out)">(no coincide: revisa precios o líneas)</span>` : " ✓"}` : ""}</p><div class="lsList">`;
+        let last = null; tl.forEach((i) => { if (i.cat !== last) { h += `<div class="lsCat">${esc(i.cat)}</div>`; last = i.cat; } h += lsRow(i, i.extra ? "extra" : "paid"); });
+        h += `</div><div class="actions" style="flex-direction:column;gap:8px"><button type="button" class="p" data-a="gasto">Registrar como gasto del súper</button><button type="button" class="ghost" data-a="gastoT">Registrar como compra con tarjeta</button></div>`;
+      }
+      if (ghosts.length) { h += `<h3 class="lsH rev">Tachados que no salieron en el ticket <span>${ghosts.length}</span></h3><p class="s muted">Asócialos con una línea roja del ticket, o desmárcalos si no los compraste.</p><div class="lsList">${ghosts.map((i) => lsRow(i, "ghost")).join("")}</div>`; }
+      const opts = [...new Set(tl.map((i) => i.cat).filter(Boolean))].map((c) => `<option value="${esc(c)}">`).join("");
+      h += `<h3 class="lsH">Agregar línea al ticket</h3><p class="s muted">Para una línea que falte o que no se leyó bien. Se agrega como pagada y queda en el historial.</p><form class="lsForm" id="lsTkForm" autocomplete="off"><input id="lsTkN" placeholder="Producto" maxlength="60" required style="grid-column:1/-1"><input id="lsTkQ" placeholder="Cantidad" inputmode="decimal" maxlength="8"><input id="lsTkP" placeholder="Importe $" inputmode="decimal" maxlength="10" required><input id="lsTkC" list="lsTkCats" placeholder="Departamento (elige o escribe)" maxlength="60" style="grid-column:1/-1"><datalist id="lsTkCats">${opts}</datalist><button class="p" type="submit" style="grid-column:1/-1">Agregar como pagado</button></form>`;
+    }
+    if (f === "all" && paid.length) {
+      h += `<h3 class="lsH">✓ Pagados · orden del ticket <span>${paid.length} · ${money(paid.reduce((s, i) => s + lsPrecio(i), 0))}</span></h3><div class="lsList">`;
+      const mn = {}; paid.forEach((i) => { const k = ord(i); if (!(i.cat in mn) || k < mn[i.cat]) mn[i.cat] = k; });
+      Object.keys(mn).sort((a, b) => mn[a] - mn[b]).forEach((c) => { h += `<div class="lsCat">${esc(c)}</div>`; paid.filter((i) => i.cat === c).sort((a, b) => ord(a) - ord(b)).forEach((i) => (h += lsRow(i, "paid"))); });
+      h += `</div>`;
+    }
+    if (!h) h = `<p class="empty">${items.length ? (f === "paid" ? "Aún no hay productos pagados. Escanea tu ticket al pagar." : "¡Todo listo! 🎉") : "Tu lista está vacía. Agrega tu primer producto arriba."}</p>`;
+    box.innerHTML = h;
+    const hist = L.history.length ? `<select id="lsPer" aria-label="Periodo del historial"><option value="last">Última compra</option><option value="d30">Últimos 30 días</option><option value="all">Todo el historial</option></select><button type="button" data-a="desde">Agregar productos de mis compras guardadas</button>` : "";
+    $("#lsTools").innerHTML = `<div class="lsTools"><button type="button" data-a="nueva">Nueva compra (desmarcar todo)</button><button type="button" data-a="limpiar">Quitar pagados</button><button type="button" data-a="copiar">Copiar pendientes</button>${hist}</div>`;
+  }
+  const lsAsociar = (gid, tid) => {
+    const g = lsFind(gid), t = lsFind(tid); if (!g || !t) return;
+    t.extra = false; t.paid = true; t.done = true; t.alias = g.name; if (!t.qty && g.qty) t.qty = g.qty;
+    LS().items = LS().items.filter((x) => x !== g); lsSave(); toast("Asociado: " + g.name + " → " + t.name);
+  };
+  const lsSumar = (rid, tid) => {
+    const r = lsFind(rid), t = lsFind(tid); if (!r || !t) return;
+    if (t.unmatched && !t.paid) { lsAsociar(t.id, r.id); return; }
+    const s = (lsPrecio(t) + lsPrecio(r)); t.price = s ? String(Math.round(s * 100) / 100) : "";
+    t.paid = true; t.done = true; t.unmatched = false; if (!t.ord) t.ord = r.ord;
+    t.tk = (t.tk ? t.tk + " + " : "") + (r.tk || r.name); t.tq = (t.tq || 0) + (r.tq || 0);
+    LS().items = LS().items.filter((x) => x !== r); lsSave(); toast("Sumado a " + t.name);
+  };
+  function lsComoGasto(tarjeta) {
+    const L = LS(); const suma = L.items.filter((i) => i.paid || i.extra).reduce((s, i) => s + lsPrecio(i), 0);
+    const monto = L.ticketTotal > 0 ? L.ticketTotal : Math.round(suma * 100) / 100;
+    const cat = (S.config.catG || []).find((c) => /s[uú]per|despensa|mandado/i.test(c));
+    const nota = (L.cur && L.cur.tienda) || "Súper", fecha = (L.cur && lsTodayOk(L.cur.fecha)) ? L.cur.fecha : today();
+    openMov(null, fecha, tarjeta ? { tipo: "deuda", modo: "compra", solo: true, monto, nota, titulo: "Compra del súper con tarjeta" } : { tipo: "gasto", solo: true, monto, categoria: cat, nota, titulo: "Gasto del súper" });
+  }
+  (function lsEventos() {
+    const v = $("#v-lista");
+    v.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-a]"); if (!b || b.tagName === "SELECT") return;
+      const a = b.dataset.a, L = LS(), row = b.closest(".lsIt"), it = row && lsFind(row.dataset.id);
+      if (a === "undo" && it) { it.paid = false; it.done = true; it.unmatched = false; lsSave(); toast("Pago deshecho: " + it.name); }
+      else if (a === "fuera" && it) { it.extra = false; lsSave(); toast("Aceptado como compra fuera de lista"); }
+      else if (a === "del" && it) { L.items = L.items.filter((x) => x !== it); lsSave(); toast("Quitado: " + it.name); }
+      else if (a === "gasto") lsComoGasto(false);
+      else if (a === "gastoT") lsComoGasto(true);
+      else if (a === "delh") { if (!confirm("¿Eliminar esta compra del historial?")) return; L.history = L.history.filter((h) => h.id !== b.dataset.h); if (L.cur && L.cur.hid === b.dataset.h) L.cur = null; lsSave(); }
+      else if (a === "csv") {
+        const q = (x) => '"' + String(x == null ? "" : x).replace(/"/g, '""') + '"', out = ["fecha,hora,tienda,departamento,producto,ticket,cantidad,importe"];
+        L.history.slice().sort((x, y) => (x.fecha + (x.hora || "")).localeCompare(y.fecha + (y.hora || ""))).forEach((h) => (h.lines || []).forEach((l) => out.push([h.fecha, h.hora, h.tienda, l.c, l.n, l.tk, l.q, l.p].map(q).join(","))));
+        navigator.clipboard.writeText(out.join("\n")).then(() => toast("Historial copiado"), () => toast("No se pudo copiar"));
+      }
+      else if (a === "nueva") { if (!confirm("¿Empezar una compra nueva? Se desmarca todo; las compras guardadas en el historial se conservan.")) return; L.items.forEach((i) => { i.done = false; i.paid = false; i.unmatched = false; i.ord = 0; i.tk = ""; i.tq = 0; }); L.items = L.items.filter((i) => !i.extra); L.ticketTotal = 0; L.cur = null; lsFiltro = "all"; lsSave(); }
+      else if (a === "limpiar") { const n = L.items.filter((i) => i.paid && !i.extra).length; if (!n || !confirm(`¿Quitar ${n} producto(s) pagados de la lista?`)) return; L.items = L.items.filter((i) => !(i.paid && !i.extra)); L.cur = null; lsSave(); }
+      else if (a === "copiar") {
+        const t = L.items.filter((i) => !i.done && !i.paid && !i.extra).map((i) => "• " + i.name + (i.qty ? " ×" + i.qty : "")).join("\n");
+        navigator.clipboard.writeText(t).then(() => toast("Pendientes copiados"), () => toast("No se pudo copiar"));
+      }
+      else if (a === "desde") {
+        const per = $("#lsPer").value, lim = new Date(); lim.setDate(lim.getDate() - 30); const li = iso(lim);
+        const H = L.history.slice().sort((x, y) => (y.fecha + (y.hora || "")).localeCompare(x.fecha + (x.hora || "")));
+        const sel = per === "last" ? H.slice(0, 1) : per === "d30" ? H.filter((h) => h.fecha >= li) : H;
+        const tiene = new Set(L.items.map((i) => lsNorm(i.name))); let n = 0;
+        sel.forEach((h) => (h.lines || []).forEach((l) => { const k = lsNorm(l.n); if (!k || tiene.has(k)) return; tiene.add(k); L.items.push(lsMk(lsCap(l.n), l.c || "Abarrotes", l.q > 1 ? String(l.q) : "")); n++; }));
+        lsSave(); toast(n ? n + " producto(s) agregados" : "No hay productos nuevos que agregar");
+      }
+    });
+    v.addEventListener("change", (e) => {
+      const t = e.target, L = LS();
+      if (t.id === "lsFecha") { if (lsTodayOk(t.value) && L.cur) { L.cur.fecha = t.value; lsSave(); } return; }
+      if (t.id === "lsTienda") { if (L.cur) { L.cur.tienda = t.value.trim().slice(0, 60); lsSave(); } return; }
+      if (t.id === "lsFileCam" || t.id === "lsFileGal") { const f = t.files && t.files[0]; t.value = ""; if (f) lsLeerFoto(f); return; }
+      const row = t.closest(".lsIt"), it = row && lsFind(row.dataset.id); if (!it) return;
+      if (t.classList.contains("lsChk")) { it.done = t.checked; if (!it.done) it.unmatched = false; lsSave(); }
+      else if (t.classList.contains("lsPrecio")) { it.price = t.value.replace(/[^0-9.]/g, ""); lsSave(); }
+      else if (t.classList.contains("lsAsoc") && t.value) { if (t.dataset.a === "sumar") lsSumar(it.id, t.value); else lsAsociar(it.id, t.value); }
+    });
+    v.addEventListener("submit", (e) => {
+      e.preventDefault(); const L = LS();
+      if (e.target.id === "lsAdd") {
+        const n = $("#lsNom").value.trim(); if (!n) return;
+        L.items.push(lsMk(lsCap(n), $("#lsCat").value, $("#lsQty").value.trim())); $("#lsNom").value = ""; $("#lsQty").value = ""; lsSave(); $("#lsNom").focus();
+      } else if (e.target.id === "lsTkForm") {
+        const n = $("#lsTkN").value.trim(), p = parseFloat(String($("#lsTkP").value).replace(",", ".")); if (!n || !(p >= 0)) return;
+        const cat = $("#lsTkC").value.trim().replace(/\s+/g, " ") || "Abarrotes", q = $("#lsTkQ").value.trim();
+        if (!L.cur || !L.cur.hid) L.cur = { fecha: today(), hora: "", tienda: "", hid: uid() };
+        let mx = 0, gm = 0; L.items.forEach((i) => { if (i.paid || i.extra) { const o = i.ord || 0; if (o > mx) mx = o; if (i.cat === cat && o > gm) gm = o; } });
+        const ni = lsMk(lsCap(n), cat, q, true); ni.paid = true; ni.manual = true; ni.price = String(Math.round(p * 100) / 100); ni.tq = parseFloat(q) || 0; ni.ord = gm ? gm + 0.001 : mx + 1;
+        L.items.push(ni); lsFiltro = "paid"; lsSave(); toast("Línea agregada al ticket");
+      }
+    });
+    $("#lsCam").onclick = () => $("#lsFileCam").click();
+    $("#lsGal").onclick = () => $("#lsFileGal").click();
+    $$("#lsBar button").forEach((b) => (b.onclick = () => { lsFiltro = b.dataset.f; lsRender(); window.scrollTo(0, 0); }));
+    $("nav button[data-v=mas]").onclick = () => { try { $("#dMas").showModal(); } catch {} };
+    $("#masLista").onclick = () => { $("#dMas").close(); irA("lista", SUBS.includes(vista) ? volverA : vista); };
+    $("#masAjustes").onclick = () => { $("#dMas").close(); irA("ajustes"); };
+    $("#masCerrar").onclick = () => $("#dMas").close();
+  })();
+  if (location.protocol === "file:") window.__mf = {lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
   try { if (depurarEventos() > 0) save(); } catch (e) {}
   render(); sugBadge();
   let nuevoPerfil = null; try { nuevoPerfil = sessionStorage.getItem("mf_nuevo"); sessionStorage.removeItem("mf_nuevo"); } catch {}
