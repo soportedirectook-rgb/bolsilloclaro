@@ -99,6 +99,14 @@
   .lsTools>*{flex:1 1 45%}
   .masOpt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:14px;margin-bottom:8px;font-weight:700}
   .masOpt small{display:block;font-weight:400;color:var(--muted)}
+  .audNum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .audNum span{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+  .audNum b{display:block;font-size:18px;color:var(--ink)}
+  .audIt{padding:10px 12px;border-bottom:1px solid var(--line)}
+  .audIt:last-child{border-bottom:0}
+  .audIt p{margin:4px 0 0;font-size:14px}
+  #audPrev{white-space:pre-wrap;word-break:break-word;font-size:11.5px;background:var(--bg);border-radius:10px;padding:10px;max-height:260px;overflow:auto;margin:8px 0 0}
+  .lsH.ok{color:var(--in)}
   .ajGrupo{margin:22px 4px 8px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800}
   #v-deudas[data-dv="periodo"] .dvPlan,#v-deudas[data-dv="plan"] .dvPeriodo{display:none}  /* data-dv="todo" muestra todo (pruebas) */
   .vistaSel{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 12px}
@@ -501,6 +509,20 @@
     <div id="lsTools"></div>
   </section>
 
+  <!-- AUDITORÍA FINANCIERA -->
+  <section id="v-audit" class="hidden">
+    <div class="subhead"><button class="back" data-back aria-label="Volver">‹</button><div><h2>🔍 Auditoría financiera</h2><div class="s muted">Un análisis con IA de tus finanzas, con tus propios números.</div></div></div>
+    <div id="audNums"></div>
+    <div class="card" style="margin-top:12px">
+      <b>Tu privacidad primero</b>
+      <p class="s" style="margin:6px 0 0">A la IA solo llega un resumen <b>anónimo</b>: totales por mes y por categoría, y tus deudas como «Deuda 1», «Deuda 2». <b>No se envía</b> tu nombre, correo, notas, nombres de deudas, comercios ni personas, fotos ni fechas exactas.</p>
+      <details style="margin-top:8px"><summary class="s" style="cursor:pointer;color:var(--brand);font-weight:700">Qué se envía (revísalo)</summary><pre id="audPrev"></pre></details>
+    </div>
+    <div class="actions" style="flex-direction:column;gap:8px"><button type="button" class="p" id="audGo">Generar auditoría con IA</button></div>
+    <p class="s muted" id="audEst" role="status" style="margin:8px 4px 0">Es parte de Plus. Puedes hacer hasta 3 al mes.</p>
+    <div id="audBody"></div>
+  </section>
+
   <!-- VERSIONES ANTERIORES -->
   <section id="v-versiones" class="hidden">
     <div class="subhead"><button class="back" data-back aria-label="Volver">‹</button><div><h2>Versiones anteriores</h2><div class="s muted">Para volver atrás si algo sale mal</div></div></div>
@@ -868,6 +890,7 @@
 <div class="lsBar hidden" id="lsBar"><div class="seg" role="tablist"><button type="button" data-f="all" class="on">Todos</button><button type="button" data-f="pend">Pendientes</button><button type="button" data-f="paid">Ticket ✓</button><button type="button" data-f="hist">Historial</button></div></div>
 <dialog id="dMas"><div class="dlg"><h3>Más</h3><p class="s muted" style="margin:0 0 10px">Complementos de Bolsillo Claro</p>
   <button type="button" class="masOpt" id="masLista"><span style="font-size:24px">🛒</span><span>Lista del súper<small>Tacha, escanea el ticket y guarda tus compras</small></span></button>
+  <button type="button" class="masOpt" id="masAudit"><span style="font-size:24px">🔍</span><span>Auditoría financiera<small>Fortalezas, debilidades y cómo bajar tus deudas, con IA</small></span></button>
   <button type="button" class="masOpt" id="masAjustes"><span style="font-size:24px">⚙️</span><span>Ajustes<small>Respaldo, recordatorios, perfiles y más</small></span></button>
   <div class="actions"><button type="button" class="ghost" id="masCerrar">Cerrar</button></div></div></dialog>
 <dialog id="dScan"><form method="dialog" class="dlg" id="fScan">
@@ -3620,7 +3643,7 @@ window.__bcArrancar = () => {
       <div class="s" style="margin-top:6px">Entran ${money(B.ingTot)}${S.config.desfase && B.ingresos.some((x) => x.e.fecha < B.P.ini) ? ` (incluye lo que cobras del ${rango(A.P)})` : ""}.</div>`;
   }
   // Pintado por pantallas: solo se pinta la que está a la vista; las demás quedan marcadas y se pintan al entrar a ellas
-  const SECCION = { inicio: "inicio", ingresos: "inicio", pagar: "inicio", mdeudas: "inicio", apartados: "inicio", sobra: "inicio", movs: "movs", cal: "cal", deudas: "deudas", ajustes: "ajustes", plus: "ajustes", sug: "ajustes", hist: "ajustes", versiones: "ajustes", lista: "ajustes" };
+  const SECCION = { inicio: "inicio", ingresos: "inicio", pagar: "inicio", mdeudas: "inicio", apartados: "inicio", sobra: "inicio", movs: "movs", cal: "cal", deudas: "deudas", ajustes: "ajustes", plus: "ajustes", sug: "ajustes", hist: "ajustes", versiones: "ajustes", lista: "ajustes", audit: "ajustes" };
   const sucias = new Set();
   const PINTA = {
     inicio() {
@@ -3854,7 +3877,7 @@ window.__bcArrancar = () => {
   }
 
   // ---------- Navegación ----------
-  const SUBS = ["lista", "ingresos", "pagar", "mdeudas", "apartados", "sobra", "plus", "sug", "hist", "versiones"];
+  const SUBS = ["audit", "lista", "ingresos", "pagar", "mdeudas", "apartados", "sobra", "plus", "sug", "hist", "versiones"];
   let volverA = "inicio";
   // ---------- Secciones desplegables ----------
   const acLeer = () => { try { return JSON.parse(localStorage.getItem("mf_ac") || "{}"); } catch (e) { return {}; } };
@@ -3904,8 +3927,8 @@ window.__bcArrancar = () => {
     vista = v;
     const sub = SUBS.includes(v); const tab = sub ? volverA : v;
     fabCerrar(); $("#fab").classList.toggle("hidden", v !== "inicio");
-    $$("nav button").forEach((x) => x.classList.toggle("on", x.dataset.v === (v === "lista" || tab === "ajustes" ? "mas" : tab === "cal" ? "movs" : tab)));
-    ["perfiles", "inicio", "ingresos", "pagar", "mdeudas", "apartados", "sobra", "movs", "cal", "deudas", "ajustes", "plus", "sug", "hist", "versiones", "lista"].forEach((k) => $("#v-" + k).classList.toggle("hidden", k !== vista));
+    $$("nav button").forEach((x) => x.classList.toggle("on", x.dataset.v === (v === "lista" || v === "audit" || tab === "ajustes" ? "mas" : tab === "cal" ? "movs" : tab)));
+    ["perfiles", "inicio", "ingresos", "pagar", "mdeudas", "apartados", "sobra", "movs", "cal", "deudas", "ajustes", "plus", "sug", "hist", "versiones", "lista", "audit"].forEach((k) => $("#v-" + k).classList.toggle("hidden", k !== vista));
     $("nav").classList.toggle("hidden", v === "perfiles");
     pintarSeccion(SECCION[v]);
     if (v === "perfiles") { $("#fab").classList.add("hidden"); renderPerfilesHome(); }
@@ -3915,6 +3938,7 @@ window.__bcArrancar = () => {
     if (v === "hist") renderHist();
     if (v === "versiones") renderVersiones();
     $("#lsBar").classList.toggle("hidden", v !== "lista");
+    if (v === "audit") audRender();
     if (v === "lista") { $("#lsBar").style.bottom = $("nav").offsetHeight + "px"; lsRender(); }
     cerrarPerPop();
     window.scrollTo(0, 0);
@@ -6164,7 +6188,99 @@ window.__bcArrancar = () => {
     $("#masAjustes").onclick = () => { $("#dMas").close(); irA("ajustes"); };
     $("#masCerrar").onclick = () => $("#dMas").close();
   })();
-  if (location.protocol === "file:") window.__mf = {lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
+  // ---------- Auditoría financiera con IA (complemento en «Más») ----------
+  // Solo se envía un resumen ANÓNIMO: sin nombre, correo, notas, nombres de deudas ni de pagos, ni fechas exactas.
+  const AUD_CATS = new Set([...CAT_G, ...CAT_I]);
+  const audNum = (n) => (isFinite(n) ? r2(n) : 0);
+  function audResumen() {
+    const mesHoy = today().slice(0, 7), meses = [];
+    for (let i = 5; i >= 0; i--) { const d = parseISO(mesHoy + "-01"); d.setMonth(d.getMonth() - i); meses.push(iso(d).slice(0, 7)); }
+    const cust = {}; let nc = 0;
+    // Una categoría inventada por la persona puede traer un nombre propio: se reemplaza por una etiqueta genérica
+    const cat = (c) => { c = String(c || "Otros"); if (AUD_CATS.has(c)) return c; if (!cust[c]) cust[c] = "Categoría personalizada " + (++nc); return cust[c]; };
+    const filas = meses.map((k) => ({ mes: k, ingresos: 0, gastos: 0, pagosDeDeuda: 0, parcial: k === mesHoy }));
+    const ult3 = new Set(meses.slice(-3)), gastoCat = {};
+    S.movs.forEach((m) => {
+      const k = String(m.fecha || "").slice(0, 7), f = filas.find((x) => x.mes === k); if (!f) return;
+      const v = +m.monto || 0;
+      if (m.tipo === "ingreso") f.ingresos += v;
+      else if (m.tipo === "gasto") { f.gastos += v; if (ult3.has(k)) { const c = cat(m.categoria); gastoCat[c] = (gastoCat[c] || 0) + v; } }
+      else if (m.tipo === "deuda" && !m.compra) f.pagosDeDeuda += v;
+    });
+    filas.forEach((f) => { f.ingresos = audNum(f.ingresos); f.gastos = audNum(f.gastos); f.pagosDeDeuda = audNum(f.pagosDeDeuda); });
+    const gastosPorCategoria3m = Object.entries(gastoCat).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([categoria, total]) => ({ categoria, total: audNum(total) }));
+    const fijos = S.recurrentes.map((r, i) => { const occ = occPorAno(r) || 0; return { n: i + 1, tipo: r.tipo === "ingreso" ? "ingreso" : "gasto", categoria: cat(r.categoria), monto: audNum(r.monto), vecesAlAnio: Math.round(occ), equivalenteMensual: audNum((r.monto || 0) * occ / 12) }; });
+    const deudas = S.deudas.map((d, i) => ({ id: "Deuda " + (i + 1), tipo: String(d.tipoDeuda || "Crédito").slice(0, 40), saldo: audNum(d.saldo), saldoInicial: audNum(d.saldoInicial), tasaAnualPct: audNum(d.tasa), pagoMinimo: audNum(d.minimo), atrasos: (d.atrasos || []).length, descuentoPorNomina: !!d.nominaRef }));
+    let plan = null;
+    try {
+      const P = planSalida();
+      if (P && !P.vacio) {
+        const sc = (x) => x ? { mesesParaLiquidar: x.libreEn, mesesSimulados: x.meses, interesTotal: audNum(x.interes), faltanteAcumulado: audNum(x.falta) } : null;
+        plan = { ingresoMensual: audNum(P.ing), gastosFijosMensual: audNum(P.gas), colchonSugerido: audNum(P.colchon), libreAntesDeExtras: audNum(P.libre0), pagosDeudaSobreIngresoPct: Math.round((P.ratio || 0) * 100), deudaTotal: audNum(P.total), metodoElegido: S.config.metodo === "bola" ? "bola de nieve" : "avalancha", soloPagosMinimos: sc(P.minimos), conElMetodoElegido: sc(P.metodo), conPagosExtraProgramados: P.lumps && P.lumps.length ? sc(P.completo) : null, avisos: (P.avisos || []).length };
+      }
+    } catch {}
+    const ah = S.ahorros || [];
+    return {
+      moneda: "MXN", aviso: "Datos anónimos de una persona en México",
+      ultimosMeses: filas, gastosPorCategoria3m, pagosYCobrosFijos: fijos, deudas, planDeDeudas: plan,
+      ahorro: { cuentas: ah.length, totalAhorrado: audNum(ah.reduce((s, a) => s + (+a.saldo || 0), 0)) },
+      configuracion: { periodo: S.config.periodo || "quincenal", presupuestoMensual: audNum(S.config.presupuesto), metaAhorroPct: audNum(S.config.meta) },
+    };
+  }
+  const audTxt = (x, n) => String(x == null ? "" : x).slice(0, n || 600);
+  function audLista(titulo, arr, cls) {
+    if (!Array.isArray(arr) || !arr.length) return "";
+    return `<h3 class="lsH ${cls || ""}">${esc(titulo)}</h3><div class="lsList">${arr.slice(0, 8).map((x) => typeof x === "string" ? `<div class="audIt"><p>${esc(audTxt(x))}</p></div>` : `<div class="audIt"><b>${esc(audTxt(x && x.titulo, 120))}</b><p>${esc(audTxt(x && x.detalle))}</p></div>`).join("")}</div>`;
+  }
+  function audPintaInforme(inf, fecha) {
+    if (!inf || typeof inf !== "object") return "";
+    const d = inf.deudas && typeof inf.deudas === "object" ? inf.deudas : null;
+    let h = `<div class="card"><b>Resumen</b><p class="s" style="margin:6px 0 0">${esc(audTxt(inf.resumen, 1200))}</p>${fecha ? `<p class="s muted" style="margin:8px 0 0">Generada el ${esc(corta(fecha))}</p>` : ""}</div>`;
+    h += audLista("💪 Fortalezas", inf.fortalezas, "ok") + audLista("⚠️ Debilidades", inf.debilidades, "rev") + audLista("🔧 Aspectos de mejora", inf.mejoras) + audLista("✅ Recomendaciones generales", inf.recomendaciones);
+    if (d) {
+      h += `<h3 class="lsH">💳 Cómo bajar tus deudas</h3><div class="lsList"><div class="audIt"><b>Diagnóstico</b><p>${esc(audTxt(d.diagnostico))}</p></div><div class="audIt"><b>Estrategia sugerida</b><p>${esc(audTxt(d.estrategia))}</p></div>`;
+      if (Array.isArray(d.pasos) && d.pasos.length) h += `<div class="audIt"><b>Pasos</b><ol style="margin:6px 0 0 18px;padding:0">${d.pasos.slice(0, 8).map((p) => `<li>${esc(audTxt(p, 300))}</li>`).join("")}</ol></div>`;
+      h += `</div>` + audLista("Otras opciones", d.opciones);
+    }
+    return h + `<p class="s muted" style="margin:14px 4px">Es una orientación educativa generada con IA a partir de tus números; no sustituye a un asesor financiero.</p>`;
+  }
+  function audNumeros() {
+    const R = audResumen(), f = R.ultimosMeses.filter((x) => !x.parcial && (x.ingresos || x.gastos));
+    if (!f.length) return `<p class="s muted">Aún hay pocos movimientos cerrados para calcular promedios; la auditoría usará lo que hay.</p>`;
+    const p = (k) => audNum(f.reduce((s, x) => s + x[k], 0) / f.length);
+    const ing = p("ingresos"), gas = p("gastos"), deu = R.deudas.reduce((s, d) => s + d.saldo, 0);
+    return `<div class="audNum"><span>Ingresos al mes<b>${money(ing)}</b></span><span>Gastos al mes<b>${money(gas)}</b></span><span>Te queda<b style="color:${ing - gas < 0 ? "var(--out)" : "var(--in)"}">${money(ing - gas)}</b></span><span>Deuda total<b>${money(deu)}</b></span></div><p class="s muted" style="margin:6px 4px 0">Promedio de ${f.length} mes${f.length === 1 ? "" : "es"} cerrado${f.length === 1 ? "" : "s"}.</p>`;
+  }
+  function audRender() {
+    const box = $("#audBody"); if (!box) return;
+    $("#audNums").innerHTML = audNumeros();
+    $("#audPrev").textContent = JSON.stringify(audResumen(), null, 1);
+    box.innerHTML = S.auditoria && S.auditoria.informe ? audPintaInforme(S.auditoria.informe, S.auditoria.fecha) : "";
+  }
+  async function audGenerar() {
+    const est = (t, err) => { const e = $("#audEst"); e.textContent = t; e.style.color = err ? "var(--out)" : ""; };
+    if (!esPlus()) { toast("La auditoría con IA es parte de Plus."); irA("plus", "inicio"); return; }
+    if (!(NB && NB.access)) { est("Para usar la IA entra a tu cuenta en Ajustes → Respaldo en la nube.", true); return; }
+    if (!S.movs.length && !S.deudas.length) { est("Registra algunos movimientos o deudas para poder auditarlos.", true); return; }
+    if (!confirm("Se enviará a un servicio de IA el resumen anónimo que ves en «Qué se envía» (sin tu nombre, correo, notas ni nombres de deudas o pagos). No se guarda en el servidor. ¿Continuar?")) return;
+    const btn = $("#audGo"); btn.disabled = true; est("Preparando el resumen anónimo…");
+    try {
+      const tok = await nbToken(); est("La IA está revisando tus finanzas… puede tardar hasta un minuto.");
+      const r = await fetch(SUPA_URL + "/functions/v1/auditoria-ia", { method: "POST", headers: nbHdr(tok), body: JSON.stringify({ resumen: audResumen() }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 429) { est("Ya hiciste las auditorías de este mes. Se renuevan el día 1.", true); return; }
+      if (r.status === 402) { est("La auditoría con IA es parte de Plus.", true); return; }
+      if (!r.ok || j.error || !j.informe) throw new Error(j.error || "sin respuesta");
+      S.auditoria = { fecha: today(), informe: j.informe }; save(); audRender();
+      est(j.quedan != null ? `Listo. Te quedan ${j.quedan} auditoría${j.quedan === 1 ? "" : "s"} este mes.` : "Listo.");
+    } catch (e) { est("No pude generar la auditoría ahora: " + ((e && e.message) || e), true); }
+    finally { btn.disabled = false; }
+  }
+  (function audEventos() {
+    $("#audGo").onclick = audGenerar;
+    $("#masAudit").onclick = () => { $("#dMas").close(); irA("audit", SUBS.includes(vista) ? volverA : vista); };
+  })();
+  if (location.protocol === "file:") window.__mf = {audResumen, audPintaInforme, audRender, lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
   try { if (depurarEventos() > 0) save(); } catch (e) {}
   render(); sugBadge();
   let nuevoPerfil = null; try { nuevoPerfil = sessionStorage.getItem("mf_nuevo"); sessionStorage.removeItem("mf_nuevo"); } catch {}
