@@ -102,6 +102,22 @@
   .pfExtras{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:28px}
   .pfExtras button{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:16px;padding:16px 8px;font-weight:700;font-size:14px}
   .pfExtras span{font-size:26px}
+  .ltTot{display:flex;justify-content:space-between;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0}
+  .ltTot b{font-size:22px}
+  .ltRow{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--in);border-radius:14px;padding:10px;margin-bottom:8px}
+  .ltRow.rev{border-left-color:var(--out)}
+  .ltRow.off{opacity:.55}
+  .ltTh{width:56px;height:76px;object-fit:cover;border-radius:8px;flex:none;background:var(--bg)}
+  .ltF{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+  .ltF input,.ltF select{width:100%;min-width:0}
+  .ltG{display:grid;grid-template-columns:1fr 1.6fr;gap:6px}
+  .ltG input{padding-left:8px;padding-right:6px;font-size:14px}
+  .ltAv{font-size:12.5px;color:var(--out)}
+  .ltLg{font-size:12.5px;display:flex;gap:6px;align-items:center}
+  .ltBt{display:flex;gap:6px;flex-wrap:wrap}
+  .ltBt .fuerte{border-color:var(--brand);color:var(--brand)}
+  .ltChk{padding:4px;flex:none}
+  .ltChk input{width:22px;height:22px}
   .audNum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .audNum span{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
   .audNum b{display:block;font-size:18px;color:var(--ink)}
@@ -514,6 +530,19 @@
     <div id="lsTools"></div>
   </section>
 
+  <!-- TICKETS EN LOTE -->
+  <section id="v-lote" class="hidden">
+    <div class="subhead"><button class="back" data-back aria-label="Volver">‹</button><div><h2>🧾 Tickets en lote</h2><div class="s muted">Toma o elige varias fotos, revisa la cuenta y registra todo junto.</div></div></div>
+    <div class="actions" style="flex-direction:row;gap:8px"><button type="button" class="p" id="ltFoto">📷 Tomar foto</button><button type="button" class="ghost" id="ltElegir">🖼️ Elegir fotos</button></div>
+    <input type="file" id="ltFile" accept="image/*" multiple class="hidden"><input type="file" id="ltCam" accept="image/*" capture="environment" class="hidden">
+    <p class="s muted" id="ltEst" role="status" style="margin:8px 4px 0"></p>
+    <div class="ltTot" id="ltTot"></div>
+    <div id="ltPerfilBox" class="card hidden" style="margin-bottom:10px"><label class="s" for="ltPerfil"><b>¿En qué perfil se registran?</b></label><select id="ltPerfil" style="margin-top:6px"></select></div>
+    <p class="s muted" id="ltVacio" style="margin:12px 4px">Las fotos se leen aquí en tu teléfono, sin costo. Si algún ticket sale mal leído, puedes corregirlo o reintentarlo con IA. Las fotos solo se guardan al registrar.</p>
+    <div id="ltList"></div>
+    <div class="actions" style="flex-direction:column;gap:8px"><button type="button" class="ghost hidden" id="ltIAtodos"></button><button type="button" class="p" id="ltReg" disabled>Registrar gastos</button><button type="button" class="ghost small" id="ltLimpiar">Vaciar lista</button></div>
+  </section>
+
   <!-- AUDITORÍA FINANCIERA -->
   <section id="v-audit" class="hidden">
     <div class="subhead"><button class="back" data-back aria-label="Volver">‹</button><div><h2>🔍 Auditoría financiera</h2><div class="s muted">Un análisis con IA de tus finanzas, con tus propios números.</div></div></div>
@@ -896,6 +925,7 @@
 <div class="lsBar hidden" id="lsBar"><div class="seg" role="tablist"><button type="button" data-f="all" class="on">Todos</button><button type="button" data-f="pend">Pendientes</button><button type="button" data-f="paid">Ticket ✓</button><button type="button" data-f="hist">Historial</button></div></div>
 <dialog id="dMas"><div class="dlg"><h3>Más</h3><p class="s muted" style="margin:0 0 10px">Complementos de Bolsillo Claro</p>
   <button type="button" class="masOpt" id="masLista"><span style="font-size:24px">🛒</span><span>Lista del súper<small>Tacha, escanea el ticket y guarda tus compras</small></span></button>
+  <button type="button" class="masOpt" id="masLote"><span style="font-size:24px">🧾</span><span>Tickets en lote<small>Fotos de varios tickets: saca la cuenta y regístralos juntos</small></span></button>
   <button type="button" class="masOpt" id="masAudit"><span style="font-size:24px">🔍</span><span>Auditoría financiera<small>Fortalezas, debilidades y cómo bajar tus deudas, con IA</small></span></button>
   <button type="button" class="masOpt" id="masAjustes"><span style="font-size:24px">⚙️</span><span>Ajustes<small>Respaldo, recordatorios, perfiles y más</small></span></button>
   <div class="actions"><button type="button" class="ghost" id="masCerrar">Cerrar</button></div></div></dialog>
@@ -3649,7 +3679,7 @@ window.__bcArrancar = () => {
       <div class="s" style="margin-top:6px">Entran ${money(B.ingTot)}${S.config.desfase && B.ingresos.some((x) => x.e.fecha < B.P.ini) ? ` (incluye lo que cobras del ${rango(A.P)})` : ""}.</div>`;
   }
   // Pintado por pantallas: solo se pinta la que está a la vista; las demás quedan marcadas y se pintan al entrar a ellas
-  const SECCION = { inicio: "inicio", ingresos: "inicio", pagar: "inicio", mdeudas: "inicio", apartados: "inicio", sobra: "inicio", movs: "movs", cal: "cal", deudas: "deudas", ajustes: "ajustes", plus: "ajustes", sug: "ajustes", hist: "ajustes", versiones: "ajustes", lista: "ajustes", audit: "ajustes" };
+  const SECCION = { inicio: "inicio", ingresos: "inicio", pagar: "inicio", mdeudas: "inicio", apartados: "inicio", sobra: "inicio", movs: "movs", cal: "cal", deudas: "deudas", ajustes: "ajustes", plus: "ajustes", sug: "ajustes", hist: "ajustes", versiones: "ajustes", lista: "ajustes", audit: "ajustes", lote: "ajustes" };
   const sucias = new Set();
   const PINTA = {
     inicio() {
@@ -3883,7 +3913,7 @@ window.__bcArrancar = () => {
   }
 
   // ---------- Navegación ----------
-  const SUBS = ["audit", "lista", "ingresos", "pagar", "mdeudas", "apartados", "sobra", "plus", "sug", "hist", "versiones"];
+  const SUBS = ["lote", "audit", "lista", "ingresos", "pagar", "mdeudas", "apartados", "sobra", "plus", "sug", "hist", "versiones"];
   let volverA = "inicio";
   // ---------- Secciones desplegables ----------
   const acLeer = () => { try { return JSON.parse(localStorage.getItem("mf_ac") || "{}"); } catch (e) { return {}; } };
@@ -3934,8 +3964,8 @@ window.__bcArrancar = () => {
     vista = v;
     const sub = SUBS.includes(v); const tab = sub ? volverA : v;
     fabCerrar(); $("#fab").classList.toggle("hidden", v !== "inicio");
-    $$("nav button").forEach((x) => x.classList.toggle("on", x.dataset.v === (v === "lista" || v === "audit" || tab === "ajustes" ? "mas" : tab === "cal" ? "movs" : tab)));
-    ["perfiles", "inicio", "ingresos", "pagar", "mdeudas", "apartados", "sobra", "movs", "cal", "deudas", "ajustes", "plus", "sug", "hist", "versiones", "lista", "audit"].forEach((k) => $("#v-" + k).classList.toggle("hidden", k !== vista));
+    $$("nav button").forEach((x) => x.classList.toggle("on", x.dataset.v === (v === "lista" || v === "audit" || v === "lote" || tab === "ajustes" ? "mas" : tab === "cal" ? "movs" : tab)));
+    ["perfiles", "inicio", "ingresos", "pagar", "mdeudas", "apartados", "sobra", "movs", "cal", "deudas", "ajustes", "plus", "sug", "hist", "versiones", "lista", "audit", "lote"].forEach((k) => $("#v-" + k).classList.toggle("hidden", k !== vista));
     $("nav").classList.toggle("hidden", v === "perfiles" || (sub && volverA === "perfiles"));
     pintarSeccion(SECCION[v]);
     if (v === "perfiles") { $("#fab").classList.add("hidden"); renderPerfilesHome(); }
@@ -3946,6 +3976,7 @@ window.__bcArrancar = () => {
     if (v === "versiones") renderVersiones();
     $("#lsBar").classList.toggle("hidden", v !== "lista");
     if (v === "audit") audRender();
+    if (v === "lote") ltRender();
     if (v === "lista") { lsVincRender(); $("#lsBar").style.bottom = $("nav").offsetHeight + "px"; lsRender(); }
     cerrarPerPop();
     window.scrollTo(0, 0);
@@ -6335,7 +6366,177 @@ window.__bcArrancar = () => {
     $("#audAlcance").onchange = () => { audAlcance = $("#audAlcance").value; audRender(); };
     $("#masAudit").onclick = () => { $("#dMas").close(); irA("audit", SUBS.includes(vista) ? volverA : vista); };
   })();
-  if (location.protocol === "file:") window.__mf = {abrirLista, irA, atras, audResumen, audPintaInforme, audRender, lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
+  // ---------- Tickets en lote (complemento en «Más») ----------
+  // Varias fotos → lectura local (gratis) → revisar → registrar cada ticket como gasto individual en el perfil elegido
+  const LT = { items: [], busy: false, cola: Promise.resolve(), n: 0 };
+  const ltCats = () => (S.config.catG && S.config.catG.length ? S.config.catG : ["Súper", "Comida", "Gasolina", "Otros"]);
+  const ltTotal = () => r2(LT.items.filter((x) => x.incl && x.monto > 0).reduce((t, x) => t + x.monto, 0));
+  const ltLlave = (x) => String(x.nom || "").trim().toLowerCase() + "|" + x.fecha + "|" + (+x.monto || 0).toFixed(2);
+  function ltDup(x, idx) {
+    if (!(x.monto > 0)) return "";
+    const k = ltLlave(x);
+    if (LT.items.some((y, j) => j < idx && y.monto > 0 && ltLlave(y) === k)) return "Parece repetido en este lote";
+    if (S.movs.some((m) => m.tipo === "gasto" && m.fecha === x.fecha && Math.abs(m.monto - x.monto) < 0.01 && String(m.nota || "").trim().toLowerCase() === String(x.nom || "").trim().toLowerCase())) return "Ya registraste un gasto igual";
+    return "";
+  }
+  function ltProg(x) { return x.monto > 0 && $("#ltPerfil").value === REG.activo ? pagoParecido(x.monto, x.fecha, x.nom, x.cat) : null; }
+  function ltFila(x, i) {
+    const dup = ltDup(x, i), prog = ltProg(x);
+    const aviso = x.est === "rev" ? "No pude leer el total. Escríbelo o reintenta con IA." : x.est === "err" ? "No pude leer esta foto. Escribe los datos o reintenta con IA." : dup;
+    const cls = x.est === "ok" && !dup ? "ok" : "rev";
+    return `<div class="ltRow ${cls}${x.incl ? "" : " off"}" data-i="${i}">
+      <img class="ltTh" src="${x.url}" alt="Ticket ${i + 1}">
+      <div class="ltF">
+        <input class="ltNom" value="${esc(x.nom)}" placeholder="Comercio" maxlength="60" aria-label="Comercio">
+        <div class="ltG"><input class="ltMon" type="number" step="0.01" min="0" inputmode="decimal" value="${x.monto > 0 ? x.monto : ""}" placeholder="Total" aria-label="Total"><input class="ltFec" type="date" value="${esc(x.fecha)}" max="${today()}" aria-label="Fecha"></div>
+        <select class="ltCat" aria-label="Categoría">${ltCats().map((c) => `<option${c === x.cat ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>
+        <div class="ltAv${aviso ? "" : " hidden"}">${esc(aviso)}</div>
+        <label class="ltLg${prog ? "" : " hidden"}"><input type="checkbox" class="ltLiga"${x.liga !== false ? " checked" : ""}> Es mi pago programado «${esc(prog ? prog.nombre : "")}»</label>
+        <div class="ltBt"><button type="button" class="ghost small ltIA${x.est === "ok" && !dup ? "" : " fuerte"}">✨ Reintentar con IA</button><button type="button" class="ghost small ltDel">Quitar</button></div>
+      </div>
+      <label class="ltChk" aria-label="Incluir"><input type="checkbox" class="ltIn"${x.incl ? " checked" : ""}></label></div>`;
+  }
+  // Actualiza solo el estado de una fila (sin volver a pintar la lista, para no perder el foco al escribir)
+  function ltFilaEstado(r, x) {
+    const i = +r.dataset.i, dup = ltDup(x, i), prog = ltProg(x);
+    const aviso = x.est === "rev" ? "No pude leer el total. Escríbelo o reintenta con IA." : x.est === "err" ? "No pude leer esta foto. Escribe los datos o reintenta con IA." : dup;
+    const av = r.querySelector(".ltAv"); av.textContent = aviso; av.classList.toggle("hidden", !aviso);
+    const ok = x.est === "ok" && !dup; r.classList.toggle("ok", ok); r.classList.toggle("rev", !ok); r.classList.toggle("off", !x.incl);
+    r.querySelector(".ltIA").classList.toggle("fuerte", !ok);
+    const lg = r.querySelector(".ltLg"); lg.classList.toggle("hidden", !prog); lg.lastChild.textContent = " Es mi pago programado «" + (prog ? prog.nombre : "") + "»";
+    ltResumen();
+  }
+  function ltResumen() {
+    const n = LT.items.filter((x) => x.incl && x.monto > 0).length, rev = LT.items.filter((x) => x.est !== "ok").length;
+    $("#ltTot").innerHTML = LT.items.length ? `<span>${n} de ${LT.items.length} ticket${LT.items.length === 1 ? "" : "s"}</span><b>${money(ltTotal())}</b>` : `<span>Aún no hay tickets</span><b>${money(0)}</b>`;
+    $("#ltReg").disabled = LT.busy || !n; $("#ltReg").textContent = n ? `Registrar ${n} gasto${n === 1 ? "" : "s"}` : "Registrar gastos";
+    $("#ltIAtodos").classList.toggle("hidden", !rev); $("#ltIAtodos").textContent = `✨ Reintentar con IA los ${rev} marcado${rev === 1 ? "" : "s"}`;
+    $("#ltVacio").classList.toggle("hidden", LT.items.length > 0);
+  }
+  function ltRender() {
+    const sel = $("#ltPerfil"), v = sel.value || REG.activo;
+    sel.innerHTML = REG.lista.map((p) => `<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join(""); sel.value = REG.lista.some((p) => p.id === v) ? v : REG.activo;
+    $("#ltPerfilBox").classList.toggle("hidden", REG.lista.length < 2);
+    $("#ltList").innerHTML = LT.items.map(ltFila).join(""); ltResumen();
+  }
+  const ltEst = (t, err) => { const e = $("#ltEst"); e.textContent = t || ""; e.style.color = err ? "var(--out)" : ""; };
+  async function ltLeer(file, k, de) {
+    const x = { id: uid(), blob: null, url: "", nom: "", monto: 0, fecha: today(), cat: "Otros", incl: true, est: "rev", items: [] };
+    try {
+      x.blob = await fotoPrep(file, 1280, false, 0.72); x.url = URL.createObjectURL(x.blob);
+      const ocrImg = await fotoPrep(file, 2000, true, 0.92);
+      const limite = (pr) => Promise.race([pr, new Promise((_, no) => setTimeout(() => no(new Error("tardó demasiado")), 80000))]);
+      const pref = `Leyendo ticket ${k} de ${de}… `;
+      let texto = ""; ltEst(pref + "0%");
+      try { texto = await limite(ocrTicket(ocrImg, 6, (p) => ltEst(pref + Math.round(p * 100) + "%"))); } catch { x.est = "err"; }
+      if (!leerTicket(texto, "gasto").monto && x.est !== "err") { try { ltEst(pref + "segunda lectura…"); texto = (await limite(ocrTicket(ocrImg, 3))) + "\n" + texto; } catch { x.est = "err"; } }
+      const L = leerTicket(texto, "gasto");
+      x.nom = L.comercio || ""; x.monto = L.monto > 0 ? r2(L.monto) : 0; x.fecha = L.fecha && L.fecha <= today() ? L.fecha : today();
+      x.cat = ltCats().includes(L.categoria) ? L.categoria : ltCats().includes("Otros") ? "Otros" : ltCats()[0];
+      if (x.monto > 0) x.est = "ok";
+    } catch (e) { x.est = "err"; if (!x.url && x.blob) x.url = URL.createObjectURL(x.blob); }
+    if (!x.url) return;   // la foto ni siquiera se pudo abrir
+    if (ltDup(x, LT.items.length)) x.incl = false;
+    LT.items.push(x);
+  }
+  function ltAgregar(files) {
+    const fs = [...files].filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name)); if (!fs.length) return;
+    const de = fs.length;
+    LT.busy = true; ltResumen();
+    LT.cola = LT.cola.then(async () => {
+      for (let i = 0; i < fs.length; i++) { await ltLeer(fs[i], i + 1, de); ltRender(); }
+      LT.busy = false; ltRender();
+      const rev = LT.items.filter((x) => x.est !== "ok").length;
+      ltEst(rev ? `Listo. ${rev} ticket${rev === 1 ? "" : "s"} necesita${rev === 1 ? "" : "n"} revisión (en rojo).` : "Listo. Revisa los datos y registra.");
+    }).catch((e) => { LT.busy = false; ltRender(); ltEst("No pude leer las fotos: " + ((e && e.message) || e), true); });
+  }
+  async function ltIAUno(x) {
+    const r = await fetch(SUPA_URL + "/functions/v1/leer-ticket", { method: "POST", headers: nbHdr(await nbToken()), body: JSON.stringify({ imagen: await aBase64(x.blob), tipo: "gasto", categorias: ltCats() }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 429) throw new Error("Ya usaste tus lecturas con IA de este mes.");
+    if (!r.ok || j.error) throw new Error(j.error || "sin respuesta");
+    if (j.monto > 0) { x.monto = r2(j.monto); x.est = "ok"; }
+    if (j.fecha && /^\d{4}-\d{2}-\d{2}$/.test(j.fecha) && j.fecha <= today()) x.fecha = j.fecha;
+    if (j.comercio) x.nom = String(j.comercio).slice(0, 60);
+    if (j.categoria && ltCats().includes(j.categoria)) x.cat = j.categoria;
+    x.items = (Array.isArray(j.conceptos) ? j.conceptos : []).filter((c) => c && c.concepto && c.importe >= 0).slice(0, 80).map((c) => ({ c: String(c.concepto).slice(0, 60), i: r2(c.importe) }));
+    if (!(x.monto > 0)) x.est = "rev";
+  }
+  async function ltIA(lista) {
+    if (!lista.length || LT.busy) return;
+    if (!esPlus()) { ltEst("La lectura con IA es parte de Plus.", true); return; }
+    if (!(NB && NB.access)) { ltEst("Para usar la IA entra a tu cuenta en Ajustes → Respaldo en la nube.", true); return; }
+    if (!confirm(`Para mejorar la lectura se enviará${lista.length === 1 ? " la foto" : "n " + lista.length + " fotos"} a nuestro servidor y a un servicio de IA. No se guarda${lista.length === 1 ? "" : "n"} allá. Cada ticket cuenta como 1 de tus lecturas con IA del mes. ¿Continuar?`)) return;
+    LT.busy = true; ltResumen(); let ok = 0;
+    try {
+      for (let i = 0; i < lista.length; i++) { ltEst(`Leyendo con IA ${i + 1} de ${lista.length}…`); await ltIAUno(lista[i]); ok++; ltRender(); }
+      ltEst(`Listo, leí ${ok} ticket${ok === 1 ? "" : "s"} con IA. Revisa los datos.`);
+    } catch (e) { ltEst("No pude seguir con la IA: " + ((e && e.message) || e) + (ok ? ` (leídos con IA: ${ok})` : ""), true); }
+    finally { LT.busy = false; ltRender(); }
+  }
+  // Agrega los gastos a los datos que estén en S (el perfil abierto, o los de otro perfil cargados en memoria)
+  function ltAplicar(sel, esActivo) {
+    sel.forEach((x) => {
+      const cat = ltCats().includes(x.cat) ? x.cat : "Otros", nota = String(x.nom || "").trim(), foto = x.id;
+      const prog = esActivo && x.liga !== false ? pagoParecido(x.monto, x.fecha, nota, cat) : null;
+      if (prog) { registrarEvento(prog, x.monto, x.fecha, nota, 0); const m = S.movs[S.movs.length - 1]; m.foto = foto; if (x.items.length) m.items = x.items; }
+      else S.movs.push({ id: uid(), tipo: "gasto", monto: x.monto, categoria: cat, fecha: x.fecha, nota, foto, items: x.items.length ? x.items : undefined });
+      S.checkins[x.fecha] = "registrado";
+    });
+  }
+  async function ltRegistrar() {
+    const sel = LT.items.filter((x) => x.incl && x.monto > 0); if (!sel.length || LT.busy) return;
+    const pid = $("#ltPerfil").value, esActivo = pid === REG.activo, nom = (REG.lista.find((p) => p.id === pid) || {}).nombre || "";
+    if (!confirm(`Se registrarán ${sel.length} gasto${sel.length === 1 ? "" : "s"} por ${money(ltTotal())}${REG.lista.length > 1 ? " en el perfil «" + nom + "»" : ""}, cada uno con su foto. ¿Continuar?`)) return;
+    LT.busy = true; ltResumen();
+    try {
+      for (const x of sel) await fotoPut(x.id, x.blob);
+      if (esActivo) { ltAplicar(sel, true); save(); setTimeout(runCheck, 50); render(); }
+      else {
+        const key = keyDe(pid), D = leerDatos(key) || blank();
+        audConDatos(D, () => ltAplicar(sel, false)); escribirDatos(key, D);
+      }
+      const n = sel.length, t = ltTotal();
+      LT.items.filter((x) => !sel.includes(x)).forEach(() => {});
+      LT.items = LT.items.filter((x) => !sel.includes(x)); sel.forEach((x) => { try { URL.revokeObjectURL(x.url); } catch {} });
+      ltRender(); ltEst("");
+      toast(`Registré ${n} gasto${n === 1 ? "" : "s"} por ${money(t)}${esActivo ? "" : " en «" + nom + "»"}.`);
+    } catch (e) { ltEst("No pude registrar: " + ((e && e.message) || e), true); }
+    finally { LT.busy = false; ltResumen(); }
+  }
+  (function ltEventos() {
+    $("#ltFile").onchange = (e) => { ltAgregar(e.target.files); e.target.value = ""; };
+    $("#ltCam").onchange = (e) => { ltAgregar(e.target.files); e.target.value = ""; };
+    $("#ltElegir").onclick = () => $("#ltFile").click();
+    $("#ltFoto").onclick = () => $("#ltCam").click();
+    $("#ltPerfil").onchange = () => ltRender();
+    $("#ltReg").onclick = ltRegistrar;
+    $("#ltIAtodos").onclick = () => ltIA(LT.items.filter((x) => x.est !== "ok"));
+    $("#ltLimpiar").onclick = () => { if (!LT.items.length || !confirm("¿Quitar todos los tickets de la lista sin registrarlos?")) return; LT.items.forEach((x) => { try { URL.revokeObjectURL(x.url); } catch {} }); LT.items = []; ltRender(); ltEst(""); };
+    const L = $("#ltList"), fila = (e) => { const r = e.target.closest(".ltRow"); return r ? [LT.items[+r.dataset.i], r] : [null, null]; };
+    L.addEventListener("input", (e) => {
+      const [x, r] = fila(e); if (!x) return;
+      if (e.target.classList.contains("ltNom")) x.nom = e.target.value;
+      else if (e.target.classList.contains("ltMon")) { x.monto = r2(parseFloat(e.target.value) || 0); if (x.monto > 0 && x.est !== "ok") x.est = "ok"; ltFilaEstado(r, x); }
+      else return;
+    });
+    L.addEventListener("change", (e) => {
+      const [x, r] = fila(e); if (!x) return;
+      if (e.target.classList.contains("ltFec")) x.fecha = e.target.value && e.target.value <= today() ? e.target.value : today();
+      else if (e.target.classList.contains("ltCat")) x.cat = e.target.value;
+      else if (e.target.classList.contains("ltIn")) x.incl = e.target.checked;
+      else if (e.target.classList.contains("ltLiga")) { x.liga = e.target.checked; return; }
+      else if (!e.target.classList.contains("ltMon") && !e.target.classList.contains("ltNom")) return;
+      ltFilaEstado(r, x);
+    });
+    L.addEventListener("click", (e) => {
+      const [x] = fila(e); if (!x) return;
+      if (e.target.closest(".ltDel")) { try { URL.revokeObjectURL(x.url); } catch {} LT.items.splice(LT.items.indexOf(x), 1); ltRender(); }
+      else if (e.target.closest(".ltIA")) ltIA([x]);
+    });
+    $("#masLote").onclick = () => { $("#dMas").close(); irA("lote", SUBS.includes(vista) ? volverA : vista); };
+  })();
+  if (location.protocol === "file:") window.__mf = {ltAgregar, LT, ltRender, abrirLista, irA, atras, audResumen, audPintaInforme, audRender, lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
   try { if (depurarEventos() > 0) save(); } catch (e) {}
   render(); sugBadge();
   let nuevoPerfil = null; try { nuevoPerfil = sessionStorage.getItem("mf_nuevo"); sessionStorage.removeItem("mf_nuevo"); } catch {}
