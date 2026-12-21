@@ -116,7 +116,14 @@
   .ltLg{font-size:12.5px;display:flex;gap:6px;align-items:center}
   .ltBt{display:flex;gap:6px;flex-wrap:wrap}
   .ltBt .fuerte{border-color:var(--brand);color:var(--brand)}
+  .ltDs summary{font-size:13px;color:var(--brand);cursor:pointer;font-weight:700}
+  .ltL{display:grid;grid-template-columns:1fr 84px 34px;gap:4px;margin:4px 0}
+  .ltL input{padding:6px 8px;font-size:13.5px}
   .ltChk{padding:4px;flex:none}
+  .movMas{margin:4px 0 12px}.movMas>summary{cursor:pointer;font-weight:800;padding:12px 6px;color:var(--brand-ink);min-height:44px;display:flex;align-items:center}
+  .verRes{width:100%;margin:6px 0 10px}
+  .ciCat{margin-right:4px;vertical-align:-.22em;width:1.25em;height:1.25em;stroke-width:2.2}
+  .ajListoBar{position:static!important;background:none!important;padding:16px 0 8px!important}
   .ltChk input{width:22px;height:22px}
   .audNum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .audNum span{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
@@ -455,8 +462,14 @@
     <div class="hola" style="margin-top:8px"><div class="s muted" id="hoyTxt"></div><h2 id="holaTit">Hola, así va tu quincena</h2></div>
     <div class="chips" id="perChips" data-noswipe role="group" aria-label="Elegir periodo"></div>
     <div id="pendingBanner" class="alert hidden"></div>
-    <div class="card gauge" id="gaugeCard"></div>
     <div class="sobRow" id="tSobBox"><button class="tileIn" id="tSob"><span id="tSobL">Me sobra</span> <b id="tSobV"></b><span class="sobQ" id="tSobQ"></span></button><button class="apBtn hidden" id="tApartar">Apartar</button></div>
+    <button class="ghost verRes" id="verResumen" type="button">Ver resumen del periodo ›</button>
+  </section>
+
+  <!-- RESUMEN DEL PERIODO (lo que antes estaba en Inicio) -->
+  <section id="v-resumen" class="hidden">
+    <div class="subhead"><button class="back" data-back aria-label="Volver">‹</button><div><h2>Resumen</h2><div class="s muted">Cómo va tu periodo</div></div></div>
+    <div class="card gauge" id="gaugeCard"></div>
     <div class="tiles" id="tilesRow">
       <button class="tile t-in" id="tIng"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span>Mis ingresos</span><b id="tIngV"></b></button>
       <button class="tile t-out" id="tPag"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span>Mis gastos</span><b id="tPagV"></b></button>
@@ -533,6 +546,7 @@
   <!-- TICKETS EN LOTE -->
   <section id="v-lote" class="hidden">
     <div class="subhead"><button class="back" data-back aria-label="Volver">‹</button><div><h2>🧾 Tickets en lote</h2><div class="s muted">Toma o elige varias fotos, revisa la cuenta y registra todo junto.</div></div></div>
+    <div class="card" style="margin-bottom:10px"><label class="s" for="ltTipo"><b>¿Qué vas a fotografiar?</b></label><select id="ltTipo" style="margin-top:6px"><option value="ticket">Tickets</option><option value="nota">Notas de venta (en papel)</option></select><p class="s muted" id="ltTipoAy" style="margin:6px 0 0"></p></div>
     <div class="actions" style="flex-direction:row;gap:8px"><button type="button" class="p" id="ltFoto">📷 Tomar foto</button><button type="button" class="ghost" id="ltElegir">🖼️ Elegir fotos</button></div>
     <input type="file" id="ltFile" accept="image/*" multiple class="hidden"><input type="file" id="ltCam" accept="image/*" capture="environment" class="hidden">
     <p class="s muted" id="ltEst" role="status" style="margin:8px 4px 0"></p>
@@ -587,6 +601,24 @@
   <!-- MOVIMIENTOS -->
   <section id="v-movs" class="hidden">
     <div class="vistaSel" role="tablist" aria-label="Vista de movimientos"><button role="tab" data-mv="movs" aria-selected="true" class="on">Lista</button><button role="tab" data-mv="cal" aria-selected="false" class="">Calendario</button></div>
+    <div class="card">
+      <div class="row">
+        <button class="ghost small" id="mPrev" aria-label="Mes anterior">‹</button>
+        <b id="mLabel"></b>
+        <button class="ghost small" id="mNext" aria-label="Mes siguiente">›</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row"><div style="min-width:0"><h2 id="mesTitulo" style="margin:0 0 2px">Este mes</h2>
+      <div class="s muted" id="mesLinea">—</div></div><button type="button" class="ghost small" id="edoBtn" aria-label="Importar estado de cuenta">Importar</button></div>
+      <input type="file" id="edoFile" accept=".csv,.txt,.xlsx,.xls,.pdf,text/csv,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
+    </div>
+    <div class="card">
+      <input id="movBusca" type="search" placeholder="Nota, categoría o monto" autocomplete="off" style="margin-bottom:8px">
+      <div class="vistaSel" id="movFiltro" style="margin-bottom:10px"><button type="button" data-mt="todos" class="on">Todos</button><button type="button" data-mt="gasto">Gastos</button><button type="button" data-mt="ingreso">Ingresos</button></div>
+      <div id="movList"></div>
+    </div>
+    <details class="movMas"><summary>Programados, categorías e importar</summary>
     <button class="alert recSugRow hidden" id="recSugRow" type="button" style="width:100%;text-align:left;font-weight:700"></button>
     <div class="card" data-ac="mov-prog">
       <h2 class="movTit">Ingresos y gastos <b>programados</b></h2>
@@ -596,27 +628,11 @@
       </div>
       <ul class="list" id="recList2"></ul>
     </div>
-    <div class="card">
-      <div class="row"><div style="min-width:0"><h2 id="mesTitulo" style="margin:0 0 2px">Este mes</h2>
-      <div class="s muted" id="mesLinea">—</div></div><button type="button" class="ghost small" id="edoBtn" aria-label="Importar estado de cuenta">Importar</button></div>
-      <input type="file" id="edoFile" accept=".csv,.txt,.xlsx,.xls,.pdf,text/csv,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
-    </div>
     <div class="card" data-ac="mov-cat">
       <h2>Gastos por categoría (mes)</h2>
       <div id="catList"></div>
     </div>
-    <div class="card">
-      <div class="row">
-        <button class="ghost small" id="mPrev" aria-label="Mes anterior">‹</button>
-        <b id="mLabel"></b>
-        <button class="ghost small" id="mNext" aria-label="Mes siguiente">›</button>
-      </div>
-    </div>
-    <div class="card">
-      <input id="movBusca" type="search" placeholder="Nota, categoría o monto" autocomplete="off" style="margin-bottom:8px">
-      <div class="vistaSel" id="movFiltro" style="margin-bottom:10px"><button type="button" data-mt="todos" class="on">Todos</button><button type="button" data-mt="gasto">Gastos</button><button type="button" data-mt="ingreso">Ingresos</button></div>
-      <div id="movList"></div>
-    </div>
+    </details>
   </section>
 
   <!-- CALENDARIO -->
@@ -735,6 +751,9 @@
       <label for="catI">Ingresos (separadas por coma)</label>
       <textarea id="catI" rows="2"></textarea>
       <div class="actions"><button id="saveCats">Guardar categorías</button></div>
+      <h3 style="margin:18px 0 4px">Iconos</h3>
+      <p class="s muted" style="margin:0 0 8px">Cada categoría tiene un icono; cámbialo si prefieres otro.</p>
+      <div id="iconosList"></div>
       <h3 style="margin:18px 0 4px">Topes mensuales</h3>
       <p class="s muted" style="margin:0 0 8px">Pon cuánto quieres gastar como máximo al mes en cada categoría. La app te avisa al llegar al 80 % y al pasarte. Déjalo vacío si no quieres tope.</p>
       <div id="topesList"></div>
@@ -1813,6 +1832,22 @@ window.__bcArrancar = () => {
     total += cur; if (!vistas || total <= 0) return null;
     const c = t.match(/(\d{2})\s*\/\s*100/); return total + (c ? +c[1] / 100 : 0);
   }
+  // Desglose: cada renglón con concepto e importe (el último monto del renglón). Sirve para tickets y notas de venta impresas.
+  function desgloseNota(texto, total) {
+    const RE = /(?:\d{1,3}(?:[,.\s]\d{3})+|\d+)[.,]\d{2}(?!\d)/g, aNum = (t) => parseInt(t.replace(/[^\d]/g, ""), 10) / 100;
+    const NO = /sub\s*-?\s*total|\bt[o0]tal\b|\biva\b|cambio|efectivo|tarjeta|\bpago\b|recib[ií]|rfc|folio|fecha|tel[:.\s]|cliente|gracias|ahorro|descuento|art[ií]culos|propina|a pagar|\bhora\b|\bcaja\b|saldo|anticipo|adeudo|\bnota\b/i;
+    const items = [];
+    String(texto || "").split(/\n/).forEach((raw) => {
+      const l = raw.trim(); if (!l || NO.test(l)) return;
+      const ms = l.match(RE); if (!ms) return;
+      const imp = aNum(ms[ms.length - 1]); if (!(imp > 0 && imp < 1e6)) return;
+      let c = l.replace(RE, " ").replace(/[$*#|_=]+/g, " ").replace(/\b\d+\s*[xX×]\s*/, " ").replace(/\s+/g, " ").trim().replace(/^[\d.,\-\s]+/, "").trim();
+      if ((c.match(/[A-Za-zÁÉÍÓÚÑáéíóúñ]/g) || []).length < 3) return;
+      items.push({ c: c.slice(0, 60), i: imp });
+    });
+    const lista = items.slice(0, 80), suma = r2(lista.reduce((t, x) => t + x.i, 0));
+    return { items: lista, suma, cuadra: total > 0 ? Math.abs(suma - total) <= 0.5 : lista.length > 0 };
+  }
   function leerTicket(texto, tipo) {
     const lineas = String(texto || "").replace(/ /g, " ").split(/\n/).map((l) => l.trim()).filter(Boolean);
     const RE = /(?:\d{1,3}(?:[,.\s]\d{3})+|\d+)[.,]\d{2}(?!\d)/g;
@@ -1986,12 +2021,14 @@ window.__bcArrancar = () => {
         if (!leerTicket(texto, tipo === "compra" ? "gasto" : tipo).monto && !errOcr) { try { est("Segunda lectura…"); texto = (await limite(ocrTicket(ocrImg, 3))) + "\n" + texto; } catch (e) { errOcr = String((e && e.message) || e); } }
       }
       const L = leerTicket(texto, tipo === "compra" ? "gasto" : tipo); L.error = errOcr || undefined;
+      const dg = tipo === "ingreso" ? null : desgloseNota(texto, L.monto); if (dg && dg.items.length >= 2 && dg.cuadra) L.items = dg.items;
       const id = uid(); await fotoPut(id, guardar); movFotoNueva = true;
       $("#dScan").close();
       openMov(null, L.fecha || today(), tipo === "compra"
         ? { tipo: "deuda", modo: "compra", solo: true, monto: L.monto || 0, categoria: L.categoria, nota: L.comercio, titulo: "Revisa tu compra con tarjeta", foto: id, scan: L }
         : { tipo, solo: true, monto: L.monto || 0, categoria: L.categoria, nota: L.comercio, titulo: "Revisa tu " + (tipo === "ingreso" ? "ingreso" : "gasto"), foto: id, scan: L });
       movFotoNueva = true;
+      if (L.items && L.items.length) { movItems = L.items.map((x) => ({ ...x })); pintarItems(); }
     } catch (e) { est("No pude leer la foto: " + (e && e.message || e) + ". Puedes registrarlo a mano."); }
   }
   // Mejorar con IA: solo aquí sale la foto del teléfono (a nuestro servidor, que consulta a la IA y no la guarda)
@@ -3679,7 +3716,7 @@ window.__bcArrancar = () => {
       <div class="s" style="margin-top:6px">Entran ${money(B.ingTot)}${S.config.desfase && B.ingresos.some((x) => x.e.fecha < B.P.ini) ? ` (incluye lo que cobras del ${rango(A.P)})` : ""}.</div>`;
   }
   // Pintado por pantallas: solo se pinta la que está a la vista; las demás quedan marcadas y se pintan al entrar a ellas
-  const SECCION = { inicio: "inicio", ingresos: "inicio", pagar: "inicio", mdeudas: "inicio", apartados: "inicio", sobra: "inicio", movs: "movs", cal: "cal", deudas: "deudas", ajustes: "ajustes", plus: "ajustes", sug: "ajustes", hist: "ajustes", versiones: "ajustes", lista: "ajustes", audit: "ajustes", lote: "ajustes" };
+  const SECCION = { inicio: "inicio", ingresos: "inicio", pagar: "inicio", mdeudas: "inicio", apartados: "inicio", sobra: "inicio", movs: "movs", cal: "cal", deudas: "deudas", ajustes: "ajustes", plus: "ajustes", sug: "ajustes", hist: "ajustes", versiones: "ajustes", lista: "ajustes", audit: "ajustes", lote: "ajustes", resumen: "inicio" };
   const sucias = new Set();
   const PINTA = {
     inicio() {
@@ -3719,7 +3756,7 @@ window.__bcArrancar = () => {
       const color = !t ? "" : pct >= 1 ? "background:var(--out)" : pct >= 0.8 ? "background:var(--warn)" : "";
       const ancho = t ? Math.min(100, Math.round(pct * 100)) : (gas > 0 ? Math.round((v / gas) * 100) : 0);
       const nota = !t ? "" : pct >= 1 ? `<div class="s" style="color:var(--out);font-weight:700">Te pasaste ${money(v - t)} del tope de ${money(t)}</div>` : `<div class="s muted">${Math.round(pct * 100)}% de tu tope de ${money(t)}${pct >= 0.8 ? " · ya casi" : ""}</div>`;
-      return `<div style="margin:8px 0"><div class="row"><span>${esc(c)}</span><b>${money(v)}</b></div>
+      return `<div style="margin:8px 0"><div class="row"><span>${catIco(c)} ${esc(c)}</span><b>${money(v)}</b></div>
       <div class="bar"><i style="width:${ancho}%;${color}"></i></div>${nota}</div>`; }).join("")
       : `<p class="empty">Sin gastos este mes.</p>`;
 
@@ -3903,17 +3940,43 @@ window.__bcArrancar = () => {
   }
   $("#movBusca").addEventListener("input", (e) => { movQ = e.target.value; render(); });
   $$("#movFiltro button").forEach((b) => (b.onclick = () => { movT = b.dataset.mt; $$("#movFiltro button").forEach((x) => x.classList.toggle("on", x === b)); render(); }));
+  // ===== Iconos por categoría =====
+  const CI = {
+    comida: ["Comida","M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7"],
+    super: ["Súper","M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 7H6M9 20.5h.01M18 20.5h.01"],
+    transporte: ["Transporte","M5 3h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM4 11h16M8 17v3M16 17v3M8 14h.01M16 14h.01"],
+    gasolina: ["Gasolina","M3 22V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v18M3 22h10M13 11h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V8l-3-3M6 8h4"],
+    casa: ["Casa","M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"],
+    servicios: ["Servicios","M13 2L4 14h7l-1 8 9-12h-7z"],
+    salud: ["Salud","M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"],
+    educacion: ["Educación","M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5M4 19.5A2.5 2.5 0 0 1 6.5 17H20"],
+    ropa: ["Ropa","M8 3L3 6l2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"],
+    ocio: ["Ocio","M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8l6 4-6 4z"],
+    suscripcion: ["Suscripciones","M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"],
+    deuda: ["Deuda / tarjeta","M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM2 10h20"],
+    ahorro: ["Ahorro","M3 7a2 2 0 0 1 2-2h14v4M3 7v10a2 2 0 0 0 2 2h16V9H5a2 2 0 0 1-2-2zM16 14h.01"],
+    sueldo: ["Sueldo","M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"],
+    regalo: ["Bono / regalo","M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"],
+    negocio: ["Negocio / ventas","M3 17l6-6 4 4 8-8M15 7h6v6"],
+    interes: ["Intereses","M19 5L5 19M7 5.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM17 15.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"],
+    otros: ["Otros","M5 12h.01M12 12h.01M19 12h.01"]
+  };
+  document.body.insertAdjacentHTML("afterbegin", '<svg width="0" height="0" style="position:absolute" aria-hidden="true">' + Object.entries(CI).map(([k, v]) => `<symbol id="ci-${k}" viewBox="0 0 24 24"><path d="${v[1]}"/></symbol>`).join("") + "</svg>");
+  const CI_AUTO = [[/ahorro|apart|meta/i, "ahorro"], [/deuda|tarjeta|cr[eé]dito|pr[eé]stamo|abono/i, "deuda"], [/gasolin|combust|pemex/i, "gasolina"], [/s[uú]per|despensa|mercado|abarrot/i, "super"], [/comida|restaur|aliment|caf[eé]|cena|antojo/i, "comida"], [/transp|uber|taxi|cami[oó]n|metro|pasaje|auto/i, "transporte"], [/casa|renta|hogar|vivienda|hipoteca/i, "casa"], [/servic|luz|agua|internet|tel[eé]f|gas\b|celular/i, "servicios"], [/salud|m[eé]dic|farmac|doctor|dentist/i, "salud"], [/educ|escuela|colegiat|curso|libro/i, "educacion"], [/ropa|calzado|zapato/i, "ropa"], [/entret|ocio|cine|diversi|viaje|vacac|juego/i, "ocio"], [/suscrip|netflix|spotify|plan\b/i, "suscripcion"], [/sueldo|n[oó]mina|salario|honorario/i, "sueldo"], [/bono|aguinaldo|regalo|premio/i, "regalo"], [/negocio|venta|freelance|comisi/i, "negocio"], [/inter[eé]s|rendim/i, "interes"]];
+  function catIconoKey(c) { const o = (S.config.catIcons || {})[c]; if (o && CI[o]) return o; const hit = CI_AUTO.find(([re]) => re.test(c || "")); return hit ? hit[1] : "otros"; }
+  const CI_COLOR = { comida: "#E8833A", super: "#2E9E5B", transporte: "#3B82C4", gasolina: "#D9534F", casa: "#8E6BBF", servicios: "#E0A800", salud: "#E0457B", educacion: "#2F6FED", ropa: "#C16AB8", ocio: "#19A7A0", suscripcion: "#7A6FD8", deuda: "#C2334F", ahorro: "#0E7A50", sueldo: "#0E7A50", regalo: "#E06A8C", negocio: "#2E8B8B", interes: "#B8860B", otros: "#8A94A6" };
+  function catIco(c) { const k = catIconoKey(c); return `<svg class="ic ciCat" style="color:${CI_COLOR[k] || "#8A94A6"}" aria-hidden="true"><use href="#ci-${k}"/></svg>`; }
   function movLi(m) {
     const sign = m.tipo === "ingreso" || m.compra ? "+" : "−";
     const dn = m.compra ? ((S.deudas.find((x) => x.id === m.deudaId) || {}).nombre || "tarjeta") : "";
     const rec = m.recId || (m.eventKey && m.eventKey.startsWith("r:")) ? " <svg class='ic' aria-hidden='true'><use href='#i-repeat'/></svg>" : "";
-    return `<li data-mov="${m.id}" role="button" tabindex="0" style="cursor:pointer"><div><div class="t">${esc(m.categoria)}${m.compra ? " <svg class='ic' aria-hidden='true'><use href='#i-card'/></svg>" : ""}${rec}${m.foto ? " <svg class='ic' aria-hidden='true'><use href='#i-clip'/></svg>" : ""}</div>
+    return `<li data-mov="${m.id}" role="button" tabindex="0" style="cursor:pointer"><div><div class="t">${catIco(m.categoria)} ${esc(m.categoria)}${m.compra ? " <svg class='ic' aria-hidden='true'><use href='#i-card'/></svg>" : ""}${rec}${m.foto ? " <svg class='ic' aria-hidden='true'><use href='#i-clip'/></svg>" : ""}</div>
       <div class="s">${m.compra ? "Compra con " + esc(dn) + " · " : ""}${esc(m.nota || "")}${m.nota ? " · " : ""}${m.items && m.items.length ? m.items.length + " concepto" + (m.items.length === 1 ? "" : "s") + " · " : ""}${parseISO(m.fecha).toLocaleDateString("es-MX", { day: "numeric", month: "short" })}</div></div>
       <b class="${m.tipo === "ingreso" ? "in" : "out"}">${sign}${money(m.monto)}</b></li>`;
   }
 
   // ---------- Navegación ----------
-  const SUBS = ["lote", "audit", "lista", "ingresos", "pagar", "mdeudas", "apartados", "sobra", "plus", "sug", "hist", "versiones"];
+  const SUBS = ["resumen", "lote", "audit", "lista", "ingresos", "pagar", "mdeudas", "apartados", "sobra", "plus", "sug", "hist", "versiones"];
   let volverA = "inicio";
   // ---------- Secciones desplegables ----------
   const acLeer = () => { try { return JSON.parse(localStorage.getItem("mf_ac") || "{}"); } catch (e) { return {}; } };
@@ -3953,19 +4016,21 @@ window.__bcArrancar = () => {
     if (d) { const ev = new Event("cancel", { cancelable: true }); d.dispatchEvent(ev); if (!ev.defaultPrevented) d.close(); return "dialogo"; }
     if ($("#fabMenu").classList.contains("abierto")) { fabCerrar(); return "menu"; }
     if (!$("#perfilMenu").classList.contains("hidden")) { $("#perfilMenu").classList.add("hidden"); return "menu"; }
-    if (SUBS.includes(vista)) { irA(volverA || "inicio"); return "atras"; }
+    if (SUBS.includes(vista)) { volver(); return "atras"; }
     if (vista !== "inicio" && vista !== "perfiles") { irA("inicio"); return "inicio"; }
     if (vista === "inicio") { irA("perfiles"); return "perfiles"; }
     if (Date.now() - atrasUltimo < 2200) { try { if (P.App && P.App.exitApp) P.App.exitApp(); } catch {} return "salir"; }
     atrasUltimo = Date.now(); toast("Toca atrás otra vez para salir"); return "aviso";
   }
+  // Volver un paso; «Resumen» cuelga de Inicio, así que sus pantallas regresan a él sin atorarse
+  function volver() { const t = volverA || "inicio"; irA(t, t === "resumen" ? "inicio" : undefined); }
   function irA(v, desde) {
     if (SUBS.includes(v)) volverA = desde || (SUBS.includes(vista) ? volverA : vista);
     vista = v;
-    const sub = SUBS.includes(v); const tab = sub ? volverA : v;
+    const sub = SUBS.includes(v); const tab = sub ? (volverA === "resumen" ? "inicio" : volverA) : v;
     fabCerrar(); $("#fab").classList.toggle("hidden", v !== "inicio");
     $$("nav button").forEach((x) => x.classList.toggle("on", x.dataset.v === (v === "lista" || v === "audit" || v === "lote" || tab === "ajustes" ? "mas" : tab === "cal" ? "movs" : tab)));
-    ["perfiles", "inicio", "ingresos", "pagar", "mdeudas", "apartados", "sobra", "movs", "cal", "deudas", "ajustes", "plus", "sug", "hist", "versiones", "lista", "audit", "lote"].forEach((k) => $("#v-" + k).classList.toggle("hidden", k !== vista));
+    ["perfiles", "inicio", "ingresos", "pagar", "mdeudas", "apartados", "sobra", "movs", "cal", "deudas", "ajustes", "plus", "sug", "hist", "versiones", "lista", "audit", "lote", "resumen"].forEach((k) => $("#v-" + k).classList.toggle("hidden", k !== vista));
     $("nav").classList.toggle("hidden", v === "perfiles" || (sub && volverA === "perfiles"));
     pintarSeccion(SECCION[v]);
     if (v === "perfiles") { $("#fab").classList.add("hidden"); renderPerfilesHome(); }
@@ -4016,16 +4081,17 @@ window.__bcArrancar = () => {
     const i = ORDEN_TABS.indexOf(vista) + (dx < 0 ? 1 : -1);
     if (i >= 0 && i < ORDEN_TABS.length) irA(ORDEN_TABS[i]);
   }, { passive: true });
-  $$("[data-back]").forEach((b) => (b.onclick = () => irA(volverA || "inicio")));
-  $("#tIng").onclick = () => irA("ingresos", "inicio");
-  $("#tPag").onclick = () => irA("pagar", "inicio");
-  $("#tDeu").onclick = () => irA("mdeudas", "inicio");
-  $("#tApa").onclick = () => irA("apartados", "inicio");
+  $$("[data-back]").forEach((b) => (b.onclick = () => volver()));
+  $("#verResumen").onclick = () => irA("resumen", "inicio");
+  $("#tIng").onclick = () => irA("ingresos", "resumen");
+  $("#tPag").onclick = () => irA("pagar", "resumen");
+  $("#tDeu").onclick = () => irA("mdeudas", "resumen");
+  $("#tApa").onclick = () => irA("apartados", "resumen");
   $("#apaBox").onclick = () => irA("apartados");
   $("#apaDBox").onclick = () => irA("apartados");
   $("#tSob").onclick = () => { sobOpc = "abono"; render(); irA("sobra", "inicio"); };
   $("#tApartar").onclick = () => openGuardar();
-  $("#deudaCard").onclick = () => S.deudas.length ? irA("deudas") : openDeuda(null);
+  $("#deudaCard").onclick = () => S.deudas.length ? irA("deudas", "resumen") : openDeuda(null);
   $("#iRap").onclick = () => openMov(null, today(), { tipo: "ingreso", titulo: "Ingreso rápido", solo: true });
   $("#iRec").onclick = () => openRec(null, "ingreso");
   $("#gRap").onclick = () => openMov(null, today(), { tipo: "gasto", titulo: "Gasto rápido", solo: true });
@@ -4070,8 +4136,16 @@ window.__bcArrancar = () => {
     const parse = (s) => s.split(",").map((x) => x.trim()).filter(Boolean);
     const g = parse($("#catG").value); const i = parse($("#catI").value);
     if (!g.includes("Pago de deuda")) g.push("Pago de deuda");
-    if (g.length && i.length) { S.config.catG = g; S.config.catI = i; save(); pintarTopes(); toast("Categorías guardadas."); }
+    if (g.length && i.length) { S.config.catG = g; S.config.catI = i; save(); pintarTopes(); pintarIconos(); toast("Categorías guardadas."); }
   };
+  function pintarIconos() {
+    const el = $("#iconosList"); if (!el) return;
+    const cats = [...S.config.catG, ...S.config.catI];
+    el.innerHTML = cats.map((c, i) => `<div class="row" style="margin:6px 0;gap:10px"><label for="ico${i}" style="flex:1;margin:0">${catIco(c)} ${esc(c)}</label><select id="ico${i}" data-ico="${esc(c)}" style="max-width:55%">${Object.entries(CI).map(([k, v]) => `<option value="${k}"${k === catIconoKey(c) ? " selected" : ""}>${v[0]}</option>`).join("")}</select></div>`).join("");
+    $$("#iconosList [data-ico]").forEach((sel) => (sel.onchange = () => {
+      S.config.catIcons = S.config.catIcons || {}; S.config.catIcons[sel.dataset.ico] = sel.value; save(); pintarIconos(); render();
+    }));
+  }
   function pintarTopes() {
     const el = $("#topesList"); if (!el) return;
     const topes = S.config.topes || {};
@@ -4083,7 +4157,7 @@ window.__bcArrancar = () => {
       save(); render();
     }));
   }
-  pintarTopes();
+  pintarTopes(); pintarIconos();
   async function download(name, text, type) {
     if (NATIVE && P.Filesystem && P.Share) {
       try {
@@ -6368,7 +6442,7 @@ window.__bcArrancar = () => {
   })();
   // ---------- Tickets en lote (complemento en «Más») ----------
   // Varias fotos → lectura local (gratis) → revisar → registrar cada ticket como gasto individual en el perfil elegido
-  const LT = { items: [], busy: false, cola: Promise.resolve(), n: 0 };
+  const LT = { items: [], busy: false, cola: Promise.resolve(), n: 0, tipo: "ticket" };
   const ltCats = () => (S.config.catG && S.config.catG.length ? S.config.catG : ["Súper", "Comida", "Gasolina", "Otros"]);
   const ltTotal = () => r2(LT.items.filter((x) => x.incl && x.monto > 0).reduce((t, x) => t + x.monto, 0));
   const ltLlave = (x) => String(x.nom || "").trim().toLowerCase() + "|" + x.fecha + "|" + (+x.monto || 0).toFixed(2);
@@ -6390,6 +6464,9 @@ window.__bcArrancar = () => {
         <input class="ltNom" value="${esc(x.nom)}" placeholder="Comercio" maxlength="60" aria-label="Comercio">
         <div class="ltG"><input class="ltMon" type="number" step="0.01" min="0" inputmode="decimal" value="${x.monto > 0 ? x.monto : ""}" placeholder="Total" aria-label="Total"><input class="ltFec" type="date" value="${esc(x.fecha)}" max="${today()}" aria-label="Fecha"></div>
         <select class="ltCat" aria-label="Categoría">${ltCats().map((c) => `<option${c === x.cat ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>
+        <details class="ltDs"${x.abierto ? " open" : ""}><summary>Desglose (<span class="ltN">${x.items.length}</span>)</summary>
+          ${x.items.map((d, j) => `<div class="ltL" data-j="${j}"><input class="ltLc" value="${esc(d.c)}" placeholder="Concepto" maxlength="60" aria-label="Concepto"><input class="ltLi" type="number" step="0.01" min="0" inputmode="decimal" value="${d.i}" aria-label="Importe"><button type="button" class="ghost small ltLx" aria-label="Quitar concepto">✕</button></div>`).join("")}
+          <button type="button" class="ghost small ltLadd">+ Concepto</button><div class="s muted ltSum"></div></details>
         <div class="ltAv${aviso ? "" : " hidden"}">${esc(aviso)}</div>
         <label class="ltLg${prog ? "" : " hidden"}"><input type="checkbox" class="ltLiga"${x.liga !== false ? " checked" : ""}> Es mi pago programado «${esc(prog ? prog.nombre : "")}»</label>
         <div class="ltBt"><button type="button" class="ghost small ltIA${x.est === "ok" && !dup ? "" : " fuerte"}">✨ Reintentar con IA</button><button type="button" class="ghost small ltDel">Quitar</button></div>
@@ -6403,6 +6480,9 @@ window.__bcArrancar = () => {
     const av = r.querySelector(".ltAv"); av.textContent = aviso; av.classList.toggle("hidden", !aviso);
     const ok = x.est === "ok" && !dup; r.classList.toggle("ok", ok); r.classList.toggle("rev", !ok); r.classList.toggle("off", !x.incl);
     r.querySelector(".ltIA").classList.toggle("fuerte", !ok);
+    const sm = r2(x.items.reduce((t, d) => t + (+d.i || 0), 0)), sEl = r.querySelector(".ltSum");
+    if (sEl) sEl.textContent = x.items.length ? (Math.abs(sm - x.monto) < 0.01 ? `Los conceptos suman ${money(sm)}, igual que el total.` : `Los conceptos suman ${money(sm)}; el total es ${money(x.monto)}.`) : "";
+    const nEl = r.querySelector(".ltN"); if (nEl) nEl.textContent = x.items.length;
     const lg = r.querySelector(".ltLg"); lg.classList.toggle("hidden", !prog); lg.lastChild.textContent = " Es mi pago programado «" + (prog ? prog.nombre : "") + "»";
     ltResumen();
   }
@@ -6430,8 +6510,9 @@ window.__bcArrancar = () => {
       let texto = ""; ltEst(pref + "0%");
       try { texto = await limite(ocrTicket(ocrImg, 6, (p) => ltEst(pref + Math.round(p * 100) + "%"))); } catch { x.est = "err"; }
       if (!leerTicket(texto, "gasto").monto && x.est !== "err") { try { ltEst(pref + "segunda lectura…"); texto = (await limite(ocrTicket(ocrImg, 3))) + "\n" + texto; } catch { x.est = "err"; } }
-      const L = leerTicket(texto, "gasto");
-      x.nom = L.comercio || ""; x.monto = L.monto > 0 ? r2(L.monto) : 0; x.fecha = L.fecha && L.fecha <= today() ? L.fecha : today();
+      const L = leerTicket(texto, "gasto"), dg = desgloseNota(texto, L.monto);
+      if (LT.tipo === "nota" ? dg.items.length : dg.items.length >= 2 && dg.cuadra) x.items = dg.items;
+      x.nom = L.comercio || ""; x.monto = L.monto > 0 ? r2(L.monto) : LT.tipo === "nota" && dg.suma > 0 ? dg.suma : 0; x.fecha = L.fecha && L.fecha <= today() ? L.fecha : today();
       x.cat = ltCats().includes(L.categoria) ? L.categoria : ltCats().includes("Otros") ? "Otros" : ltCats()[0];
       if (x.monto > 0) x.est = "ok";
     } catch (e) { x.est = "err"; if (!x.url && x.blob) x.url = URL.createObjectURL(x.blob); }
@@ -6510,18 +6591,22 @@ window.__bcArrancar = () => {
     $("#ltElegir").onclick = () => $("#ltFile").click();
     $("#ltFoto").onclick = () => $("#ltCam").click();
     $("#ltPerfil").onchange = () => ltRender();
+    const ayuda = () => { $("#ltTipoAy").textContent = LT.tipo === "nota" ? "Se lee el desglose de cada nota (concepto e importe) y se guarda en el gasto. Las notas escritas a mano se leen mejor con «Reintentar con IA»." : "Se lee el total, la fecha y el comercio; si el ticket trae renglones claros, también se guarda el desglose."; };
+    $("#ltTipo").onchange = () => { LT.tipo = $("#ltTipo").value; ayuda(); }; ayuda();
     $("#ltReg").onclick = ltRegistrar;
     $("#ltIAtodos").onclick = () => ltIA(LT.items.filter((x) => x.est !== "ok"));
     $("#ltLimpiar").onclick = () => { if (!LT.items.length || !confirm("¿Quitar todos los tickets de la lista sin registrarlos?")) return; LT.items.forEach((x) => { try { URL.revokeObjectURL(x.url); } catch {} }); LT.items = []; ltRender(); ltEst(""); };
     const L = $("#ltList"), fila = (e) => { const r = e.target.closest(".ltRow"); return r ? [LT.items[+r.dataset.i], r] : [null, null]; };
     L.addEventListener("input", (e) => {
       const [x, r] = fila(e); if (!x) return;
+      if (e.target.classList.contains("ltLc") || e.target.classList.contains("ltLi")) { const d = x.items[+e.target.closest(".ltL").dataset.j]; if (!d) return; if (e.target.classList.contains("ltLc")) d.c = e.target.value; else d.i = r2(parseFloat(e.target.value) || 0); ltFilaEstado(r, x); return; }
       if (e.target.classList.contains("ltNom")) x.nom = e.target.value;
       else if (e.target.classList.contains("ltMon")) { x.monto = r2(parseFloat(e.target.value) || 0); if (x.monto > 0 && x.est !== "ok") x.est = "ok"; ltFilaEstado(r, x); }
       else return;
     });
     L.addEventListener("change", (e) => {
       const [x, r] = fila(e); if (!x) return;
+      if (e.target.classList.contains("ltLc") || e.target.classList.contains("ltLi")) return;
       if (e.target.classList.contains("ltFec")) x.fecha = e.target.value && e.target.value <= today() ? e.target.value : today();
       else if (e.target.classList.contains("ltCat")) x.cat = e.target.value;
       else if (e.target.classList.contains("ltIn")) x.incl = e.target.checked;
@@ -6531,12 +6616,14 @@ window.__bcArrancar = () => {
     });
     L.addEventListener("click", (e) => {
       const [x] = fila(e); if (!x) return;
-      if (e.target.closest(".ltDel")) { try { URL.revokeObjectURL(x.url); } catch {} LT.items.splice(LT.items.indexOf(x), 1); ltRender(); }
+      if (e.target.closest(".ltLx")) { x.items.splice(+e.target.closest(".ltL").dataset.j, 1); x.abierto = true; ltRender(); }
+      else if (e.target.closest(".ltLadd")) { x.items.push({ c: "", i: 0 }); x.abierto = true; ltRender(); }
+      else if (e.target.closest(".ltDel")) { try { URL.revokeObjectURL(x.url); } catch {} LT.items.splice(LT.items.indexOf(x), 1); ltRender(); }
       else if (e.target.closest(".ltIA")) ltIA([x]);
     });
     $("#masLote").onclick = () => { $("#dMas").close(); irA("lote", SUBS.includes(vista) ? volverA : vista); };
   })();
-  if (location.protocol === "file:") window.__mf = {ltAgregar, LT, ltRender, abrirLista, irA, atras, audResumen, audPintaInforme, audRender, lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
+  if (location.protocol === "file:") window.__mf = {desgloseNota, ltAgregar, LT, ltRender, abrirLista, irA, atras, audResumen, audPintaInforme, audRender, lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
   try { if (depurarEventos() > 0) save(); } catch (e) {}
   render(); sugBadge();
   let nuevoPerfil = null; try { nuevoPerfil = sessionStorage.getItem("mf_nuevo"); sessionStorage.removeItem("mf_nuevo"); } catch {}
