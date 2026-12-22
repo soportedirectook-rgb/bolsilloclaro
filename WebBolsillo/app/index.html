@@ -827,7 +827,7 @@
       <button class="ghost small" id="cuentaAdd" type="button">+ Agregar cuenta</button>
       <p class="s muted" style="margin:6px 0 0">El saldo inicial es lo que tienes hoy en cada una; los movimientos lo suben o bajan.</p>
     </div>
-    <div class="card" data-ac="aj-detect" id="detCard">
+    <div class="card hidden" data-ac="aj-detect" id="detCard">
       <h2>Movimientos detectados (Android)</h2>
       <p class="s muted" id="detNo">Disponible solo en la app para Android (APK de bolsilloclaro.net). Lee los avisos de tu banco para anotar tus compras y depósitos.</p>
       <div id="detSi" class="hidden">
@@ -4318,6 +4318,8 @@ window.__bcArrancar = () => {
     $("#cuentaAdd").onclick = () => { cuentasDef().push({ id: "c" + uid(), nombre: "Cuenta " + (cs.length + 1), ini: 0 }); save(); pintarObjCuentas(); render(); };
   }
   // ===== Etapa 3: movimientos detectados en los avisos del banco (Android, solo APK web) =====
+  // Apagado: con el permiso de leer avisos, Play Protect bloquea la instalación del APK descargado.
+  const AVISOS_BANCO = false;
   const sinAcentos = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   // Interpreta el texto de un aviso. Devuelve null si no es un movimiento de dinero claro.
   function leerAvisoBanco(titulo, texto) {
@@ -4388,7 +4390,7 @@ window.__bcArrancar = () => {
   }
   async function revisarAvisos() {
     const C = REG.notif;
-    if (!NATIVE || CANAL !== "web" || !C || !C.on || !P.MisFinanzas || !P.MisFinanzas.notifPendientes) return;
+    if (!AVISOS_BANCO || !NATIVE || CANAL !== "web" || !C || !C.on || !P.MisFinanzas || !P.MisFinanzas.notifPendientes) return;
     let items = [];
     try { items = ((await P.MisFinanzas.notifPendientes()) || {}).items || []; } catch (e) { return; }
     if (!items.length) return;
@@ -4440,6 +4442,7 @@ window.__bcArrancar = () => {
   // Ajustes: acceso a los avisos y apps de banco
   async function pintarDetect() {
     const card = $("#detCard"); if (!card) return;
+    card.classList.toggle("hidden", !AVISOS_BANCO); if (!AVISOS_BANCO) return;
     const disp = NATIVE && CANAL === "web" && P.MisFinanzas && P.MisFinanzas.notifEstado;
     $("#detNo").classList.toggle("hidden", !!disp); $("#detSi").classList.toggle("hidden", !disp);
     if (!disp) return;
