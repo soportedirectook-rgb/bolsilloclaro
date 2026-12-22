@@ -144,6 +144,19 @@
   .rpPad button:active{transform:scale(.94);background:var(--brand-soft)}
   .rpCuentas.pide{border-radius:14px;outline:3px solid var(--brand);outline-offset:3px;animation:rpPide 1.1s ease-in-out 3}
   @keyframes rpPide{50%{outline-color:transparent;background:var(--brand-soft)}}
+.detRow{padding:10px 0;border-top:1px solid var(--line)}.detRow:first-child{border-top:0}.detRow select{flex:1;min-height:40px}
+  .bncRow{padding:6px 0;border-top:1px solid var(--line)}.bncRow select{width:100%;margin-top:4px}
+  .semMini{width:100%;text-align:left;padding:12px 14px;color:var(--ink);font-weight:700;cursor:pointer}
+  .semRow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.semRow:first-of-type{border-top:0}
+  .semBar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0}.semBar i{display:block;height:100%;background:var(--brand);transition:width .5s}
+  .semDias{display:flex;gap:8px;align-items:flex-end;height:84px;margin:6px 0 10px}.semD{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--muted)}.semD i{display:block;width:100%;max-width:26px;border-radius:7px 7px 3px 3px;background:#f4a7b5}.semD.hoy i{background:#e11d48}.semD.hoy{color:var(--ink)}
+  .racha{font-size:14px;font-weight:800;margin-top:8px}
+  .confeti{position:fixed;top:-20px;z-index:99998;pointer-events:none;font-size:22px;animation:cae 1.8s ease-in forwards}
+  @keyframes cae{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+  .snack .ok{display:inline-block;color:#9ADBB2;font-weight:900;margin-right:8px}
+  @media (prefers-reduced-motion:no-preference){.snack .ok{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(0)}60%{transform:scale(1.4)}}
+    button:active:not(:disabled){transform:scale(.97)}.fab:active{transform:scale(.92)}}
+  @media (prefers-reduced-motion:reduce){.confeti{display:none}}
   .rpPie{display:flex;justify-content:space-between;margin-top:8px}
   .snack{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:30;background:#1D2433;color:#fff;padding:10px 14px;border-radius:14px;display:flex;gap:14px;align-items:center;font-weight:700;max-width:92vw}
   .snack button{background:none;border:0;color:#9ADBB2;font-weight:900;padding:6px;min-height:44px;cursor:pointer}
@@ -495,6 +508,8 @@
     </div>
     <div id="focoCard" class="card foco hidden"></div>
     <div id="cuentasCard" class="card hidden"></div>
+    <button id="semanaMini" class="card semMini hidden" type="button"></button>
+    <button id="detectCard" class="card semMini hidden" type="button"></button>
     <div id="pendingBanner" class="alert hidden"></div>
     <div class="sobRow" id="tSobBox"><button class="tileIn" id="tSob"><span id="tSobL">Me sobra</span> <b id="tSobV"></b><span class="sobQ" id="tSobQ"></span></button><button class="apBtn hidden" id="tApartar">Apartar</button></div>
     <button class="ghost verRes" id="verResumen" type="button">Ver resumen del periodo ›</button>
@@ -503,6 +518,7 @@
   <!-- RESUMEN DEL PERIODO (apartados, salida de deudas y deuda total) -->
   <section id="v-resumen" class="hidden">
     <div class="subhead"><button class="back" data-back aria-label="Volver">‹</button><div><h2>Resumen</h2><div class="s muted">Cómo va tu periodo</div></div></div>
+    <div class="card" id="semanaCard"></div>
     <button class="apIni hidden" id="tApa" aria-label="Ver mis apartados"></button>
     <div class="salida hidden" id="salidaBox"></div>
     <button class="deudaCard" id="deudaCard"></button>
@@ -803,16 +819,33 @@
       <h2>Objetivo y cuentas</h2>
       <label for="ajObjetivo">Mi objetivo con este perfil</label>
       <select id="ajObjetivo"></select>
+      <label for="ajMeta" style="margin-top:10px">Mi meta de racha (días seguidos registrando)</label>
+      <select id="ajMeta"></select>
       <p class="s muted" style="margin:6px 0 10px">Cambia qué ves primero en Inicio.</p>
       <label>Mis cuentas</label>
       <div id="cuentasEd"></div>
       <button class="ghost small" id="cuentaAdd" type="button">+ Agregar cuenta</button>
       <p class="s muted" style="margin:6px 0 0">El saldo inicial es lo que tienes hoy en cada una; los movimientos lo suben o bajan.</p>
     </div>
+    <div class="card" data-ac="aj-detect" id="detCard">
+      <h2>Movimientos detectados (Android)</h2>
+      <p class="s muted" id="detNo">Disponible solo en la app para Android (APK de bolsilloclaro.net). Lee los avisos de tu banco para anotar tus compras y depósitos.</p>
+      <div id="detSi" class="hidden">
+        <p class="s muted">Bolsillo Claro puede leer los avisos de <b>las apps de banco que tú elijas</b> (BBVA, Mercado Pago, Santander, Claro Pay…) para registrar tus compras y depósitos solo. Todo se queda en tu teléfono: el texto de los avisos no se envía a ningún lado.</p>
+        <p class="s" id="detEstado"></p>
+        <button class="ghost" id="detPerm" type="button">1. Dar acceso a los avisos</button>
+        <button class="ghost" id="detApps" type="button">2. Elegir mis apps de banco</button>
+        <label class="chk"><input type="checkbox" id="detOn"><span><b>3. Detectar mis movimientos</b><br><span class="s muted">Se registran en este perfil la próxima vez que abras la app.</span></span></label>
+        <label class="chk"><input type="checkbox" id="detAuto"><span><b>Registrarlos automáticamente</b><br><span class="s muted">Si lo apagas, primero los revisas tú. Si coincide con un pago programado, siempre te pregunto.</span></span></label>
+        <button class="ghost small" id="detInbox" type="button">Ver movimientos por revisar</button>
+      </div>
+    </div>
     <h3 class="ajGrupo">Avisos</h3>
     <div class="card" data-ac="aj-registro">
       <h2>Recordatorio diario</h2>
       <label class="chk"><input type="checkbox" id="regDiario"><span><b>Pedirme registrar cada día</b><br><span class="s muted">Si lo enciendes, la app te avisa en Inicio de los días sin registrar. Puedes marcar varios de una vez como «sin movimientos».</span></span></label>
+      <label class="chk"><input type="checkbox" id="recNoche"><span><b>Recordatorio de la noche</b><br><span class="s muted">Un aviso a la hora de abajo para anotar lo del día. Si ya registraste algo hoy, ese día no te lo manda.</span></span></label>
+      <label class="chk"><input type="checkbox" id="recSemana"><span><b>Resumen semanal</b><br><span class="s muted">Los domingos a las 8 pm: cuánto gastaste y cómo va tu racha.</span></span></label>
       <label for="hora">A partir de esta hora cuenta el día de hoy</label>
       <select id="hora"></select>
       <button class="ghost" id="notifBtn">Activar avisos</button>
@@ -966,6 +999,21 @@
   <h3>¿Para qué usarás este perfil?</h3>
   <p class="s muted" style="margin:0 0 10px">Según tu objetivo, la app te muestra primero lo que más te sirve. Puedes cambiarlo cuando quieras en Ajustes.</p>
   <div id="objOpc"></div>
+</div></dialog>
+<dialog id="dDetect" aria-label="Movimientos detectados"><div class="dlg">
+  <h3>Movimientos detectados</h3>
+  <div id="detLista"></div>
+  <div class="row" style="gap:8px;margin-top:10px;justify-content:space-between"><button type="button" class="small" id="detTodos">Registrar todos</button><button type="button" class="ghost small" id="detCerrar">Cerrar</button></div>
+</div></dialog>
+<dialog id="dBancos" aria-label="Mis apps de banco"><div class="dlg">
+  <h3>Mis apps de banco</h3>
+  <p class="s muted" style="margin:0 0 8px">Marca solo las apps de tu banco o billetera. Si tienes varias cuentas, elige a cuál pertenece cada una.</p>
+  <input id="bncFiltro" placeholder="Buscar app…" aria-label="Buscar app" autocomplete="off">
+  <div id="bncLista" style="max-height:38vh;overflow:auto;margin:8px 0"></div>
+  <details><summary class="s">Probar con el texto de un aviso</summary>
+    <textarea id="bncTexto" rows="3" placeholder="Pega aquí el texto de un aviso del banco" style="width:100%"></textarea>
+    <button type="button" class="ghost small" id="bncProbar">Ver cómo lo leería</button><p class="s" id="bncRes"></p></details>
+  <div class="row" style="gap:8px;margin-top:10px;justify-content:space-between"><button type="button" class="small" id="bncGuardar">Guardar</button><button type="button" class="ghost small" id="bncCerrar">Cancelar</button></div>
 </div></dialog>
 <div class="snack hidden" id="snack" role="status"><span id="snackTxt"></span><button type="button" id="snackUndo">Deshacer</button></div>
 <div class="fabVeil hidden" id="fabVeil"></div>
@@ -1511,6 +1559,7 @@ window.__bcArrancar = () => {
   // Capacitor (solo existe dentro del APK)
   const CAP = window.Capacitor;
   const NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
+  const CANAL = "web";
   const P = NATIVE ? CAP.Plugins : {};
   let notifTimer = null;
   const save = () => {
@@ -4000,6 +4049,56 @@ window.__bcArrancar = () => {
   }
   $("#movBusca").addEventListener("input", (e) => { movQ = e.target.value; render(); });
   $$("#movFiltro button").forEach((b) => (b.onclick = () => { movT = b.dataset.mt; $$("#movFiltro button").forEach((x) => x.classList.toggle("on", x === b)); render(); }));
+  // ===== Etapa 2: semana, racha y meta =====
+  function semanaData() {
+    const hoy = today(), ini = addDays(hoy, -6), iA = addDays(hoy, -13), fA = addDays(hoy, -7);
+    const en = (a, b, t) => S.movs.filter((m) => !m.compra && m.tipo === t && m.fecha >= a && m.fecha <= b);
+    const gAct = en(ini, hoy, "gasto"), gAnt = en(iA, fA, "gasto"), iAct = en(ini, hoy, "ingreso");
+    const porCat = {}; gAct.forEach((m) => (porCat[m.categoria] = (porCat[m.categoria] || 0) + m.monto));
+    const top = Object.entries(porCat).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    let dias = 0; for (let i = 0; i < 7; i++) { const d = addDays(hoy, -i); if (S.checkins[d] || hasMovs(d)) dias++; }
+    const DN = ["D", "L", "M", "M", "J", "V", "S"];
+    const porDia = []; for (let i = 6; i >= 0; i--) { const d = addDays(hoy, -i); porDia.push({ l: DN[parseISO(d).getDay()], v: r2(sum(gAct.filter((m) => m.fecha === d), (m) => m.monto)), hoy: i === 0 }); }
+    return { porDia, gastos: r2(sum(gAct, (m) => m.monto)), ant: r2(sum(gAnt, (m) => m.monto)), ingresos: r2(sum(iAct, (m) => m.monto)), top, dias, n: gAct.length };
+  }
+  function metaRacha() { return [7, 14, 30, 60].includes(S.config.metaRacha) ? S.config.metaRacha : 7; }
+  function confeti() {
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const e = ["🎉", "✨", "🟢", "💚", "⭐"];
+    for (let i = 0; i < 26; i++) { const x = document.createElement("span"); x.className = "confeti"; x.textContent = e[i % e.length]; x.style.left = Math.random() * 96 + "vw"; x.style.animationDelay = Math.random() * 0.5 + "s"; document.body.appendChild(x); setTimeout(() => x.remove(), 2600); }
+  }
+  function revisarMeta() {
+    const n = streak(), m = metaRacha(), nivel = Math.floor(n / m);
+    if (n > (S.config.mejorRacha || 0)) S.config.mejorRacha = n;
+    if (nivel > (S.config.metaNivel || 0)) { S.config.metaNivel = nivel; save(); confeti(); toast(`¡Meta cumplida! ${n} días seguidos registrando 🎉`); }
+    else if (nivel < (S.config.metaNivel || 0)) S.config.metaNivel = nivel;
+  }
+  function pintarSemana() {
+    const w = semanaData(), n = streak(), m = metaRacha();
+    const dif = w.ant > 0 ? Math.round((w.gastos - w.ant) / w.ant * 100) : null;
+    const prox = Math.ceil((n + 1) / m) * m;
+    $("#semanaCard").innerHTML = `<h2>Tu semana</h2>
+      <div class="semDias" aria-hidden="true">${(() => { const mx = Math.max(1, ...w.porDia.map((x) => x.v)); return w.porDia.map((x) => `<div class="semD${x.hoy ? " hoy" : ""}"><i style="height:${x.v ? Math.max(6, x.v / mx * 100) : 3}%"></i><span>${x.l}</span></div>`).join(""); })()}</div>
+      <div class="semRow"><span>Gastaste</span><b>${money0(w.gastos)}</b></div>
+      <div class="semRow"><span>Entró</span><b>${money0(w.ingresos)}</b></div>
+      <div class="semRow"><span>Contra la semana pasada</span><b class="${dif == null ? "" : dif > 0 ? "out" : "in"}">${dif == null ? "—" : (dif > 0 ? "▲ " : dif < 0 ? "▼ " : "") + Math.abs(dif) + "%"}</b></div>
+      ${w.top.length ? `<div class="s muted" style="margin:8px 0 2px">Lo que más pesó</div>` + w.top.map(([c, v]) => `<div class="semRow"><span>${catIco(c)} ${esc(c)}</span><b>${money0(v)}</b></div>`).join("") : `<p class="s muted">Aún no hay gastos esta semana.</p>`}
+      <div class="racha">🔥 Racha: ${n} día${n === 1 ? "" : "s"} · mejor ${Math.max(n, S.config.mejorRacha || 0)}</div>
+      <div class="semBar" aria-hidden="true"><i style="width:${Math.min(100, (n % m || (n ? m : 0)) / m * 100)}%"></i></div>
+      <div class="s muted">${w.dias} de 7 días registrados · meta: ${prox} días seguidos</div>`;
+    const dia = new Date().getDay(); const mini = $("#semanaMini");
+    if (dia === 0 || dia === 1) { mini.innerHTML = `📊 Tu semana: gastaste ${money0(w.gastos)}${dif == null ? "" : ` (${dif > 0 ? "▲" : "▼"} ${Math.abs(dif)}% vs la anterior)`} · <span class="s muted">Ver</span>`; mini.classList.remove("hidden"); mini.onclick = () => irA("resumen", "inicio"); }
+    else mini.classList.add("hidden");
+  }
+  // Números que "cuentan" hasta su valor (respeta «reducir movimiento»)
+  function contar(el, v) {
+    const reducir = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ant = parseFloat(el.dataset.prev); el.dataset.prev = v;
+    if (reducir || !isFinite(ant) || ant === v) { el.textContent = money0(v); return; }
+    const t0 = performance.now();
+    const paso = (t) => { const k = Math.min(1, (t - t0) / 450); el.textContent = money0(ant + (v - ant) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+  }
   // ===== Objetivo, cuentas y registro rápido =====
   const OBJ = { saldo: ["Solo saber mi saldo", "Ver cuánto tengo y registrar sin complicarme"], gasto: ["Gastar menos", "Un número diario y control por categoría"], ahorro: ["Ahorrar", "Cuánto puedo apartar y cómo voy"], creditos: ["Salir de deudas", "Deudas, próximos pagos y avance"] };
   function cuentasDef() { if (!Array.isArray(S.cuentas) || !S.cuentas.length) S.cuentas = [{ id: "banco", nombre: "Banco", ini: 0 }, { id: "efectivo", nombre: "Efectivo", ini: 0 }]; return S.cuentas; }
@@ -4016,23 +4115,27 @@ window.__bcArrancar = () => {
     let h = "";
     if (obj === "gasto") {
       h = A.actual
-        ? (res > 0 ? `<div class="fLbl">Hoy puedes gastar</div><div class="fBig pos">${money0(hoyPuedes)}</div><div class="s muted">Te quedan ${dias} día${dias === 1 ? "" : "s"} del periodo y ${money0(res)} libres.</div>`
-          : `<div class="fLbl">Hoy puedes gastar</div><div class="fBig neg">${money0(0)}</div><div class="s muted">Sin margen: te faltan ${money0(-res)} para cubrir el periodo.</div>`)
-        : `<div class="fLbl">Gastar menos</div><div class="fBig">${money0(Math.abs(res))}</div><div class="s muted">${res >= 0 ? "Libres" : "Faltantes"} en este periodo.</div>`;
+        ? (res > 0 ? `<div class="fLbl">Hoy puedes gastar</div><div class="fBig pos" data-num="${hoyPuedes}">${money0(hoyPuedes)}</div><div class="s muted">Te quedan ${dias} día${dias === 1 ? "" : "s"} del periodo y ${money0(res)} libres.</div>`
+          : `<div class="fLbl">Hoy puedes gastar</div><div class="fBig neg" data-num="0">${money0(0)}</div><div class="s muted">Sin margen: te faltan ${money0(-res)} para cubrir el periodo.</div>`)
+        : `<div class="fLbl">Gastar menos</div><div class="fBig" data-num="${Math.abs(res)}">${money0(Math.abs(res))}</div><div class="s muted">${res >= 0 ? "Libres" : "Faltantes"} en este periodo.</div>`;
       const pr = S.config.presupuesto || 0;
       if (pr > 0) { const g = A.gastosTot; h += `<div class="fBar" aria-hidden="true"><i style="width:${Math.min(100, g / pr * 100)}%;background:${g > pr ? "var(--out)" : "var(--in)"}"></i></div><div class="s muted" style="margin-top:4px">Gastos ${money0(g)} de tu tope ${money0(pr)}</div>`; }
     } else if (obj === "ahorro") {
       const ya = sum(S.ahorros || [], (a) => a.saldo || 0) + sum(Object.values(S.apartados || {}), (a) => a.saldo || 0);
-      h = `<div class="fLbl">Puedes apartar</div><div class="fBig ${res > 0 ? "pos" : ""}">${money0(Math.max(0, res))}</div><div class="s muted">Llevas apartado ${money0(ya)}.${hoyPuedes > 0 ? ` Hoy puedes gastar ${money0(hoyPuedes)}.` : ""}</div>`;
+      h = `<div class="fLbl">Puedes apartar</div><div class="fBig ${res > 0 ? "pos" : ""}" data-num="${Math.max(0, res)}">${money0(Math.max(0, res))}</div><div class="s muted">Llevas apartado ${money0(ya)}.${hoyPuedes > 0 ? ` Hoy puedes gastar ${money0(hoyPuedes)}.` : ""}</div>`;
     } else if (obj === "creditos") {
       const deb = sum(S.deudas, (d) => d.saldo || 0);
       const prox = pend.filter((p) => p.e.tipo === "deuda").sort((a, b) => (a.e.fecha < b.e.fecha ? -1 : 1))[0];
-      h = `<div class="fLbl">Debes en total</div><div class="fBig ${deb > 0 ? "neg" : "pos"}">${money0(deb)}</div><div class="s muted">${prox ? `Próximo pago: ${esc(String(prox.e.nombre).replace(/ · atrasado$/, ""))}, ${fechaLarga(prox.e.fecha)} (${money0(prox.real)}).` : deb > 0 ? "Sin pagos de deuda pendientes este periodo." : "¡Sin deudas registradas!"}</div>`;
+      h = `<div class="fLbl">Debes en total</div><div class="fBig ${deb > 0 ? "neg" : "pos"}" data-num="${deb}">${money0(deb)}</div><div class="s muted">${prox ? `Próximo pago: ${esc(String(prox.e.nombre).replace(/ · atrasado$/, ""))}, ${fechaLarga(prox.e.fecha)} (${money0(prox.real)}).` : deb > 0 ? "Sin pagos de deuda pendientes este periodo." : "¡Sin deudas registradas!"}</div>`;
     } else {
       const tot = sum(cs, saldoCuenta);
-      h = `<div class="fLbl">Tienes en total</div><div class="fBig ${tot >= 0 ? "" : "neg"}">${money0(tot)}</div><div class="s muted">${hoyPuedes > 0 ? `Hoy puedes gastar ${money0(hoyPuedes)}.` : cs.map((x) => `${esc(x.nombre)} ${money0(saldoCuenta(x))}`).join(" · ")}</div>`;
+      h = `<div class="fLbl">Tienes en total</div><div class="fBig ${tot >= 0 ? "" : "neg"}" data-num="${tot}">${money0(tot)}</div><div class="s muted">${hoyPuedes > 0 ? `Hoy puedes gastar ${money0(hoyPuedes)}.` : cs.map((x) => `${esc(x.nombre)} ${money0(saldoCuenta(x))}`).join(" · ")}</div>`;
     }
+    const rc = streak();
+    if (rc >= 2) h += `<div class="racha">🔥 ${rc} días registrando · meta ${metaRacha()}</div>`;
     f.innerHTML = h; f.classList.toggle("hidden", vacio);
+    f.querySelectorAll("[data-num]").forEach((el) => contar(el, parseFloat(el.dataset.num)));
+    try { pintarSemana(); revisarMeta(); pintarDetectados(); } catch (e) {}
     if (cs.length > 1 && !vacio) {
       const porC = {}; cs.forEach((x) => (porC[x.id] = []));
       pend.forEach((p) => { (porC[cuentaDeEvento(p.e)] = porC[cuentaDeEvento(p.e)] || []).push(p); });
@@ -4051,7 +4154,8 @@ window.__bcArrancar = () => {
     if (!$("#dObjetivo").open) $("#dObjetivo").showModal();
   }
   function snack(msg, undo) {
-    const el = $("#snack"); $("#snackTxt").textContent = msg; el.classList.remove("hidden"); clearTimeout(snack.t);
+    const el = $("#snack"); $("#snackTxt").innerHTML = `<span class="ok" aria-hidden="true">✓</span>` + esc(msg); el.classList.remove("hidden"); clearTimeout(snack.t);
+    try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
     $("#snackUndo").onclick = () => { el.classList.add("hidden"); undo && undo(); };
     snack.t = setTimeout(() => el.classList.add("hidden"), 6000);
   }
@@ -4204,12 +4308,192 @@ window.__bcArrancar = () => {
     const sel = $("#ajObjetivo"); if (!sel) return;
     sel.innerHTML = Object.entries(OBJ).map(([k, v]) => `<option value="${k}"${(S.config.objetivo || "saldo") === k ? " selected" : ""}>${v[0]}</option>`).join("");
     sel.onchange = () => { S.config.objetivo = sel.value; save(); render(); };
+    const mt = $("#ajMeta"); mt.innerHTML = [7, 14, 30, 60].map((d) => `<option value="${d}"${metaRacha() === d ? " selected" : ""}>${d} días</option>`).join("");
+    mt.onchange = () => { S.config.metaRacha = parseInt(mt.value); S.config.metaNivel = 0; save(); render(); };
     const cs = cuentasDef();
     $("#cuentasEd").innerHTML = cs.map((c, i) => `<div class="row" style="gap:8px;margin:6px 0"><input data-cn="${i}" value="${esc(c.nombre)}" maxlength="16" aria-label="Nombre de la cuenta" style="flex:1"><input data-ci="${i}" type="number" inputmode="decimal" step="0.01" value="${c.ini || 0}" aria-label="Saldo inicial de ${esc(c.nombre)}" style="width:42%"></div>`).join("");
     $$("#cuentasEd [data-cn]").forEach((i) => (i.onchange = () => { const v = i.value.trim(); if (v) { cuentasDef()[+i.dataset.cn].nombre = v; save(); render(); } }));
     $$("#cuentasEd [data-ci]").forEach((i) => (i.onchange = () => { cuentasDef()[+i.dataset.ci].ini = r2(parseFloat(i.value) || 0); save(); render(); }));
     $("#cuentaAdd").classList.toggle("hidden", cs.length >= 5);
     $("#cuentaAdd").onclick = () => { cuentasDef().push({ id: "c" + uid(), nombre: "Cuenta " + (cs.length + 1), ini: 0 }); save(); pintarObjCuentas(); render(); };
+  }
+  // ===== Etapa 3: movimientos detectados en los avisos del banco (Android, solo APK web) =====
+  const sinAcentos = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  // Interpreta el texto de un aviso. Devuelve null si no es un movimiento de dinero claro.
+  function leerAvisoBanco(titulo, texto) {
+    const t = (String(titulo || "") + ". " + String(texto || "")).replace(/\s+/g, " ").trim();
+    const low = sinAcentos(t);
+    const IN = /(recibiste|te enviaron|te depositaron|te transfirieron|te pagaron|te abonaron|abono|deposito|reembolso|devolucion|te devolvieron|nomina|transferencia recibida|ingreso de)/;
+    const OUT = /(compra|cargo|pagaste|pago de|pago a|pago por|enviaste|transferiste|transferencia enviada|realizaste|domiciliacion|debito|se te cobro|consumo|retiro)/;
+    if (/(rechazad|declinad|no se pudo|fallid|no fue posible|cancelad|codigo de|clave de|token|contrasena|inicio de sesion|nip )/.test(low)) return null;
+    const iIn = low.search(IN), iOut = low.search(OUT);
+    if (iIn < 0 && iOut < 0) return null;
+    if (/(promocion|oferta|descuento|preaprobad|aprovecha|participa|invita|gana |solicita)/.test(low) && !/(compra de|cargo de|pagaste|recibiste)/.test(low)) return null;
+    if (/(entre tus cuentas|cuenta propia|traspaso)/.test(low)) return null;
+    if (/retiro (en|de) cajero|retiro de efectivo|retiro sin tarjeta/.test(low)) return null; // el efectivo se anota cuando se gasta
+    if (/(usd|dolares|us\$|euros)/.test(low)) return null;
+    const tipo = iIn >= 0 && (iOut < 0 || iIn < iOut) ? "ingreso" : "gasto";
+    const sinSaldo = low.replace(/(saldo|disponible|limite|pago minimo|minimo|credito disponible)[^$]{0,40}\$\s?[\d.,]+/g, " ");
+    const m = sinSaldo.match(/\$\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)/) || sinSaldo.match(/(?:mxn|mn)\s?(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?)/) || sinSaldo.match(/(\d{1,3}(?:,\d{3})*\.\d{2})\s?(?:mxn|pesos)/);
+    if (!m) return null;
+    const monto = parseFloat(m[1].replace(/,/g, ""));
+    if (!(monto > 0)) return null;
+    const fin = "(?=\\s+(?:con|el|la|a las|a la|por|de tu|desde|tarjeta|terminaci|fecha|hoy|ayer)\\b|[.,;:]|$)";
+    const NOM = "([A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ&'’./\\- ]{2,40}?)";
+    let nota = "";
+    const buscar = (re) => { const x = t.match(re); return x ? x[1].trim().replace(/\s+/g, " ") : ""; };
+    if (tipo === "gasto") nota = buscar(new RegExp("\\ben\\s+" + NOM + fin, "i")) || buscar(new RegExp("\\b(?:pagaste|enviaste|transferiste)[^$]*\\$[\\d.,]+\\s+a\\s+" + NOM + "(?=\\s+(?:con tu|desde|con tarjeta|terminaci)|[.,;:]|$)", "i")) || buscar(new RegExp("\\bpago (?:de|a)\\s+" + NOM + fin, "i"));
+    else nota = buscar(new RegExp("\\$[\\d.,]+\\s+de\\s+" + NOM + fin, "i")) || buscar(new RegExp("\\bde\\s+([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ. ]{2,40}?)" + fin));
+    nota = nota.replace(/^(su|tu|la|el|un|una)\s+/i, "");
+    const l4 = t.match(/(?:terminaci[oó]n|terminada en|tarjeta|\*{2,}|x{2,}|\.{3})\s*(\d{4})\b/i);
+    return { tipo, monto, nota: nota.slice(0, 40), last4: l4 ? l4[1] : "", revisar: /(pago (de|a) (tu )?(tarjeta|credito)|pago de credito)/.test(low) ? "deuda" : "" };
+  }
+  const COMERCIOS = [[/oxxo gas|pemex|shell|gasolinera|g500|bp /i, "Gasolina"], [/oxxo|7.?eleven|walmart|soriana|chedraui|bodega aurrera|la comer|costco|sams|city ?market|heb|super/i, "Súper"],
+    [/uber eats|didi food|rappi|restaurante|taqueria|cafe|starbucks|mcdonald|burger|kfc|domino|pizza|sushi|cocina|fonda/i, "Comida"], [/uber|didi|cabify|metro|metrobus|autobus|\bado\b|caseta|tag |estacionamiento/i, "Transporte"],
+    [/netflix|spotify|disney|hbo|prime video|youtube|apple\.com|icloud|google|xbox|playstation|suscripci/i, "Suscripciones"], [/telcel|at&t|izzi|totalplay|cfe|telmex|megacable|naturgy|agua|luz|internet|gas natural/i, "Servicios"],
+    [/farmacia|benavides|similares|doctor|hospital|laborat|clinica|dentista/i, "Salud"], [/liverpool|zara|h&m|coppel|shein|palacio de hierro|ropa/i, "Ropa"], [/colegiatura|escuela|universidad|curso|udemy|libreria/i, "Educación"],
+    [/cinepolis|cinemex|boletos|ticketmaster|concierto|teatro/i, "Entretenimiento"], [/renta|alquiler|arrendamiento/i, "Casa / Renta"]];
+  function adivinarCatAviso(texto, tipo) {
+    const lista = tipo === "gasto" ? S.config.catG : S.config.catI; const low = String(texto || "").toLowerCase();
+    const igual = (c) => lista.find((x) => sinAcentos(x) === sinAcentos(c));
+    const hist = [...S.movs].reverse().find((m) => m.tipo === tipo && m.nota && low.includes(String(m.nota).toLowerCase()) && String(m.nota).length > 2 && lista.includes(m.categoria));
+    if (hist) return hist.categoria;
+    const dir = lista.find((c) => low.includes(c.toLowerCase())); if (dir) return dir;
+    if (tipo === "ingreso") return (/(nomina|sueldo|salario)/.test(sinAcentos(texto)) && igual("Sueldo")) || igual("Otros ingresos") || lista[0];
+    const hit = COMERCIOS.find(([re]) => re.test(texto)); const c = hit && igual(hit[1]);
+    return c || igual("Otros") || lista[lista.length - 1];
+  }
+  const fechaDeMs = (ms) => { const d = new Date(ms); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  // Convierte los avisos en movimientos (o en pendientes por revisar). Trabaja sobre el perfil S que esté cargado.
+  function procesarAvisos(items, cfg) {
+    const res = { auto: 0, inbox: 0, ignoradas: 0, repetidas: 0, ids: [] };
+    S.notifVistas = S.notifVistas || []; S.detectados = S.detectados || [];
+    const cs = cuentasDef(); const defCuenta = (cs.find((c) => /banco/i.test(c.nombre)) || cs[0]).id;
+    [...items].sort((a, b) => (a.t || 0) - (b.t || 0)).forEach((it) => {
+      if (S.notifVistas.includes(it.k)) { res.repetidas++; return; }
+      S.notifVistas.push(it.k); if (S.notifVistas.length > 400) S.notifVistas.shift();
+      const r = leerAvisoBanco(it.titulo, it.texto); if (!r) { res.ignoradas++; return; }
+      const app = (cfg.apps || {})[it.pkg] || {}; const fuente = app.n || "banco";
+      const cuenta = cs.some((c) => c.id === app.cuenta) ? app.cuenta : defCuenta;
+      const fecha = fechaDeMs(it.t || Date.now());
+      const igual = S.movs.find((m) => !m.notifKey && !m.compra && m.tipo === r.tipo && Math.abs(m.monto - r.monto) < 0.005 && Math.abs((parseISO(m.fecha) - parseISO(fecha)) / 864e5) <= 1);
+      if (igual) { igual.notifKey = it.k; res.repetidas++; return; } // ya lo habías registrado tú
+      const nota = r.nota || fuente; const categoria = r.revisar === "deuda" ? "Pago de deuda" : adivinarCatAviso(nota + " " + (it.titulo || "") + " " + (it.texto || ""), r.tipo);
+      const base = { id: uid(), tipo: r.tipo, monto: r.monto, categoria, fecha, nota, cuenta, fuente, notifKey: it.k };
+      const prog = r.tipo === "gasto" && !r.revisar ? pagoParecido(r.monto, fecha, nota, categoria) : null;
+      if (cfg.auto && !prog && !r.revisar) { S.movs.push(Object.assign(base, { auto: true })); S.checkins[fecha] = "registrado"; res.auto++; res.ids.push(base.id); }
+      else { S.detectados.push(Object.assign(base, prog ? { prog: prog.key, progNombre: prog.nombre } : {}, r.revisar ? { revisar: r.revisar } : {})); res.inbox++; }
+    });
+    return res;
+  }
+  async function revisarAvisos() {
+    const C = REG.notif;
+    if (!NATIVE || CANAL !== "web" || !C || !C.on || !P.MisFinanzas || !P.MisFinanzas.notifPendientes) return;
+    let items = [];
+    try { items = ((await P.MisFinanzas.notifPendientes()) || {}).items || []; } catch (e) { return; }
+    if (!items.length) return;
+    const destino = C.perfil && REG.lista.some((p) => p.id === C.perfil) ? C.perfil : REG.activo;
+    const swapped = destino !== REG.activo; const S0 = S; let res;
+    try {
+      if (swapped) { S = leerDatos(keyDe(destino)); if (!S) { S = S0; return; } normalizar(); }
+      res = procesarAvisos(items, C);
+      if (swapped) escribirDatos(keyDe(destino), S);
+    } finally { if (swapped) S = S0; }
+    if (!swapped) { save(); render(); }
+    try { await P.MisFinanzas.notifQuitar({ claves: items.map((i) => i.k) }); } catch (e) {}
+    if (res.auto || res.inbox) {
+      const msg = (res.auto ? `Registré ${res.auto} movimiento${res.auto === 1 ? "" : "s"} de tus avisos del banco` : "") + (res.auto && res.inbox ? " y " : "") + (res.inbox ? `${res.inbox} más ${res.inbox === 1 ? "espera" : "esperan"} tu revisión` : "");
+      if (res.auto && !swapped) snack(msg, () => { S.movs = S.movs.filter((m) => !res.ids.includes(m.id)); save(); render(); }); else toast(msg);
+    }
+  }
+  function pintarDetectados() {
+    const c = $("#detectCard"); if (!c) return; const n = (S.detectados || []).length;
+    c.classList.toggle("hidden", !n);
+    if (n) c.innerHTML = `🔔 ${n} movimiento${n === 1 ? "" : "s"} detectado${n === 1 ? "" : "s"} por revisar · <span class="s muted">Revisar</span>`;
+    c.onclick = abrirDetectados;
+  }
+  function abrirDetectados() {
+    const lista = S.detectados || []; const dlg = $("#dDetect");
+    const cs = cuentasDef();
+    $("#detLista").innerHTML = lista.length ? lista.map((d) => {
+      const cats = (d.tipo === "gasto" ? S.config.catG : S.config.catI).map((c) => `<option${c === d.categoria ? " selected" : ""}>${esc(c)}</option>`).join("");
+      return `<div class="detRow" data-d="${d.id}"><div class="row" style="justify-content:space-between;gap:8px"><b>${d.tipo === "ingreso" ? "+" : "−"}${money(d.monto)}</b><span class="s muted">${esc(d.fuente || "")} · ${fechaLarga(d.fecha)}</span></div>
+        <div>${esc(d.nota || "")}${d.revisar === "deuda" ? ` <span class="s muted">· parece pago de tarjeta o crédito</span>` : ""}</div>
+        <div class="row" style="gap:6px;margin-top:6px"><select data-dc aria-label="Categoría">${cats}</select>${cs.length > 1 ? `<select data-dq aria-label="Cuenta">${cs.map((c) => `<option value="${c.id}"${c.id === d.cuenta ? " selected" : ""}>${esc(c.nombre)}</option>`).join("")}</select>` : ""}</div>
+        <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="small" data-ok>Registrar</button>${d.prog ? `<button type="button" class="ghost small" data-prog>Es mi pago «${esc(d.progNombre || "programado")}»</button>` : ""}<button type="button" class="ghost small" data-no>Descartar</button></div></div>`;
+    }).join("") : `<p class="s muted">No hay movimientos por revisar.</p>`;
+    const fin = (id) => { S.detectados = S.detectados.filter((x) => x.id !== id); save(); render(); abrirDetectados(); };
+    $$("#detLista .detRow").forEach((row) => {
+      const d = lista.find((x) => x.id === row.dataset.d); if (!d) return;
+      const leer = () => { d.categoria = row.querySelector("[data-dc]").value; const q = row.querySelector("[data-dq]"); if (q) d.cuenta = q.value; };
+      row.querySelector("[data-ok]").onclick = () => { leer(); const { prog, progNombre, revisar, id, ...mv } = d; S.movs.push(Object.assign({ id: uid() }, mv, { auto: true })); S.checkins[d.fecha] = "registrado"; fin(d.id); };
+      row.querySelector("[data-no]").onclick = () => fin(d.id);
+      const bp = row.querySelector("[data-prog]");
+      if (bp) bp.onclick = () => { leer(); const e = pagoParecido(d.monto, d.fecha, d.nota, d.categoria); if (!e) { toast("Ese pago ya no está pendiente."); return; } registrarEvento(e, d.monto, d.fecha, d.nota, 0); const mv = S.movs[S.movs.length - 1]; if (mv) { mv.cuenta = d.cuenta; mv.notifKey = d.notifKey; mv.auto = true; } fin(d.id); };
+    });
+    $("#detTodos").classList.toggle("hidden", !lista.some((d) => !d.prog));
+    $("#detTodos").onclick = () => { S.detectados.filter((d) => !d.prog).forEach((d) => { const { prog, progNombre, revisar, id, ...mv } = d; S.movs.push(Object.assign({ id: uid() }, mv, { auto: true })); S.checkins[d.fecha] = "registrado"; }); S.detectados = S.detectados.filter((d) => d.prog); save(); render(); abrirDetectados(); };
+    $("#detCerrar").onclick = () => dlg.close();
+    if (!dlg.open) dlg.showModal();
+  }
+  const BANCO_RE = /bbva|bancomer|mercado ?pago|claro ?pay|santander|banorte|hsbc|banamex|citibanamex|nu\b|nubank|spin|klar|stori|bancoppel|azteca|inbursa|scotiabank|hey banco|openbank|revolut|banregio|afirme|bienestar|paypal|rappi ?pay|didi ?card|ualá|uala|albo|cuenca|vexi|plata/i;
+  // Ajustes: acceso a los avisos y apps de banco
+  async function pintarDetect() {
+    const card = $("#detCard"); if (!card) return;
+    const disp = NATIVE && CANAL === "web" && P.MisFinanzas && P.MisFinanzas.notifEstado;
+    $("#detNo").classList.toggle("hidden", !!disp); $("#detSi").classList.toggle("hidden", !disp);
+    if (!disp) return;
+    REG.notif = REG.notif || { on: false, perfil: null, auto: true, apps: {} };
+    const C = REG.notif; $("#detOn").checked = !!C.on; $("#detAuto").checked = C.auto !== false;
+    let est = { permitido: false }; try { est = await P.MisFinanzas.notifEstado(); } catch (e) {}
+    const nApps = Object.keys(C.apps || {}).length;
+    const dest = (REG.lista.find((p) => p.id === (C.perfil || REG.activo)) || {}).nombre || "";
+    $("#detEstado").innerHTML = (est.permitido ? "✅ Acceso a avisos concedido." : "⚠️ Falta dar acceso a los avisos.") + ` ${nApps ? nApps + " app" + (nApps === 1 ? "" : "s") + " de banco elegida" + (nApps === 1 ? "" : "s") + "." : "Aún no eliges tus apps de banco."}${C.on && dest ? ` Se registran en el perfil «${esc(dest)}».` : ""}`;
+    $("#detPerm").classList.toggle("hidden", !!est.permitido);
+  }
+  async function abrirBancos() {
+    const C = REG.notif; let apps = [];
+    try { apps = ((await P.MisFinanzas.appsInstaladas()) || {}).apps || []; } catch (e) {}
+    apps.sort((a, b) => (BANCO_RE.test(b.nombre) - BANCO_RE.test(a.nombre)) || a.nombre.localeCompare(b.nombre, "es"));
+    const cs = cuentasDef(); const dlg = $("#dBancos");
+    const pinta = (filtro) => {
+      $("#bncLista").innerHTML = apps.filter((a) => !filtro || sinAcentos(a.nombre).includes(sinAcentos(filtro))).slice(0, 80).map((a) => {
+        const sel = (C.apps || {})[a.pkg];
+        return `<div class="bncRow"><label class="chk"><input type="checkbox" data-pkg="${esc(a.pkg)}" data-n="${esc(a.nombre)}"${sel ? " checked" : ""}><span><b>${esc(a.nombre)}</b>${BANCO_RE.test(a.nombre) ? ` <span class="s muted">· parece de banco</span>` : ""}</span></label>
+          ${cs.length > 1 ? `<select data-q="${esc(a.pkg)}" aria-label="Cuenta de ${esc(a.nombre)}"${sel ? "" : " hidden"}>${cs.map((c) => `<option value="${c.id}"${sel && sel.cuenta === c.id ? " selected" : ""}>${esc(c.nombre)}</option>`).join("")}</select>` : ""}</div>`;
+      }).join("") || `<p class="s muted">No encontré apps.</p>`;
+      $$("#bncLista [data-pkg]").forEach((ch) => (ch.onchange = () => { const q = $(`#bncLista [data-q="${ch.dataset.pkg}"]`); if (q) q.hidden = !ch.checked; }));
+    };
+    pinta(""); $("#bncFiltro").value = ""; $("#bncFiltro").oninput = () => pinta($("#bncFiltro").value.trim());
+    $("#bncProbar").onclick = () => {
+      const r = leerAvisoBanco("", $("#bncTexto").value);
+      $("#bncRes").textContent = r ? `Lo leería como ${r.tipo === "gasto" ? "gasto" : "ingreso"} de ${money(r.monto)}${r.nota ? ` · «${r.nota}»` : ""}${r.last4 ? ` · tarjeta ${r.last4}` : ""}.` : "No lo reconocería como un movimiento (por ejemplo avisos de promociones, saldos o retiros en cajero).";
+    };
+    $("#bncGuardar").onclick = async () => {
+      const nuevo = {}; $$("#bncLista [data-pkg]:checked").forEach((ch) => { const q = $(`#bncLista [data-q="${ch.dataset.pkg}"]`); nuevo[ch.dataset.pkg] = { n: ch.dataset.n, cuenta: q ? q.value : cs[0].id }; });
+      // Se conservan las que estaban elegidas pero no salieron en la búsqueda
+      Object.keys(C.apps || {}).forEach((k) => { if (!$(`#bncLista [data-pkg="${k}"]`)) nuevo[k] = C.apps[k]; });
+      C.apps = nuevo; guardarReg();
+      try { await P.MisFinanzas.setAppsBanco({ apps: Object.keys(nuevo) }); } catch (e) {}
+      dlg.close(); pintarDetect(); toast("Listo. Solo leeré los avisos de esas apps.");
+    };
+    $("#bncCerrar").onclick = () => dlg.close();
+    if (!dlg.open) dlg.showModal();
+  }
+  function iniciarDetect() {
+    const on = $("#detOn"); if (!on) return;
+    on.onchange = async () => {
+      REG.notif = REG.notif || { on: false, perfil: null, auto: true, apps: {} };
+      REG.notif.on = on.checked; if (on.checked) REG.notif.perfil = REG.activo; guardarReg();
+      try { await P.MisFinanzas.setAppsBanco({ apps: on.checked ? Object.keys(REG.notif.apps || {}) : [] }); } catch (e) {}
+      if (on.checked && !Object.keys(REG.notif.apps || {}).length) toast("Ahora elige tus apps de banco.");
+      pintarDetect();
+    };
+    $("#detAuto").onchange = () => { REG.notif.auto = $("#detAuto").checked; guardarReg(); };
+    $("#detPerm").onclick = () => { try { P.MisFinanzas.abrirAccesoNotificaciones(); } catch (e) {} };
+    $("#detApps").onclick = abrirBancos;
+    $("#detInbox").onclick = abrirDetectados;
+    pintarDetect();
   }
   // ===== Iconos por categoría =====
   const CI = {
@@ -4242,7 +4526,7 @@ window.__bcArrancar = () => {
     const dn = m.compra ? ((S.deudas.find((x) => x.id === m.deudaId) || {}).nombre || "tarjeta") : "";
     const rec = m.recId || (m.eventKey && m.eventKey.startsWith("r:")) ? " <svg class='ic' aria-hidden='true'><use href='#i-repeat'/></svg>" : "";
     return `<li data-mov="${m.id}" role="button" tabindex="0" style="cursor:pointer"><div><div class="t">${catIco(m.categoria)} ${esc(m.categoria)}${m.compra ? " <svg class='ic' aria-hidden='true'><use href='#i-card'/></svg>" : ""}${rec}${m.foto ? " <svg class='ic' aria-hidden='true'><use href='#i-clip'/></svg>" : ""}</div>
-      <div class="s">${m.compra ? "Compra con " + esc(dn) + " · " : ""}${esc(m.nota || "")}${m.nota ? " · " : ""}${m.items && m.items.length ? m.items.length + " concepto" + (m.items.length === 1 ? "" : "s") + " · " : ""}${parseISO(m.fecha).toLocaleDateString("es-MX", { day: "numeric", month: "short" })}</div></div>
+      <div class="s">${m.auto ? "🔔 " : ""}${m.compra ? "Compra con " + esc(dn) + " · " : ""}${esc(m.nota || "")}${m.nota ? " · " : ""}${m.items && m.items.length ? m.items.length + " concepto" + (m.items.length === 1 ? "" : "s") + " · " : ""}${parseISO(m.fecha).toLocaleDateString("es-MX", { day: "numeric", month: "short" })}</div></div>
       <b class="${m.tipo === "ingreso" ? "in" : "out"}">${sign}${money(m.monto)}</b></li>`;
   }
 
@@ -4397,6 +4681,9 @@ window.__bcArrancar = () => {
   $("#desfaseSel").onchange = () => { S.config.desfase = $("#desfaseSel").value === "1"; desfaseEj(); save(); render(); setTimeout(runCheck, 50); };
   $("#regDiario").checked = !!S.config.registro;
   $("#regDiario").onchange = () => { S.config.registro = $("#regDiario").checked; save(); render(); };
+  $("#recNoche").checked = S.config.recNoche !== false; $("#recSemana").checked = S.config.recSemana !== false;
+  $("#recNoche").onchange = () => { S.config.recNoche = $("#recNoche").checked; save(); };
+  $("#recSemana").onchange = () => { S.config.recSemana = $("#recSemana").checked; save(); };
   $("#hora").onchange = () => { S.config.hora = parseInt($("#hora").value); save(); render(); };
   $("#meta").value = S.config.meta;
   $("#meta").onchange = () => { S.config.meta = Math.max(0, Math.min(100, parseFloat($("#meta").value) || 0)); save(); render(); };
@@ -4413,7 +4700,7 @@ window.__bcArrancar = () => {
     const el = $("#iconosList"); if (!el) return;
     const cats = [...S.config.catG, ...S.config.catI];
     el.innerHTML = cats.map((c, i) => `<div class="row" style="margin:6px 0;gap:10px"><label for="ico${i}" style="flex:1;margin:0">${catIco(c)} ${esc(c)}</label><select id="ico${i}" data-ico="${esc(c)}" style="max-width:55%">${Object.entries(CI).map(([k, v]) => `<option value="${k}"${k === catIconoKey(c) ? " selected" : ""}>${v[0]}</option>`).join("")}</select></div>`).join("");
-    pintarObjCuentas();
+    pintarObjCuentas(); iniciarDetect();
     $$("#iconosList [data-ico]").forEach((sel) => (sel.onchange = () => {
       S.config.catIcons = S.config.catIcons || {}; S.config.catIcons[sel.dataset.ico] = sel.value; save(); pintarIconos(); render();
     }));
@@ -4498,7 +4785,14 @@ window.__bcArrancar = () => {
     const ahora = new Date(); const lista = []; let id = 1;
     const at = (fecha, hora) => { const d = parseISO(fecha); d.setHours(hora, 0, 0, 0); return d; };
     const add = (title, body, when) => { if (when > ahora) lista.push({ id: id++, title, body, channelId: "finanzas", schedule: { at: when, allowWhileIdle: true } }); };
-    for (let i = 0; i < 21; i++) add("📝 Registra tus movimientos", "Captura en Bolsillo Claro lo que gastaste o recibiste hoy.", at(addDays(today(), i), S.config.hora));
+    if (S.config.recNoche !== false) {
+      const rc = streak();
+      for (let i = 0; i < 21; i++) {
+        if (i === 0 && (S.checkins[today()] || hasMovs(today()))) continue; // hoy ya registraste: no insiste
+        add("📝 Registra tus movimientos", rc >= 2 ? `Llevas ${rc} días seguidos registrando. ¿Anotas lo de hoy para no perder la racha?` : "Captura en Bolsillo Claro lo que gastaste o recibiste hoy.", at(addDays(today(), i), S.config.hora));
+      }
+    }
+    if (S.config.recSemana !== false) for (let i = 0; i < 28; i++) { const d = addDays(today(), i); if (parseISO(d).getDay() === 0) add("📊 Tu resumen de la semana", "Mira cuánto gastaste, en qué y cómo va tu racha.", at(d, 20)); }
     // Avisos de todos los perfiles (se calcula cada uno con sus propios datos)
     const S0 = S; const varios = REG.lista.length > 1;
     try {
@@ -4575,7 +4869,6 @@ window.__bcArrancar = () => {
   const COBRO_ACTIVO = false; // se activa cuando la app esté en Google Play
   // Canal de distribución: "web" = APK de bolsilloclaro.net y versión web (Plus se paga con PayPal); "play" = Google Play (sin enlaces a PayPal).
   // La compilación para Google Play cambia esta línea sola (ver .github/workflows/build-apk.yml).
-  const CANAL = "web";
   const PAYPAL_PLUS = CANAL === "web";
   const PLUS_URL = "https://bolsilloclaro.net/plus.html";
   const PLUS_PRECIO = "$149 MXN";
@@ -6297,8 +6590,9 @@ window.__bcArrancar = () => {
   if (!NATIVE && "serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
   if (NATIVE) {
     setTimeout(() => scheduleNative(true).catch(() => {}), 1500);
+    revisarAvisos().catch(() => {});
     if (P.App && P.App.addListener) P.App.addListener("backButton", () => atras());
-    if (P.App) P.App.addListener("resume", () => { render(); runCheck(); renderAvisos(); scheduleNative(false).catch(() => {}); });
+    if (P.App) P.App.addListener("resume", () => { revisarAvisos().catch(() => {}).then(() => { render(); runCheck(); renderAvisos(); scheduleNative(false).catch(() => {}); }); });
     if (P.LocalNotifications) P.LocalNotifications.addListener("localNotificationActionPerformed", () => { render(); runCheck(); });
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { render(); runCheck(); } });
@@ -6895,7 +7189,7 @@ window.__bcArrancar = () => {
     });
     $("#masLote").onclick = () => { $("#dMas").close(); irA("lote", SUBS.includes(vista) ? volverA : vista); };
   })();
-  if (location.protocol === "file:") window.__mf = {render: () => render(), pedirObjetivo, rpAbrir, rpInterpretar, saldoCuenta, cuentasDef, pintarObjCuentas, desgloseNota, ltAgregar, LT, ltRender, abrirLista, irA, atras, audResumen, audPintaInforme, audRender, lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
+  if (location.protocol === "file:") window.__mf = {scheduleNative, leerAvisoBanco, procesarAvisos, pintarDetectados, semanaData, streak, revisarMeta, metaRacha, render: () => render(), pedirObjetivo, rpAbrir, rpInterpretar, saldoCuenta, cuentasDef, pintarObjCuentas, desgloseNota, ltAgregar, LT, ltRender, abrirLista, irA, atras, audResumen, audPintaInforme, audRender, lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
   try { if (depurarEventos() > 0) save(); } catch (e) {}
   render(); sugBadge();
   let nuevoPerfil = null; try { nuevoPerfil = sessionStorage.getItem("mf_nuevo"); sessionStorage.removeItem("mf_nuevo"); } catch {}
