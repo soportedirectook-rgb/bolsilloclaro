@@ -111,7 +111,7 @@
   .lsTools>*{flex:1 1 45%}
   .masOpt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:14px;margin-bottom:8px;font-weight:700}
   .masOpt small{display:block;font-weight:400;color:var(--muted)}
-  .pfExtras{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:auto;padding-top:28px}
+  .pfExtras{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-top:auto;padding-top:28px}
   .pfExtras button{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:16px;padding:16px 8px;font-weight:700;font-size:14px}
   .pfExtras span{font-size:26px}
   .ltTot{display:flex;justify-content:space-between;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0}
@@ -497,7 +497,7 @@
       <div class="pfGrid" id="pfGrid"></div>
       <button class="pfAdd" id="pfHomeAdd">+ Agregar perfiles</button>
       <button class="pfAdmin" id="pfHomeAdmin">Renombrar o eliminar perfiles</button>
-      <div class="pfExtras"><button type="button" id="pfBtnLista"><span>🛒</span>Lista del súper</button><button type="button" id="pfBtnAudit"><span>🔍</span>Auditoría financiera</button></div>
+      <div class="pfExtras"><button type="button" id="pfBtnLista"><span>🛒</span>Lista del súper</button><button type="button" id="pfBtnLote"><span>🧾</span>Tickets en lote</button><button type="button" id="pfBtnAudit"><span>🔍</span>Auditoría financiera</button></div>
     </div>
   </section>
 
@@ -1043,8 +1043,7 @@
   <button data-v="movs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>Movimientos</button>
   <button data-v="cal" class="navOculto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendario</button>
   <button data-v="deudas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18"/></svg>Deudas</button>
-  <button data-v="ajustes" class="navOculto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ajustes</button>
-  <button data-v="mas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Más</button>
+  <button data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ajustes</button>
 </nav>
 
 <!-- Diálogo: movimiento -->
@@ -1057,12 +1056,6 @@
     <button type="button" id="camShot" aria-label="Tomar foto"></button></div>
 </div></dialog>
 <div class="lsBar hidden" id="lsBar"><div class="seg" role="tablist"><button type="button" data-f="all" class="on">Todos</button><button type="button" data-f="pend">Pendientes</button><button type="button" data-f="paid">Ticket ✓</button><button type="button" data-f="hist">Historial</button></div></div>
-<dialog id="dMas"><div class="dlg"><h3>Más</h3><p class="s muted" style="margin:0 0 10px">Complementos de Bolsillo Claro</p>
-  <button type="button" class="masOpt" id="masLista"><span style="font-size:24px">🛒</span><span>Lista del súper<small>Tacha, escanea el ticket y guarda tus compras</small></span></button>
-  <button type="button" class="masOpt" id="masLote"><span style="font-size:24px">🧾</span><span>Tickets en lote<small>Fotos de varios tickets: saca la cuenta y regístralos juntos</small></span></button>
-  <button type="button" class="masOpt" id="masAudit"><span style="font-size:24px">🔍</span><span>Auditoría financiera<small>Fortalezas, debilidades y cómo bajar tus deudas, con IA</small></span></button>
-  <button type="button" class="masOpt" id="masAjustes"><span style="font-size:24px">⚙️</span><span>Ajustes<small>Respaldo, recordatorios, perfiles y más</small></span></button>
-  <div class="actions"><button type="button" class="ghost" id="masCerrar">Cerrar</button></div></div></dialog>
 <dialog id="dScan"><form method="dialog" class="dlg" id="fScan">
   <h3>Escanear ticket o nota</h3>
   <p class="s muted" style="margin:0 0 8px">Toma una foto y la app llena el registro por ti. Tú revisas antes de guardar.</p>
@@ -1587,7 +1580,7 @@ window.__bcArrancar = () => {
     try { cpCambio(); } catch {}
   };
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  const dialogos = ["dMas", "dInforme", "dMov", "dDeuda", "dRec", "dImp", "dNomina", "dLista", "dGuardar", "dEditAp", "dPerfil", "dPerfiles"];
+  const dialogos = ["dInforme", "dMov", "dDeuda", "dRec", "dImp", "dNomina", "dLista", "dGuardar", "dEditAp", "dPerfil", "dPerfiles"];
   const algunoAbierto = () => dialogos.some((id) => $("#" + id).open);
 
   // ---------- Registro obligatorio ----------
@@ -4634,7 +4627,7 @@ window.__bcArrancar = () => {
     vista = v;
     const sub = SUBS.includes(v); const tab = sub ? (volverA === "resumen" ? "inicio" : volverA) : v;
     fabCerrar(); $("#fab").classList.toggle("hidden", v !== "inicio");
-    $$("nav button").forEach((x) => x.classList.toggle("on", x.dataset.v === (v === "lista" || v === "audit" || v === "lote" || tab === "ajustes" ? "mas" : tab === "cal" ? "movs" : tab)));
+    $$("nav button").forEach((x) => x.classList.toggle("on", x.dataset.v === (v === "lista" || v === "audit" || v === "lote" ? "" : tab === "cal" ? "movs" : tab)));
     ["perfiles", "inicio", "ingresos", "pagar", "mdeudas", "apartados", "sobra", "movs", "cal", "deudas", "ajustes", "plus", "sug", "hist", "versiones", "lista", "audit", "lote", "resumen"].forEach((k) => $("#v-" + k).classList.toggle("hidden", k !== vista));
     $("nav").classList.toggle("hidden", v === "perfiles" || (sub && volverA === "perfiles"));
     pintarSeccion(SECCION[v]);
@@ -5018,6 +5011,7 @@ window.__bcArrancar = () => {
   };
   $("#pfBtnLista").onclick = () => abrirLista("perfiles");
   $("#pfBtnAudit").onclick = () => irA("audit", "perfiles");
+  $("#pfBtnLote").onclick = () => irA("lote", "perfiles");
   $("#ajVersiones").onclick = () => irA("versiones", "ajustes");
   function pedirNuevoPerfil() {
     if (REG.lista.length >= 1 && REG.plan === "gratis") { plusPend = true; irA("plus"); return; }
@@ -6948,10 +6942,6 @@ window.__bcArrancar = () => {
     $("#lsCam").onclick = () => $("#lsFileCam").click();
     $("#lsGal").onclick = () => $("#lsFileGal").click();
     $$("#lsBar button").forEach((b) => (b.onclick = () => { lsFiltro = b.dataset.f; lsRender(); window.scrollTo(0, 0); }));
-    $("nav button[data-v=mas]").onclick = () => { try { $("#dMas").showModal(); } catch {} };
-    $("#masLista").onclick = () => { $("#dMas").close(); const d = SUBS.includes(vista) ? volverA : vista; const id = listaPerfilId(); if (id && id !== REG.activo) abrirLista(d); else irA("lista", d); };
-    $("#masAjustes").onclick = () => { $("#dMas").close(); irA("ajustes"); };
-    $("#masCerrar").onclick = () => $("#dMas").close();
   })();
   // ---------- Auditoría financiera con IA (complemento en «Más») ----------
   // Solo se envía un resumen ANÓNIMO: sin nombre, correo, notas, nombres de deudas ni de pagos, ni fechas exactas.
@@ -7067,7 +7057,6 @@ window.__bcArrancar = () => {
   (function audEventos() {
     $("#audGo").onclick = audGenerar;
     $("#audAlcance").onchange = () => { audAlcance = $("#audAlcance").value; audRender(); };
-    $("#masAudit").onclick = () => { $("#dMas").close(); irA("audit", SUBS.includes(vista) ? volverA : vista); };
   })();
   // ---------- Tickets en lote (complemento en «Más») ----------
   // Varias fotos → lectura local (gratis) → revisar → registrar cada ticket como gasto individual en el perfil elegido
@@ -7250,7 +7239,6 @@ window.__bcArrancar = () => {
       else if (e.target.closest(".ltDel")) { try { URL.revokeObjectURL(x.url); } catch {} LT.items.splice(LT.items.indexOf(x), 1); ltRender(); }
       else if (e.target.closest(".ltIA")) ltIA([x]);
     });
-    $("#masLote").onclick = () => { $("#dMas").close(); irA("lote", SUBS.includes(vista) ? volverA : vista); };
   })();
   if (location.protocol === "file:") window.__mf = {scheduleNative, leerAvisoBanco, procesarAvisos, pintarDetectados, semanaData, streak, revisarMeta, metaRacha, render: () => render(), pedirObjetivo, rpAbrir, rpInterpretar, saldoCuenta, cuentasDef, pintarObjCuentas, desgloseNota, ltAgregar, LT, ltRender, abrirLista, irA, atras, audResumen, audPintaInforme, audRender, lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
   try { if (depurarEventos() > 0) save(); } catch (e) {}
