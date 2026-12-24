@@ -1,5 +1,5 @@
 // Service worker: permite instalar la app y usarla sin internet.
-const CACHE = "prueba-mf-v2";
+const CACHE = "prueba-mf-v3";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./privacidad.html"];
 
 self.addEventListener("install", (e) => {

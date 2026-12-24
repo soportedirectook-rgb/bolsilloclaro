@@ -999,7 +999,7 @@
 </main>
 
 <dialog id="dRapido" aria-label="Registro rápido"><div class="dlg rp">
-  <div class="seg" id="rpTipo"><button type="button" data-t="gasto" class="on gasto">Gasto</button><button type="button" data-t="ingreso" class="ingreso">Ingreso</button><button type="button" data-t="deuda" class="deuda">Deuda</button></div>
+  <div class="seg" id="rpTipo"><button type="button" data-t="gasto" class="on gasto">Gasto</button><button type="button" data-t="ingreso" class="ingreso">Ingreso</button><button type="button" data-t="deuda" class="deuda">Pago de deuda</button></div>
   <div class="rpMonto" id="rpMonto" aria-live="polite">$0</div>
   <div class="rpTxtRow"><input id="rpTexto" placeholder="O escribe: café 45" autocomplete="off" aria-label="Escribe el gasto con palabras"><button type="button" class="ghost small hidden" id="rpMic" aria-label="Dictar">🎤</button></div>
   <div class="rpCuentas hidden" id="rpModo" role="group" aria-label="¿Con qué tarjeta?"></div>
@@ -4794,9 +4794,11 @@ window.__bcArrancar = () => {
       if (d && d.formato === 2 && Array.isArray(d.perfiles) && d.perfiles.length) {
         const nombres = d.perfiles.map((p) => p.nombre).join(", ");
         if (!confirm(`El respaldo tiene ${d.perfiles.length} perfil(es): ${nombres}. Reemplazará TODOS tus perfiles actuales. ¿Continuar?`)) return;
-        REG.lista.forEach((p) => borrarDatos(keyDe(p.id)));
-        d.perfiles.forEach((p) => { if (!p.datos || !Array.isArray(p.datos.movs)) throw new Error("perfil no válido: " + p.nombre); escribirDatos(keyDe(p.id), p.datos); });
+        // Primero se revisa todo el archivo y se guarda la copia para «Deshacer»; solo entonces se reemplaza
+        d.perfiles.forEach((p) => { if (!p.datos || !Array.isArray(p.datos.movs)) throw new Error("perfil no válido: " + p.nombre); });
         copiaAntes();
+        REG.lista.forEach((p) => borrarDatos(keyDe(p.id)));
+        d.perfiles.forEach((p) => escribirDatos(keyDe(p.id), p.datos));
         REG.lista = d.perfiles.map((p) => ({ id: p.id, nombre: p.nombre }));
         REG.activo = REG.lista.some((p) => p.id === d.activo) ? d.activo : REG.lista[0].id;
         if (d.plan) REG.plan = d.plan;
