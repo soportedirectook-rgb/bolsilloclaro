@@ -1,5 +1,5 @@
 // Service worker: permite instalar la app y usarla sin internet.
-const CACHE = "misfinanzas-v37";
+const CACHE = "misfinanzas-v38";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./privacidad.html"];
 
 self.addEventListener("install", (e) => {
