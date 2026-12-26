@@ -511,7 +511,7 @@
     </div>
     <div id="avRespaldo" class="alert hidden" style="margin:8px 0"></div>
     <div id="guia" class="card hidden"></div>
-    <div class="hola" style="margin-top:8px;display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div class="s muted" id="hoyTxt"></div><h2 id="holaTit">Hola, así va tu quincena</h2></div><button class="iconBtn" id="ojoBtn" type="button"></button></div>
+    <div class="hola" style="margin-top:8px;display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div class="s muted hidden" id="hoyTxt"></div><h2 id="holaTit">Hola</h2></div><button class="iconBtn" id="ojoBtn" type="button"></button></div>
     <div class="chips" id="perChips" data-noswipe role="group" aria-label="Elegir periodo"></div>
     <div class="card gauge" id="gaugeCard"></div>
     <div class="tiles" id="tilesRow">
@@ -525,8 +525,9 @@
     <button id="semanaMini" class="card semMini hidden" type="button"></button>
     <button id="detectCard" class="card semMini hidden" type="button"></button>
     <div id="pendingBanner" class="alert hidden"></div>
+    <div class="sobRow hidden" id="cuadrarBox"><div class="tileIn" style="cursor:default"><span style="flex-basis:100%;font-size:15px;font-weight:900">Cuadrar con mi banco</span><span class="sobQ">Escribe tu saldo y listo</span></div><button type="button" class="apBtn" id="cuadrarBtn">Cuadrar</button></div>
     <div class="sobRow" id="tSobBox"><button class="tileIn" id="tSob"><span id="tSobL">Me sobra</span> <b id="tSobV"></b><span class="sobQ" id="tSobQ"></span></button><button class="apBtn hidden" id="tApartar">Apartar</button></div>
-    <button class="ghost verRes" id="verResumen" type="button">Ver resumen del periodo ›</button>
+    <button class="ghost verRes hidden" id="verResumen" type="button">Ver resumen del periodo ›</button>
   </section>
 
   <!-- RESUMEN DEL PERIODO (apartados, salida de deudas y deuda total) -->
@@ -671,7 +672,7 @@
       <input type="file" id="edoFile" accept=".csv,.txt,.xlsx,.xls,.pdf,text/csv,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
     </div>
     <div class="card">
-      <input id="movBusca" type="search" placeholder="Nota, categoría o monto" autocomplete="off" style="margin-bottom:8px">
+      <input id="movBusca" type="search" placeholder="Nota, categoría, tarjeta o monto" autocomplete="off" style="margin-bottom:8px">
       <div class="vistaSel" id="movFiltro" style="margin-bottom:10px"><button type="button" data-mt="todos" class="on">Todos</button><button type="button" data-mt="gasto">Gastos</button><button type="button" data-mt="ingreso">Ingresos</button></div>
       <div id="movList"></div>
     </div>
@@ -830,7 +831,9 @@
     </div>
     <div class="card" data-ac="aj-objetivo">
       <h2>Objetivo y cuentas</h2>
-      <label for="ajObjetivo">Mi objetivo con este perfil</label>
+      <label for="ajApodo">Cómo quieres que te diga</label>
+    <input id="ajApodo" maxlength="20" autocomplete="off">
+    <label for="ajObjetivo">Mi objetivo con este perfil</label>
       <select id="ajObjetivo"></select>
       <label for="ajMeta" style="margin-top:10px">Mi meta de racha (días seguidos registrando)</label>
       <select id="ajMeta"></select>
@@ -1007,6 +1010,31 @@
   <div class="rpCuentas" id="rpCuentas"></div>
   <div class="rpPad" id="rpPad"></div>
   <div class="rpPie"><button type="button" class="ghost small" id="rpMas">Más opciones ›</button><button type="button" class="ghost small" id="rpCerrar">Cerrar</button></div>
+</div></dialog>
+<dialog id="dNombre" aria-label="Tu nombre"><form class="dlg" id="fNombre">
+  <h3>¿Cómo quieres que te diga?</h3>
+  <p class="s muted" style="margin:0 0 10px">Así te vamos a saludar. Puedes cambiarlo en Ajustes.</p>
+  <input id="nomInput" maxlength="20" autocomplete="off" aria-label="Tu nombre" style="font-size:22px;font-weight:800;text-align:center">
+  <button type="submit" class="big" style="width:100%;margin-top:12px">Continuar</button>
+  <button type="button" class="ghost" id="nomOmitir" style="width:100%;margin-top:8px;border:0">Ahora no</button>
+</form></dialog>
+<dialog id="dCuadrar" aria-label="Cuadrar con mi banco"><div class="dlg">
+  <h3>Cuadrar con mi banco</h3>
+  <div id="cuaCtaBox"><label for="cuaCta">Cuenta</label><select id="cuaCta"></select></div>
+  <label for="cuaSaldo">Saldo disponible en tu banco</label>
+  <input id="cuaSaldo" type="number" inputmode="decimal" step="0.01" placeholder="0.00" style="font-size:30px;font-weight:900;text-align:center">
+  <div class="chips hidden" id="cuaSep" role="group" aria-label="¿Ese saldo incluye lo apartado?" style="margin:8px 0;flex-wrap:wrap"><button type="button" class="chip" data-sep="1">Ya sin lo apartado</button><button type="button" class="chip" data-sep="0">Incluye lo apartado</button></div>
+  <div id="cuaRes" aria-live="polite"></div>
+  <div id="cuaOpc"></div>
+  <button type="button" class="ghost" id="cuaCerrar" style="width:100%;margin-top:10px">Cerrar</button>
+</div></dialog>
+<dialog id="dHistDeuda" aria-label="Movimientos de la deuda"><div class="dlg">
+  <h3 id="hdTit"></h3>
+  <div id="hdTot"></div>
+  <div class="chips" id="hdChips" style="margin:10px 0"><button type="button" class="chip on" data-hd="todo">Todo</button><button type="button" class="chip" data-hd="pago">Pagos</button><button type="button" class="chip" data-hd="uso">Compras</button></div>
+  <ul class="list" id="hdLista"></ul>
+  <p class="s muted" id="hdNota" style="margin:8px 0"></p>
+  <div class="row" style="gap:8px;justify-content:space-between"><button type="button" class="ghost" id="hdEditar">Editar deuda</button><button type="button" id="hdCerrar">Cerrar</button></div>
 </div></dialog>
 <dialog id="dObjetivo" aria-label="Tu objetivo"><div class="dlg">
   <h3>¿Para qué usarás este perfil?</h3>
@@ -3563,8 +3591,7 @@ window.__bcArrancar = () => {
     let Fm; if (Pp.ini > today()) { let Q = periodoActual(); while (Q.ini < Pp.ini) { Fm = analizar(Q, Fm).nextF; Q = sigPer(Q); } }
     const A = analizar(Pp, Fm); const B = analizar(sigPer(Pp), A.nextF);
     CUR = { A, B };
-    $("#hoyTxt").textContent = cap(parseISO(today()).toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" }));
-    $("#holaTit").textContent = `Hola, así va tu ${nom}`;
+    $("#holaTit").textContent = S.config.apodo ? `Hola, ${S.config.apodo}` : "Hola";
     const lista = [antPer(Pp), Pp, sigPer(Pp)];
     $("#perChips").innerHTML = lista.map((q, i) => `<button class="chip ${i === 1 ? "on" : ""}" data-off="${perOff + i - 1}" aria-pressed="${i === 1}">${rango(q)}</button>`).join("") +
       (perOff !== 0 ? `<button class="chip hoy" data-off="0">Hoy</button>` : "");
@@ -3584,8 +3611,11 @@ window.__bcArrancar = () => {
         const big = A.pagos.slice().sort((x, y) => y.real - x.real)[0];
         det = big ? `Tu pago más grande: ${big.e.nombre.replace(/ · atrasado$/, "")}, el ${fechaLarga(big.e.fecha)} (${money(big.real)}).` : "Sin pagos programados.";
       } else det = `Entraron ${money0(A.ingTot)} y se fueron ${money0(A.compromisos)}.`;
+      det = A.actual && A.porRecibir > 0 ? `Falta recibir ${money0(A.porRecibir)}.` : "";
+      if (res < 0) det = "Toca la dona para cubrirlo ›";
       if (vacio) { msg = "Aún no hay movimientos"; det = "Toca Mis ingresos, Mis gastos o Mis deudas para registrar lo que entra y sale."; }
       $("#gaugeCard").innerHTML = `
+        <button type="button" id="libreBtn" aria-label="${res >= 0 ? "Qué hacer con lo libre" : "Cómo cubrir lo que falta"}" style="background:none;border:0;padding:0;flex-shrink:0;display:flex">
         <svg width="148" height="148" viewBox="0 0 200 200" role="img" aria-label="Pagado ${money0(A.pagado)}, falta ${money0(A.falta)}, ${res >= 0 ? "libre " + money0(res) : "faltan " + money0(-res)}" style="flex-shrink:0">
           <circle cx="100" cy="100" r="80" fill="none" stroke="${vacio ? "var(--line)" : res >= 0 ? "var(--in-soft)" : "var(--out-soft)"}" stroke-width="22"/>
           <circle cx="100" cy="100" r="80" fill="none" stroke="var(--out)" stroke-width="22" stroke-dasharray="${a} ${C}" transform="rotate(-90 100 100)"/>
@@ -3593,24 +3623,29 @@ window.__bcArrancar = () => {
           <text x="100" y="92" text-anchor="middle" font-size="17" font-weight="700" fill="var(--muted)" font-family="Nunito,system-ui">${res >= 0 ? "Libre" : "Falta"}</text>
           <text x="100" y="122" text-anchor="middle" font-size="${Math.abs(res) >= 100000 ? 22 : 28}" font-weight="900" fill="${res >= 0 ? "var(--in)" : "var(--out)"}" font-family="Nunito,system-ui">${money0(Math.abs(res))}</text>
         </svg>
+        </button>
         <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
           <div style="font-size:18px;font-weight:800;line-height:1.25">${esc(msg)}</div>
-          <div class="s muted" style="line-height:1.4">${esc(det)}</div>
+          ${det ? `<div class="s muted" style="line-height:1.4">${esc(det)}</div>` : ""}
           <div class="leyenda${vacio ? " hidden" : ""}"><span><i style="background:var(--out)"></i>Ya pagado</span><span><i style="background:var(--out-mid)"></i>Falta pagar</span><span><i style="background:var(--in-mid)"></i>Libre</span></div>
         </div>
         <button class="histBtn${vacio ? " hidden" : ""}" id="histBtn" aria-label="Ver mi historial" style="top:auto;bottom:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>`;
       $("#histBtn").onclick = () => irA("hist", "inicio");
+      $("#libreBtn").onclick = () => { if (vacio) return; sobOpc = "abono"; render(); irA("sobra", "inicio"); };
     }
     $("#tilesRow").classList.remove("hidden");
     pintarFoco(A, Pp, vacio);
-    if (!S.config.objetivo && !objPedido && !navigator.webdriver) { objPedido = true; setTimeout(() => { if (!document.querySelector("dialog[open]")) pedirObjetivo(); }, 700); }
+    if ((!S.config.objetivo || !S.config.nombreVisto) && !objPedido && !navigator.webdriver) { objPedido = true; setTimeout(() => { if (!document.querySelector("dialog[open]")) { if (!S.config.nombreVisto) pedirNombre(); else pedirObjetivo(); } }, 700); }
     $("#tIngV").textContent = money0(A.ingTot);
     $("#tPagV").textContent = money0(A.gastosTot);
     $("#tDeuV").textContent = money0(A.deudasTot);
     $("#tSobL").textContent = res >= 0 ? "Me sobra" : "Me falta";
     $("#tSobV").textContent = money0(Math.abs(res));
     $("#tSobBox").className = "sobRow " + (res >= 0 ? "ok" : "falta");
-    $("#tSobBox").classList.toggle("hidden", vacio);
+    $("#tSobBox").classList.add("hidden");
+    const anotar = S.config.objetivo === "anotar";
+    ["#tIngV", "#tPagV", "#tDeuV", "#gaugeCard", "#ojoBtn"].forEach((k) => $(k).classList.toggle("hidden", anotar));
+    $("#cuadrarBox").classList.toggle("hidden", anotar || vacio);
     $("#tSobQ").textContent = res >= 0 ? "¿Qué hago con esto? ›" : "Cómo cubrirlo ›";
     $("#tApartar").classList.toggle("hidden", !(A.actual && res > 0.5));
     const nomDedI = sum(S.deudas.filter((d) => d.nominaRef && d.saldo > 0), (d) => d.minimo);
@@ -3727,7 +3762,7 @@ window.__bcArrancar = () => {
       const det = d.nominaRef ? "Descuento de nómina" : nx ? `Siguiente pago ${corta(nx.fecha)} · ${money(nx.monto)}` : `${d.tasa}% anual`;
       return `<li data-deuda="${d.id}" style="cursor:pointer"><div><div class="t">${esc(d.nombre)}</div><div class="s">${esc(det)}</div></div><b>${money(d.saldo)}</b></li>`;
     }).join("") + `<li><b>Deuda total</b><b style="color:var(--warn)">${money(sum(todas, (d) => d.saldo))}</b></li>` : `<li class="empty">Sin deudas registradas.</li>`;
-    $$("#deuTodas [data-deuda]").forEach((li) => (li.onclick = () => openDeuda(li.dataset.deuda)));
+    $$("#deuTodas [data-deuda]").forEach((li) => (li.onclick = () => histDeuda(li.dataset.deuda)));
   }
   // Lista de apartados; el índice es el lugar del apartado en A.apart
   // Texto de un pago ya confirmado: cuándo se pagó y si fue antes de su fecha
@@ -3755,7 +3790,7 @@ window.__bcArrancar = () => {
     const enPer = APV.filter((x) => x.np && x.np.fecha <= P0.fin);
     const prox = APV.find((x) => x.np);
     $("#tApa").classList.toggle("hidden", !APV.length);
-    $("#tApa").innerHTML = `<span><span class="t1">Apartados</span><span class="s muted" style="display:block">${prox ? `Próximo pago: ${esc(prox.a.f.nombre)}, ${corta(prox.np.fecha)}` : "Dinero guardado para después"}</span></span><b>${money0(total)} ›</b>`;
+    $("#tApa").innerHTML = `<span><span class="t1">Apartados</span><span class="s muted" style="display:block">${prox ? `Próximo pago: ${esc(prox.a.f.nombre)}, ${corta(prox.np.fecha)}` : "Dinero guardado para después"}</span></span><b>${S.config.objetivo === "anotar" ? "›" : money0(total) + " ›"}</b>`;
     $("#apvSub").textContent = "Lo que tienes guardado para tus pagos";
     $("#apvProg").innerHTML = `<div class="row"><b>Tienes apartado</b><b style="font-size:22px">${money(total)}</b></div>
       <div class="s" style="margin-top:4px">${enPer.length ? `En esta ${nomPer()} vence${enPer.length === 1 ? "" : "n"} ${enPer.length} pago${enPer.length === 1 ? "" : "s"} por ${money0(sum(enPer, (x) => x.np.monto))}` : prox ? `Tu próximo pago es el ${fechaLarga(prox.np.fecha)}` : "Sin pagos con fecha"}</div>`;
@@ -3913,7 +3948,7 @@ window.__bcArrancar = () => {
     $("#mLabel").textContent = monthName(mesVista);
     const q = movQ.trim().toLowerCase(); const filtrando = !!q || movT !== "todos";
     $("#mLabel").parentElement.classList.toggle("hidden", filtrando);
-    const lista = S.movs.filter((m) => filtrando ? ((movT === "todos" || m.tipo === movT) && (!q || [m.nota, m.categoria, String(m.monto), money(m.monto), ...(m.items || []).map((x) => x.c)].some((x) => String(x || "").toLowerCase().includes(q)))) : monthKey(m.fecha) === mesVista).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id.localeCompare(a.id)).slice(0, filtrando ? 300 : 100000);
+    const lista = S.movs.filter((m) => filtrando ? ((movT === "todos" || m.tipo === movT) && (!q || [m.nota, m.categoria, deudaTxt(m), String(m.monto), money(m.monto), ...(m.items || []).map((x) => x.c)].some((x) => String(x || "").toLowerCase().includes(q)))) : monthKey(m.fecha) === mesVista).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id.localeCompare(a.id)).slice(0, filtrando ? 300 : 100000);
     let html = ""; let lastDay = "";
     lista.forEach((m) => {
       if (m.fecha !== lastDay) { if (lastDay) html += "</ul>"; lastDay = m.fecha; html += `<div class="day">${parseISO(m.fecha).toLocaleDateString("es-MX", { weekday: "long", day: "numeric" })}</div><ul class="list">`; }
@@ -4054,6 +4089,8 @@ window.__bcArrancar = () => {
       <p class="s muted" style="margin:8px 0 0">Es una simulación con lo que tienes capturado (ingresos, gastos fijos y deudas). Las comisiones y cambios de tasa no se incluyen. No es asesoría financiera.</p>`;
     $("#psColchon").onchange = (e) => { S.config.colchon = Math.max(0, parseFloat(e.target.value) || 0); save(); pintarPlanSalida(); };
   }
+  // Para buscar: nombre de la deuda del movimiento y «tarjeta» si es de una tarjeta
+  function deudaTxt(m) { const d = m.deudaId && S.deudas.find((x) => x.id === m.deudaId); return d ? `${d.nombre} ${/tarjeta/i.test(d.tipoDeuda || "Tarjeta") ? "tarjeta" : ""}` : ""; }
   function renderDeudas() {
     try { pintarPlanSalida(); } catch (e) { console.error(e); }
     const activas = S.deudas.filter((d) => d.saldo > 0);
@@ -4140,7 +4177,7 @@ window.__bcArrancar = () => {
     requestAnimationFrame(paso);
   }
   // ===== Objetivo, cuentas y registro rápido =====
-  const OBJ = { saldo: ["Solo saber mi saldo", "Ver cuánto tengo y registrar sin complicarme"], gasto: ["Gastar menos", "Un número diario y control por categoría"], ahorro: ["Ahorrar", "Cuánto puedo apartar y cómo voy"], creditos: ["Salir de deudas", "Deudas, próximos pagos y avance"] };
+  const OBJ = { anotar: ["Solo anotar", "Sin objetivo y sin mostrar saldos"], saldo: ["Solo saber mi saldo", "Ver cuánto tengo y registrar sin complicarme"], gasto: ["Gastar menos", "Un número diario y control por categoría"], ahorro: ["Ahorrar", "Cuánto puedo apartar y cómo voy"], creditos: ["Salir de deudas", "Deudas, próximos pagos y avance"] };
   function cuentasDef() { if (!Array.isArray(S.cuentas) || !S.cuentas.length) S.cuentas = [{ id: "banco", nombre: "Banco", ini: 0 }, { id: "efectivo", nombre: "Efectivo", ini: 0 }]; return S.cuentas; }
   function movCuenta(m) { const cs = cuentasDef(); return m.cuenta && cs.some((c) => c.id === m.cuenta) ? m.cuenta : cs[0].id; }
   function saldoCuenta(c) { return r2((c.ini || 0) + sum(S.movs.filter((m) => !m.compra && movCuenta(m) === c.id), (m) => (m.tipo === "ingreso" ? m.monto : -m.monto))); }
@@ -4149,6 +4186,7 @@ window.__bcArrancar = () => {
   function pintarFoco(A, Pp, vacio) {
     const f = $("#focoCard"), c = $("#cuentasCard"); if (!f || !c) return;
     const obj = S.config.objetivo || "saldo"; const cs = cuentasDef(); const res = A.resultado;
+    const sinFoco = obj === "saldo" || obj === "anotar"; // Inicio limpio: sin «Tienes en total»
     const pend = A.pagos.filter((p) => !p.hecho && !p.omitido);
     const dias = diasHastaFin(Pp.fin);
     const hoyPuedes = A.actual && res > 0 ? res / dias : 0;
@@ -4173,10 +4211,10 @@ window.__bcArrancar = () => {
     }
     const rc = streak();
     if (rc >= 2) h += `<div class="racha">🔥 ${rc} días registrando · meta ${metaRacha()}</div>`;
-    f.innerHTML = h; f.classList.toggle("hidden", vacio);
+    f.innerHTML = sinFoco ? "" : h; f.classList.toggle("hidden", vacio || sinFoco);
     f.querySelectorAll("[data-num]").forEach((el) => contar(el, parseFloat(el.dataset.num)));
     try { pintarSemana(); revisarMeta(); pintarDetectados(); } catch (e) {}
-    if (cs.length > 1 && !vacio) {
+    if (cs.length > 1 && !vacio && !sinFoco) {
       const porC = {}; cs.forEach((x) => (porC[x.id] = []));
       pend.forEach((p) => { (porC[cuentaDeEvento(p.e)] = porC[cuentaDeEvento(p.e)] || []).push(p); });
       c.innerHTML = `<div class="fLbl" style="font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Por cuenta</div>` + cs.map((x) => {
@@ -4343,11 +4381,105 @@ window.__bcArrancar = () => {
     const r = new SR(); r.lang = "es-MX"; r.onresult = (ev) => { $("#rpTexto").value = ev.results[0][0].transcript; rpTexto(); const o = rpInterpretar($("#rpTexto").value); if (o.cat && parseFloat(rp.monto) > 0) rpGuardar(o.cat); };
     r.onerror = () => toast("No pude escuchar. Escribe el gasto."); try { r.start(); toast("Te escucho…"); } catch (e) {}
   };
+  // ---------- Cómo quiere que le digan ----------
+  function pedirNombre() {
+    const p = $("#perfilNom").textContent.trim();
+    $("#nomInput").value = S.config.apodo || (p && p !== "Personal" ? p : "");
+    if (!$("#dNombre").open) $("#dNombre").showModal();
+  }
+  function cerrarNombre(nombre) {
+    S.config.nombreVisto = true; if (nombre != null) S.config.apodo = nombre.trim().slice(0, 20);
+    save(); $("#dNombre").close(); render();
+    if (!S.config.objetivo) pedirObjetivo();
+  }
+  $("#fNombre").onsubmit = (ev) => { ev.preventDefault(); cerrarNombre($("#nomInput").value); };
+  $("#nomOmitir").onclick = () => cerrarNombre(null);
+
+  // ---------- Cuadrar con mi banco: se escribe el saldo y solo se explica la diferencia ----------
+  let cuaSepSel = null;
+  const cuaApartado = () => r2(sum(APV, (x) => x.a.ya));
+  function cuaDatos() {
+    const cs = cuentasDef(); const c = cs.find((x) => x.id === $("#cuaCta").value) || cs[0];
+    const real = parseFloat($("#cuaSaldo").value); const todo = saldoCuenta(c);
+    const ap = c.id === cs[0].id ? cuaApartado() : 0;
+    let sep = cuaSepSel != null ? cuaSepSel : S.config.bancoSepara;
+    if (sep == null) sep = ap > 0 && !isNaN(real) && Math.abs(real - (todo - ap)) < Math.abs(real - todo);
+    const esperado = r2(todo - (sep ? ap : 0));
+    return { cs, c, real, ap, sep: !!sep, esperado, dif: r2(real - esperado) };
+  }
+  function cuadrarAbrir() {
+    const cs = cuentasDef(); cuaSepSel = null;
+    $("#cuaCta").innerHTML = cs.map((x) => `<option value="${x.id}">${esc(x.nombre)}</option>`).join("");
+    $("#cuaCtaBox").classList.toggle("hidden", cs.length < 2);
+    $("#cuaSaldo").value = ""; cuadrarPinta(); $("#dCuadrar").showModal();
+  }
+  function cuadrarPinta() {
+    const x = cuaDatos(); const res = $("#cuaRes"), opc = $("#cuaOpc");
+    $("#cuaSep").classList.toggle("hidden", !(x.ap > 0) || isNaN(x.real));
+    $$("#cuaSep [data-sep]").forEach((b) => b.classList.toggle("on", (b.dataset.sep === "1") === x.sep));
+    if (isNaN(x.real)) { res.innerHTML = ""; opc.innerHTML = ""; return; }
+    res.innerHTML = `<div class="grid3" style="grid-template-columns:1fr 1fr;margin:10px 0"><div class="kpi"><small>La app calculaba</small><b>${money(x.esperado)}</b></div><div class="kpi"><small>Diferencia</small><b class="${x.dif < 0 ? "out" : "in"}">${x.dif > 0 ? "+" : x.dif < 0 ? "−" : ""}${money(Math.abs(x.dif))}</b></div></div>` + (x.sep && x.ap > 0 ? `<p class="s muted" style="margin:0 0 8px">No cuenta ${money(x.ap)} que tienes apartado.</p>` : "");
+    const op = (k, t, d) => `<button type="button" class="ghost" data-cua="${k}" style="display:block;width:100%;height:auto;min-height:60px;text-align:left;margin:8px 0;padding:10px 14px;color:var(--ink)"><b style="color:var(--brand-ink)">${t}</b><br><span class="s muted" style="font-weight:600">${d}</span></button>`;
+    if (Math.abs(x.dif) < 0.005) opc.innerHTML = `<p style="font-weight:800;color:var(--in);text-align:center">¡Cuadrado! Tu app coincide con tu banco.</p>`;
+    else opc.innerHTML = `<p style="font-weight:800;margin:6px 0">¿Qué fue la diferencia?</p>` +
+      (x.dif < 0 ? op("mov", "Gastos chicos", "Se anota todo junto") : op("mov", "Entró dinero que no anoté", "Se anota como ingreso")) +
+      op("pend", x.dif < 0 ? "Un pago pendiente" : "Un depósito pendiente", "Lo eliges de tus pendientes") +
+      (x.cs.length > 1 ? op("cta", "Moví entre mis cuentas", "No cuenta como gasto ni ingreso") : "") +
+      op("ini", "Solo corregir el saldo", "No se anota ningún movimiento");
+    $$("#cuaOpc [data-cua]").forEach((b) => (b.onclick = () => cuadrarAplica(b.dataset.cua)));
+  }
+  function cuadrarAplica(k) {
+    const x = cuaDatos(); if (isNaN(x.real) || Math.abs(x.dif) < 0.005) return;
+    if (x.ap > 0 && cuaSepSel != null) S.config.bancoSepara = cuaSepSel; // solo se recuerda lo que la persona eligió
+    const sale = x.dif < 0, m = r2(Math.abs(x.dif));
+    if (k === "pend") {
+      const H = analizar(periodoActual());
+      const lista = (sale ? H.pagos : H.ingresos).filter((p) => !p.hecho && !p.omitido);
+      $("#cuaOpc").innerHTML = lista.length ? lista.map((p, i) => `<button type="button" class="ghost" data-cp="${i}" style="display:flex;justify-content:space-between;width:100%;margin:6px 0;color:var(--ink)"><span>${esc(String(p.e.nombre).replace(/ · atrasado$/, ""))} · ${corta(p.e.fecha)}</span><b>${money(p.real)}</b></button>`).join("") : `<p class="s muted">No tienes pendientes en este periodo.</p>`;
+      $$("#cuaOpc [data-cp]").forEach((b) => (b.onclick = () => { $("#dCuadrar").close(); openEvento(lista[+b.dataset.cp].e, 1); }));
+      return;
+    }
+    if (k === "cta") {
+      const otras = x.cs.filter((c) => c.id !== x.c.id);
+      $("#cuaOpc").innerHTML = `<p style="font-weight:800;margin:6px 0">${sale ? "¿A qué cuenta se fue?" : "¿De qué cuenta llegó?"}</p>` + otras.map((c) => `<button type="button" class="ghost" data-co="${c.id}" style="display:block;width:100%;margin:6px 0">${esc(c.nombre)}</button>`).join("");
+      $$("#cuaOpc [data-co]").forEach((b) => (b.onclick = () => { const o = x.cs.find((c) => c.id === b.dataset.co); x.c.ini = r2((x.c.ini || 0) + x.dif); o.ini = r2((o.ini || 0) - x.dif); save(); $("#dCuadrar").close(); render(); toast("Listo, tu saldo ya cuadra"); }));
+      return;
+    }
+    if (k === "ini") x.c.ini = r2((x.c.ini || 0) + x.dif);
+    else { S.movs.push({ id: uid(), tipo: sale ? "gasto" : "ingreso", monto: m, categoria: "Otros", fecha: today(), nota: sale ? "Gastos chicos (cuadre)" : "Ingreso sin anotar (cuadre)", cuenta: x.c.id }); S.checkins[today()] = "registrado"; }
+    save(); $("#dCuadrar").close(); render(); toast("Listo, tu saldo ya cuadra");
+  }
+  $("#cuadrarBtn").onclick = cuadrarAbrir;
+  $("#cuaSaldo").oninput = cuadrarPinta;
+  $("#cuaCta").onchange = () => { cuaSepSel = null; cuadrarPinta(); };
+  $$("#cuaSep [data-sep]").forEach((b) => (b.onclick = () => { cuaSepSel = b.dataset.sep === "1"; cuadrarPinta(); }));
+  $("#cuaCerrar").onclick = () => $("#dCuadrar").close();
+
+  // ---------- Movimientos de cada deuda ----------
+  let hdId = null, hdVer = "todo";
+  function histDeuda(id) { hdId = id; hdVer = "todo"; pintaHistDeuda(); $("#dHistDeuda").showModal(); }
+  function pintaHistDeuda() {
+    const d = S.deudas.find((x) => x.id === hdId); if (!d) return;
+    $("#hdTit").textContent = d.nombre;
+    $("#hdTot").innerHTML = `<div class="kpi"><small>Hoy debes</small><b style="font-size:26px;color:var(--warn)">${money(d.saldo)}</b></div>`;
+    $$("#hdChips [data-hd]").forEach((b) => b.classList.toggle("on", b.dataset.hd === hdVer));
+    const L = S.movs.filter((m) => m.deudaId === d.id).map((m) => ({ m, uso: !!m.compra || m.tipo === "ingreso" }))
+      .filter((x) => hdVer === "todo" || (hdVer === "uso") === x.uso).sort((a, b) => b.m.fecha.localeCompare(a.m.fecha) || b.m.id.localeCompare(a.m.id));
+    $("#hdLista").innerHTML = L.length ? L.map(({ m, uso }) => `<li data-mov="${m.id}" role="button" tabindex="0" style="cursor:pointer"><div style="min-width:0"><div class="t">${esc(uso ? m.nota || m.categoria : m.extra ? "Abono a capital" : "Pago")}</div><div class="s">${esc(corta(m.fecha))} · <b style="color:var(--${uso ? "warn" : "in"})">${uso ? "Usaste" : "Pagaste"}</b>${m.abono ? ` · bajó tu deuda ${money(m.abono)}` : ""}</div></div><b style="color:var(--${uso ? "warn" : "in"})">${uso ? "+" : "−"}${money(m.monto)}</b></li>`).join("") : `<li class="empty">Aún no hay movimientos capturados.</li>`;
+    $("#hdNota").textContent = "Solo aparece lo registrado en la app." + (d.nominaRef ? " Los descuentos de nómina no generan movimiento." : "");
+  }
+  $$("#hdChips [data-hd]").forEach((b) => (b.onclick = () => { hdVer = b.dataset.hd; pintaHistDeuda(); }));
+  $("#hdCerrar").onclick = () => $("#dHistDeuda").close();
+  $("#hdEditar").onclick = () => { $("#dHistDeuda").close(); openDeuda(hdId); };
+  $("#hdLista").addEventListener("click", (ev) => { if (ev.target.closest("[data-mov]")) $("#dHistDeuda").close(); }, true);
+
   // Ajustes: objetivo y cuentas
   function pintarObjCuentas() {
     const sel = $("#ajObjetivo"); if (!sel) return;
     sel.innerHTML = Object.entries(OBJ).map(([k, v]) => `<option value="${k}"${(S.config.objetivo || "saldo") === k ? " selected" : ""}>${v[0]}</option>`).join("");
     sel.onchange = () => { S.config.objetivo = sel.value; save(); render(); };
+    const an = $("#ajApodo"); if (document.activeElement !== an) an.value = S.config.apodo || "";
+    an.onchange = () => { S.config.apodo = an.value.trim().slice(0, 20); S.config.nombreVisto = true; save(); render(); };
     const mt = $("#ajMeta"); mt.innerHTML = [7, 14, 30, 60].map((d) => `<option value="${d}"${metaRacha() === d ? " selected" : ""}>${d} días</option>`).join("");
     mt.onchange = () => { S.config.metaRacha = parseInt(mt.value); S.config.metaNivel = 0; save(); render(); };
     const cs = cuentasDef();
