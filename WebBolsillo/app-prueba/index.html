@@ -517,15 +517,15 @@
     <div class="tiles" id="tilesRow">
       <button class="tile t-in" id="tIng"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span>Mis ingresos</span><b id="tIngV"></b></button>
       <button class="tile t-out" id="tPag"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span>Mis gastos</span><b id="tPagV"></b></button>
-      <button class="tile t-sun" id="tDeu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18"/></svg><span>Mis deudas</span><b id="tDeuV"></b></button>
+      <button class="tile t-sun" id="tDeu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18"/></svg><span>Pagos de deuda</span><b id="tDeuV"></b></button>
     </div>
+    <div class="sobRow hidden" id="cuadrarBox"><div class="tileIn" style="cursor:default"><span style="flex-basis:100%;font-size:15px;font-weight:900">Cuadrar con mi banco</span><span class="sobQ">Escribe tu saldo y listo</span></div><button type="button" class="apBtn" id="cuadrarBtn">Cuadrar</button></div>
     <button class="apIni hidden" id="tApa" type="button" aria-label="Ver mis apartados"></button>
     <div id="focoCard" class="card foco hidden"></div>
     <div id="cuentasCard" class="card hidden"></div>
     <button id="semanaMini" class="card semMini hidden" type="button"></button>
     <button id="detectCard" class="card semMini hidden" type="button"></button>
     <div id="pendingBanner" class="alert hidden"></div>
-    <div class="sobRow hidden" id="cuadrarBox"><div class="tileIn" style="cursor:default"><span style="flex-basis:100%;font-size:15px;font-weight:900">Cuadrar con mi banco</span><span class="sobQ">Escribe tu saldo y listo</span></div><button type="button" class="apBtn" id="cuadrarBtn">Cuadrar</button></div>
     <div class="sobRow" id="tSobBox"><button class="tileIn" id="tSob"><span id="tSobL">Me sobra</span> <b id="tSobV"></b><span class="sobQ" id="tSobQ"></span></button><button class="apBtn hidden" id="tApartar">Apartar</button></div>
     <button class="ghost verRes hidden" id="verResumen" type="button">Ver resumen del periodo ›</button>
   </section>
@@ -1601,6 +1601,7 @@ window.__bcArrancar = () => {
   const P = NATIVE ? CAP.Plugins : {};
   let notifTimer = null;
   const save = () => {
+    try { if (S.deudas && S.deudas.length) { S.deudaHist = S.deudaHist || {}; S.deudaHist[today()] = Math.round(S.deudas.reduce((t, d) => t + (d.saldo || 0), 0) * 100) / 100; const ks = Object.keys(S.deudaHist).sort(); ks.slice(0, Math.max(0, ks.length - 400)).forEach((k) => delete S.deudaHist[k]); } } catch {}
     try { escribirDatos(KEY, S); } catch (e) { toast("No se pudo guardar: " + e.message); }
     if (NATIVE) { clearTimeout(notifTimer); notifTimer = setTimeout(() => scheduleNative().catch(() => {}), 800); }
     try { if (NB && NB.vinculado && !NB.sucio) { NB.sucio = true; nbGuardar(); } } catch {}   // cambios de este teléfono aún sin respaldar
@@ -4209,22 +4210,66 @@ window.__bcArrancar = () => {
       const tot = sum(cs, saldoCuenta);
       h = `<div class="fLbl">Tienes en total</div><div class="fBig ${tot >= 0 ? "" : "neg"}" data-num="${tot}">${money0(tot)}</div><div class="s muted">${hoyPuedes > 0 ? `Hoy puedes gastar ${money0(hoyPuedes)}.` : cs.map((x) => `${esc(x.nombre)} ${money0(saldoCuenta(x))}`).join(" · ")}</div>`;
     }
+    if (obj === "creditos") h += `<div id="deudaGraf"></div>`;
     const rc = streak();
     if (rc >= 2) h += `<div class="racha">🔥 ${rc} días registrando · meta ${metaRacha()}</div>`;
     f.innerHTML = sinFoco ? "" : h; f.classList.toggle("hidden", vacio || sinFoco);
     f.querySelectorAll("[data-num]").forEach((el) => contar(el, parseFloat(el.dataset.num)));
     try { pintarSemana(); revisarMeta(); pintarDetectados(); } catch (e) {}
-    if (cs.length > 1 && !vacio && !sinFoco) {
-      const porC = {}; cs.forEach((x) => (porC[x.id] = []));
-      pend.forEach((p) => { (porC[cuentaDeEvento(p.e)] = porC[cuentaDeEvento(p.e)] || []).push(p); });
-      c.innerHTML = `<div class="fLbl" style="font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Por cuenta</div>` + cs.map((x) => {
-        const ps = porC[x.id] || []; const tp = sum(ps, (p) => p.real);
-        const lis = ps.slice(0, 3).map((p) => `${esc(String(p.e.nombre).replace(/ · atrasado$/, ""))} ${money0(p.real)}`).join(" · ");
-        return `<div class="cuRow"><div style="min-width:0"><b>${esc(x.nombre)}</b><div class="cuPend">${ps.length ? `Pendiente (${ps.length}): ${lis}${ps.length > 3 ? ` y ${ps.length - 3} más` : ""} · ${money0(tp)}` : "Sin pendientes"}</div></div><b>${money0(saldoCuenta(x))}</b></div>`;
-      }).join("");
-      c.classList.remove("hidden");
-    } else c.classList.add("hidden");
+    pintarGrafDeuda();
+    c.classList.add("hidden"); // «Por cuenta» se quitó del Inicio: el saldo se revisa en «Cuadrar con mi banco»
   }
+  // ---------- Gráfica de la deuda total ----------
+  const deudaTotal = () => r2(sum(S.deudas, (d) => d.saldo || 0));
+  const deltaDeuda = (m) => (m.compra || m.tipo === "ingreso" ? m.monto : -(m.abono != null ? m.abono : m.monto) + (m.interes || 0));
+  let grafSel = null;
+  // Puntos: días con pagos o compras (reconstruidos hacia atrás) más las fotos diarias que guarda save()
+  function serieDeuda() {
+    const hoy = today(), tot = deudaTotal(), ids = new Set(S.deudas.map((d) => d.id));
+    const movs = S.movs.filter((m) => m.deudaId && ids.has(m.deudaId) && m.fecha <= hoy);
+    const despues = (f, inclusive) => r2(tot - sum(movs.filter((m) => (inclusive ? m.fecha >= f : m.fecha > f)), deltaDeuda));
+    const pts = {}; Object.entries(S.deudaHist || {}).forEach(([f, v]) => { if (f < hoy) pts[f] = v; });
+    movs.forEach((m) => { pts[m.fecha] = despues(m.fecha, false); });
+    const orden = Object.keys(pts).concat(hoy in pts ? [] : [hoy]).sort(); pts[hoy] = tot;
+    const L = orden.map((f) => ({ f, v: pts[f] }));
+    const primero = movs.map((m) => m.fecha).sort()[0];
+    if (primero && primero === L[0].f) L.unshift({ f: primero, v: despues(primero, true), antes: true });
+    return L.slice(-30);
+  }
+  function pintarGrafDeuda() {
+    const el = $("#deudaGraf"); if (!el) return;
+    el.onclick = (ev) => ev.stopPropagation();
+    const L = serieDeuda();
+    if (L.length < 2) { el.innerHTML = `<p class="s muted" style="margin:8px 0 0">Tu gráfica aparecerá con tus primeros pagos o compras.</p>`; return; }
+    const W = 326, H = 92, t0 = +parseISO(L[0].f), t1 = +parseISO(L[L.length - 1].f);
+    const vs = L.map((p) => p.v), min = Math.min(...vs), max = Math.max(...vs), ran = max - min || 1;
+    const X = (p, i) => (p.antes ? 8 : t1 === t0 ? (i ? W - 8 : 8) : 8 + ((+parseISO(p.f) - t0) / (t1 - t0)) * (W - 16) + (i === 1 && L[0].antes ? 14 : 0));
+    const P = L.map((p, i) => [Math.min(W - 8, X(p, i)), 10 + ((max - p.v) / ran) * (H - 24)]);
+    const linea = P.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+    const dif = r2(L[L.length - 1].v - L[0].v), color = dif <= 0 ? "var(--in)" : "var(--out)";
+    if (grafSel != null && (grafSel >= L.length || L[grafSel].antes)) grafSel = null;
+    const fc = (f) => corta(f).replace(/^\w+,? /, "");
+    let h = dif ? `<div style="display:inline-block;margin:6px 0 4px;background:var(--${dif < 0 ? "in" : "out"}-soft);color:${color};border-radius:99px;padding:3px 12px;font-weight:800;font-size:14px">${dif < 0 ? "↓ Bajó" : "↑ Subió"} ${money0(Math.abs(dif))} desde el ${corta(L[0].f)}</div>` : "";
+    h += `<svg width="100%" viewBox="0 0 ${W} ${H + 18}" role="group" aria-label="Cómo ha cambiado tu deuda" style="display:block;overflow:visible">
+      <polygon points="${P[0][0]},${H} ${linea} ${P[P.length - 1][0]},${H}" fill="${color}" opacity=".12"/>
+      <polyline points="${linea}" fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      ${grafSel != null ? `<line x1="${P[grafSel][0]}" x2="${P[grafSel][0]}" y1="0" y2="${H}" stroke="var(--muted)" stroke-dasharray="3 4"/>` : ""}
+      ${P.map(([x, y], i) => (L[i].antes ? "" : `<g data-gp="${i}" role="button" tabindex="0" aria-label="${esc(corta(L[i].f))}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="15" fill="transparent"/><circle cx="${x}" cy="${y}" r="${i === grafSel ? 8 : 5}" fill="${i === grafSel ? "var(--ink)" : color}"/></g>`)).join("")}
+      <text x="4" y="${H + 15}" font-size="12" font-weight="700" fill="var(--muted)">${esc(corta(L[0].f))}</text>
+      <text x="${W - 4}" y="${H + 15}" text-anchor="end" font-size="12" font-weight="700" fill="var(--muted)">Hoy</text></svg>`;
+    if (grafSel == null) h += `<div class="s muted" style="margin-top:2px">Toca un punto para ver qué pasó</div>`;
+    else {
+      const p = L[grafSel];
+      const ms = S.movs.filter((m) => m.deudaId && m.fecha === p.f && S.deudas.some((d) => d.id === m.deudaId));
+      h += `<div id="grafDet" style="border:1px solid var(--line);border-radius:16px;padding:6px 12px 10px;margin-top:8px"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(corta(p.f))}</b><button type="button" class="ghost" id="grafCerrar" aria-label="Cerrar detalle" style="width:44px;height:44px;border:0;padding:0;font-size:22px">×</button></div>` +
+        (ms.length ? ms.map((m) => { const uso = deltaDeuda(m) > 0 && (m.compra || m.tipo === "ingreso"); const d = S.deudas.find((x) => x.id === m.deudaId); return `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><div style="min-width:0"><b>${esc(uso ? m.nota || m.categoria : "Pago")}</b><div class="s muted">${uso ? "Usaste" : "Pagaste"} · ${esc(d.nombre)}</div></div><b style="color:var(--${uso ? "warn" : "in"});white-space:nowrap">${uso ? "+" : "−"}${money0(m.monto)}</b></div>`; }).join("") : `<div class="s muted" style="padding:6px 0;border-top:1px solid var(--line)">Cambió el saldo de una deuda, sin un movimiento registrado.</div>`) +
+        `<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;font-weight:800"><span>Quedaste debiendo</span><span>${money0(p.v)}</span></div></div>`;
+    }
+    el.innerHTML = h;
+    el.querySelectorAll("[data-gp]").forEach((g) => { const ver = () => { grafSel = +g.dataset.gp; pintarGrafDeuda(); }; g.onclick = ver; g.onkeydown = (ev) => { if (ev.key === "Enter") ver(); }; });
+    const x = el.querySelector("#grafCerrar"); if (x) x.onclick = () => { grafSel = null; pintarGrafDeuda(); };
+  }
+
   let objPedido = false; // en pruebas automáticas (webdriver) no se abre solo
   function pedirObjetivo() {
     $("#objOpc").innerHTML = Object.entries(OBJ).map(([k, v]) => `<button type="button" class="ghost" data-obj="${k}" style="display:block;width:100%;height:auto;min-height:64px;text-align:left;margin:8px 0;padding:12px 14px;line-height:1.35;color:var(--ink)"><b style="color:var(--brand-ink)">${v[0]}</b><br><span class="s muted" style="font-weight:600">${v[1]}</span></button>`).join("");
