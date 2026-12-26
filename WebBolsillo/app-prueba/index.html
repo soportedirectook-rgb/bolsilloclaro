@@ -189,6 +189,7 @@
   .vistaSel{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 12px}
   .vistaSel button{flex:1;background:none;color:var(--muted);box-shadow:none;min-height:44px;font-weight:700;border-radius:11px}
   .vistaSel button.on{background:var(--brand);color:var(--on,#fff)}
+  #deudaList li.sub{padding-left:18px}
   #movFiltro{gap:4px}#movFiltro button{min-width:0;padding-left:4px;padding-right:4px}
   .mesTres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mesTres small{display:block;color:var(--muted);font-weight:700}.mesTres b{font-size:18px;white-space:nowrap}
   #mesTar{color:var(--warn)}
@@ -574,8 +575,7 @@
     <button class="apLink box-sun hidden" id="apaDBox"></button>
     <div class="box box-sun" id="deuTotBox" style="padding:12px 16px"><div class="row"><b style="font-size:18px">Total deudas del periodo</b><b style="font-size:22px" id="deuTotV"></b></div><div class="s muted" id="deuTotNota" style="margin-top:4px"></div></div>
     <div class="note hidden" id="deuNomNota" style="background:var(--card);color:var(--muted);border:1.5px dashed var(--line);border-radius:14px;padding:10px 14px"></div>
-    <div class="sect">Todo lo que debo</div>
-    <div class="box"><ul class="list" id="deuTodas"></ul></div>
+    <button class="ghost big" id="deuVerTodo" style="width:100%;margin-bottom:8px">Ver todo lo que debo</button>
     <button class="ghost big" id="deuPlan" style="width:100%">Ver mi plan para salir de deudas</button>
   </section>
 
@@ -732,7 +732,7 @@
     <div class="card dvPeriodo">
       <div class="grid2">
         <div class="kpi"><small>Deuda total</small><b class="out" id="dTotal">$0</b></div>
-        <div class="kpi"><small>Pagos mínimos al mes</small><b id="dMinMes">$0</b></div>
+        <div class="kpi"><small id="dProxL">Próximo pago</small><b id="dProx">—</b></div>
       </div>
     </div>
     <div class="card dvPlan" data-ac="deu-met" data-ac-abierto>
@@ -746,13 +746,15 @@
     <div class="card dvPlan" id="planSalida" data-ac="deu-plan" data-ac-abierto></div>
     <div class="card dvPeriodo" data-ac="deu-mis" data-ac-abierto>
       <div class="row"><h2>Mis deudas</h2><button class="small" id="addDeuda">+ Nueva deuda</button></div>
+      <ul class="list" id="deudaList"></ul>
+    </div>
+    <div class="dvPeriodo">
       <details class="impMenu"><summary>Importar desde archivo</summary>
       <button class="ghost" id="impTablaBtn" style="width:100%;margin:6px 0 4px"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>&nbsp;Importar tabla de amortización (CSV o Excel)</button>
       <input type="file" id="impTablaFile" accept=".csv,.txt,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
       <button class="ghost" id="impListaBtn" style="width:100%;margin:0 0 4px"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg> Importar lista de deudas (CSV o Excel)</button>
       <input type="file" id="impListaFile" accept=".csv,.txt,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
       </details>
-      <ul class="list" id="deudaList"></ul>
     </div>
     <div class="card dvPlan" data-ac="deu-comp">
       <h2>Comparar métodos</h2>
@@ -3760,14 +3762,9 @@ window.__bcArrancar = () => {
     const ded = S.deudas.filter((d) => d.nominaRef && d.saldo > 0);
     $("#deuNomNota").classList.toggle("hidden", !ded.length);
     $("#deuNomNota").innerHTML = ded.length ? `<b style="color:var(--ink2)">Descuentos de nómina (${ded.length}):</b> ${money(sum(ded, (d) => d.minimo))} por pago ya vienen restados de tu ingreso. Solo es informativo, no suma en la salida.` : "";
-    const todas = ordenMetodo(S.deudas.filter((d) => d.saldo > 0), S.config.metodo); const FU = fuentes();
-    $("#deuTodas").innerHTML = todas.length ? todas.map((d) => {
-      const fu = FU.find((f) => f.deudaId === d.id && !f.atrasado);
-      const nx = fu ? eventosDe(fu, today(), addDays(today(), 400)).find((e) => !cerrado(estadoEvento(e))) : null;
-      const det = d.nominaRef ? "Descuento de nómina" : nx ? `Siguiente pago ${corta(nx.fecha)} · ${money(nx.monto)}` : `${d.tasa}% anual`;
-      return `<li data-deuda="${d.id}" style="cursor:pointer"><div><div class="t">${esc(d.nombre)}</div><div class="s">${esc(det)}</div></div><b>${money(d.saldo)}</b></li>`;
-    }).join("") + `<li><b>Deuda total</b><b style="color:var(--warn)">${money(sum(todas, (d) => d.saldo))}</b></li>` : `<li class="empty">Sin deudas registradas.</li>`;
-    $$("#deuTodas [data-deuda]").forEach((li) => (li.onclick = () => histDeuda(li.dataset.deuda)));
+    const debo = sum(S.deudas.filter((d) => d.saldo > 0), (d) => d.saldo);
+    $("#deuVerTodo").textContent = debo > 0 ? `Ver todo lo que debo · ${money(debo)} ›` : "Ver mis deudas ›";
+    $("#deuVerTodo").onclick = () => irA("deudas");
   }
   // Lista de apartados; el índice es el lugar del apartado en A.apart
   // Texto de un pago ya confirmado: cuándo se pagó y si fue antes de su fecha
@@ -4098,38 +4095,42 @@ window.__bcArrancar = () => {
   }
   // Para buscar: nombre de la deuda del movimiento y «tarjeta» si es de una tarjeta
   function deudaTxt(m) { const d = m.deudaId && S.deudas.find((x) => x.id === m.deudaId); return d ? `${d.nombre} ${/tarjeta/i.test(d.tipoDeuda || "Tarjeta") ? "tarjeta" : ""}` : ""; }
+  let nomAbierto = false, pagAbierto = false;
   function renderDeudas() {
     try { pintarPlanSalida(); } catch (e) { console.error(e); }
     const activas = S.deudas.filter((d) => d.saldo > 0);
     $("#dTotal").textContent = money(sum(activas, (d) => d.saldo));
-    $("#dMinMes").textContent = money(sum(activas, minMes));
     $$("#metSeg button").forEach((b) => b.classList.toggle("on", b.dataset.m === S.config.metodo));
     $("#metTxt").textContent = S.config.metodo === "bola" ? "Bola de nieve: primero la de saldo más chico. Liquidas una antes y te motiva a seguir."
       : "Avalancha: primero la de interés más alto. Pagas menos intereses en total.";
-    const orden = [...ordenMetodo(activas, S.config.metodo), ...S.deudas.filter((d) => d.saldo <= 0)];
-    $("#deudaList").innerHTML = orden.length ? orden.map((d, i) => {
-      const top = i === 0 && d.saldo > 0;
-      let det = `${esc(d.tipoDeuda || "Deuda")} · ${d.tasa}% anual`;
-      if (d.nominaRef) det += ` · ${money(d.minimo)} descontado de tu nómina`;
-      else if (d.tabla && d.tabla.length) {
-        const hechos = d.tabla.filter((r) => { const st = S.eventos[`d:${d.id}|${r.fecha}`]; return st && st.estado === "hecho"; }).length;
-        const sig = d.tabla.find((r) => r.fecha >= today());
-        det += ` · ${d.modo === "fechas" ? "Fechas fijas" : "Tabla"}: ${hechos} de ${d.tabla.length} pagos` + (sig ? ` · siguiente ${corta(sig.fecha)} por ${money(sig.pago)}` : "");
-      } else if (d.freq) {
-        const nx = eventosDe({ ...d, ref: "d:" + d.id, tipo: "deuda" }, today(), addDays(today(), 800)).find((e) => !cerrado(estadoEvento(e)));
-        det += ` · ${money(d.minimo)} ${freqCorta(d)}` + (nx ? ` · siguiente ${corta(nx.fecha)}` : "") + (d.restantes ? ` · ${d.restantes} pagos` : "");
-      } else if (d.dia) det += ` · mínimo ${money(d.minimo)} el día ${d.dia}`;
-      const cm = sum(S.movs.filter((m) => m.compra && m.deudaId === d.id && monthKey(m.fecha) === monthKey(today())), (m) => m.monto);
-      if (cm > 0) det += ` · compras este mes ${money(cm)}`;
-      const atr = sum((d.atrasos || []).filter((a) => !cerrado(estadoEvento({ ...a, key: `v:${d.id}@${a.fecha}|${a.fecha}`, fecha: a.fecha, tipo: "deuda", atrasado: true, st: S.eventos[`v:${d.id}@${a.fecha}|${a.fecha}`] }))), (a) => a.monto);
-      if (atr > 0) det += ` · <span style="color:var(--out)">atrasado ${money(atr)}</span>`;
-      const foco = top && SUG && SUG.extra > 0 && SUG.target && SUG.target.id === d.id ? `abona ${money(SUG.extra)} extra` : "pon aquí todo lo extra";
-      return `<li data-deuda="${d.id}" style="cursor:pointer;display:block" class="${top ? "focus" : ""}">
-        ${top ? `<div class="s" style="color:var(--brand);font-weight:700"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg> Concéntrate aquí · ${foco}</div>` : ""}
-        <div class="row"><div class="t">${i + 1 <= activas.length ? i + 1 + ". " : ""}${esc(d.nombre)} ${d.saldo <= 0 ? '<span class="pill">Pagada ✔</span>' : ""}</div><b class="${d.saldo > 0 ? "out" : "in"}">${money(d.saldo)}</b></div>
-        <div class="s muted">${det}</div>${!top && d.saldo > 0 ? `<div class="s muted">Por ahora solo su pago mínimo</div>` : ""}</li>`;
-    }).join("") : `<li class="empty">Sin deudas registradas.</li>`;
-    $$("[data-deuda]").forEach((li) => (li.onclick = () => openDeuda(li.dataset.deuda)));
+    // Pestaña «Deudas»: lo que debo, con su siguiente pago; las de nómina van juntas y las pagadas, ocultas
+    const orden = ordenMetodo(activas, S.config.metodo), FU = fuentes();
+    const sigue = (d) => { const fu = FU.find((f) => f.deudaId === d.id && !f.atrasado); return fu ? eventosDe(fu, today(), addDays(today(), 800)).find((e) => !cerrado(estadoEvento(e))) || null : null; };
+    const atraso = (d) => sum((d.atrasos || []).filter((a) => !cerrado(estadoEvento({ ...a, key: `v:${d.id}@${a.fecha}|${a.fecha}`, fecha: a.fecha, tipo: "deuda", atrasado: true, st: S.eventos[`v:${d.id}@${a.fecha}|${a.fecha}`] }))), (a) => a.monto);
+    const nomina = orden.filter((d, i) => d.nominaRef && i > 0), sueltas = orden.filter((d) => !nomina.includes(d)), pagadas = S.deudas.filter((d) => d.saldo <= 0);
+    const fila = (d, det, clase, cab) => `<li data-deuda="${d.id}" role="button" tabindex="0" style="cursor:pointer;display:block" class="${clase || ""}">${cab || ""}
+        <div class="row" style="align-items:flex-start"><div class="t" style="min-width:0">${esc(d.nombre)}</div><b class="${d.saldo > 0 ? "out" : "in"}" style="white-space:nowrap">${money(d.saldo)}</b></div>
+        <div class="s muted">${det}</div></li>`;
+    const detalle = (d) => {
+      if (d.nominaRef) return `${d.tasa}% anual · ${money(d.minimo)} por pago, de tu nómina ›`;
+      const nx = sigue(d), atr = atraso(d);
+      return (nx ? `Paga ${money(nx.monto)} antes del ${esc(corta(nx.fecha))}` : `${d.tasa}% anual`) + (atr > 0 ? ` · <span style="color:var(--out)">atrasado ${money(atr)}</span>` : "") + " ›";
+    };
+    const grupo = (id, abierto, titulo, total, det) => `<li data-grupo="${id}" role="button" tabindex="0" aria-expanded="${abierto}" style="cursor:pointer;display:block"><div class="row" style="align-items:flex-start"><div class="t" style="min-width:0">${titulo} ${abierto ? "▾" : "▸"}</div>${total ? `<b class="out" style="white-space:nowrap">${total}</b>` : ""}</div>${det ? `<div class="s muted">${det}</div>` : ""}</li>`;
+    let html = sueltas.map((d) => {
+      if (d !== orden[0]) return fila(d, detalle(d));
+      const foco = SUG && SUG.extra > 0 && SUG.target && SUG.target.id === d.id ? `abona ${money(SUG.extra)} extra` : "pon aquí todo lo extra";
+      return fila(d, detalle(d), "focus", `<div class="s" style="color:var(--brand);font-weight:700"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg> Concéntrate aquí · ${foco}</div>`);
+    }).join("");
+    if (nomina.length) html += grupo("nom", nomAbierto, `Descuento de nómina (${nomina.length})`, money(sum(nomina, (d) => d.saldo)), `${money(sum(nomina, (d) => d.minimo))} por pago, ya restado de tu sueldo`) + (nomAbierto ? nomina.map((d) => fila(d, detalle(d), "sub")).join("") : "");
+    if (pagadas.length) html += grupo("pag", pagAbierto, `Pagadas (${pagadas.length})`, "", "") + (pagAbierto ? pagadas.map((d) => fila(d, "Pagada ✔ ›", "sub")).join("") : "");
+    $("#deudaList").innerHTML = html || `<li class="empty">Sin deudas registradas.</li>`;
+    const prox = activas.filter((d) => !d.nominaRef).map(sigue).filter(Boolean).sort((a, b) => a.fecha.localeCompare(b.fecha))[0];
+    $("#dProxL").textContent = prox ? `Próximo pago · ${corta(prox.fecha)}` : "Próximo pago";
+    $("#dProx").textContent = prox ? money(prox.monto) : "—";
+    $$("#deudaList [data-deuda]").forEach((li) => (li.onclick = () => histDeuda(li.dataset.deuda)));
+    $$("#deudaList [data-grupo]").forEach((li) => (li.onclick = () => { if (li.dataset.grupo === "nom") nomAbierto = !nomAbierto; else pagAbierto = !pagAbierto; renderDeudas(); }));
+    $$("#deudaList [data-deuda], #deudaList [data-grupo]").forEach((li) => (li.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); li.click(); } }));
   }
   $("#movBusca").addEventListener("input", (e) => { movQ = e.target.value; render(); });
   $$("#movFiltro button").forEach((b) => (b.onclick = () => { movT = b.dataset.mt; $$("#movFiltro button").forEach((x) => x.classList.toggle("on", x === b)); render(); }));
