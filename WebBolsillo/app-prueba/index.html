@@ -189,6 +189,9 @@
   .vistaSel{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 12px}
   .vistaSel button{flex:1;background:none;color:var(--muted);box-shadow:none;min-height:44px;font-weight:700;border-radius:11px}
   .vistaSel button.on{background:var(--brand);color:var(--on,#fff)}
+  #movFiltro{gap:4px}#movFiltro button{min-width:0;padding-left:4px;padding-right:4px}
+  .mesTres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mesTres small{display:block;color:var(--muted);font-weight:700}.mesTres b{font-size:18px;white-space:nowrap}
+  #mesTar{color:var(--warn)}
   nav span{display:block;font-size:22px;line-height:1.2}
   label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
   input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
@@ -666,14 +669,12 @@
         <button class="ghost small" id="mNext" aria-label="Mes siguiente">›</button>
       </div>
     </div>
-    <div class="card">
-      <div class="row"><div style="min-width:0"><h2 id="mesTitulo" style="margin:0 0 2px">Este mes</h2>
-      <div class="s muted" id="mesLinea">—</div></div><button type="button" class="ghost small" id="edoBtn" aria-label="Importar estado de cuenta">Importar</button></div>
-      <input type="file" id="edoFile" accept=".csv,.txt,.xlsx,.xls,.pdf,text/csv,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
+    <div class="card" id="mesResumen">
+      <div class="mesTres"><div><small>Entraron</small><b class="in" id="mesEnt">$0</b></div><div><small>Salieron</small><b class="out" id="mesSal">$0</b></div><div><small>Con tarjeta</small><b id="mesTar">$0</b></div></div>
     </div>
     <div class="card">
       <input id="movBusca" type="search" placeholder="Nota, categoría, tarjeta o monto" autocomplete="off" style="margin-bottom:8px">
-      <div class="vistaSel" id="movFiltro" style="margin-bottom:10px"><button type="button" data-mt="todos" class="on">Todos</button><button type="button" data-mt="gasto">Gastos</button><button type="button" data-mt="ingreso">Ingresos</button></div>
+      <div class="vistaSel" id="movFiltro" style="margin-bottom:10px"><button type="button" data-mt="todos" class="on">Todos</button><button type="button" data-mt="gasto">Gastos</button><button type="button" data-mt="ingreso">Ingresos</button><button type="button" data-mt="deuda">Deuda</button></div>
       <div id="movList"></div>
     </div>
     <details class="movMas"><summary>Programados, categorías e importar</summary>
@@ -685,6 +686,9 @@
         <button class="small" id="addGas">+ Gasto</button>
       </div>
       <ul class="list" id="recList2"></ul>
+    </div>
+    <div class="card"><button type="button" class="ghost" id="edoBtn" style="width:100%">Importar estado de cuenta</button>
+      <input type="file" id="edoFile" accept=".csv,.txt,.xlsx,.xls,.pdf,text/csv,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
     </div>
     <div class="card" data-ac="mov-cat">
       <h2>Gastos por categoría (mes)</h2>
@@ -3925,10 +3929,7 @@ window.__bcArrancar = () => {
     // Mes actual
     const mk = monthKey(today());
     const delMes = S.movs.filter((m) => monthKey(m.fecha) === mk);
-    const ing = sum(delMes.filter((m) => m.tipo === "ingreso"), (m) => m.monto);
     const gas = sum(delMes.filter((m) => m.tipo === "gasto"), (m) => m.monto);
-    $("#mesTitulo").textContent = monthName(mk);
-    $("#mesLinea").textContent = `Entraron ${money(ing)} · salieron ${money(gas)}`;
 
     // Categorías (con su tope mensual, si lo tienen)
     const porCat = {};
@@ -3948,8 +3949,13 @@ window.__bcArrancar = () => {
     // Movimientos por mes
     $("#mLabel").textContent = monthName(mesVista);
     const q = movQ.trim().toLowerCase(); const filtrando = !!q || movT !== "todos";
-    $("#mLabel").parentElement.classList.toggle("hidden", filtrando);
-    const lista = S.movs.filter((m) => filtrando ? ((movT === "todos" || m.tipo === movT) && (!q || [m.nota, m.categoria, deudaTxt(m), String(m.monto), money(m.monto), ...(m.items || []).map((x) => x.c)].some((x) => String(x || "").toLowerCase().includes(q)))) : monthKey(m.fecha) === mesVista).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id.localeCompare(a.id)).slice(0, filtrando ? 300 : 100000);
+    // El selector y el resumen son del mes elegido; solo la búsqueda recorre todo el historial
+    $("#mLabel").parentElement.classList.toggle("hidden", !!q);
+    $("#mesResumen").classList.toggle("hidden", !!q);
+    const elMes = S.movs.filter((m) => monthKey(m.fecha) === mesVista);
+    [["#mesEnt", "ingreso"], ["#mesSal", "gasto"], ["#mesTar", "compra"]].forEach(([id, t]) => { $(id).textContent = money0(sum(elMes.filter((m) => m.tipo === t), (m) => m.monto)); });
+    const esTipo = (m) => movT === "todos" || (movT === "deuda" ? m.tipo === "compra" || !!m.deudaId : movT === "gasto" ? m.tipo === "gasto" || m.tipo === "compra" : m.tipo === movT);
+    const lista = S.movs.filter((m) => esTipo(m) && (q ? ([m.nota, m.categoria, deudaTxt(m), String(m.monto), money(m.monto), ...(m.items || []).map((x) => x.c)].some((x) => String(x || "").toLowerCase().includes(q))) : monthKey(m.fecha) === mesVista)).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id.localeCompare(a.id)).slice(0, filtrando ? 300 : 100000);
     let html = ""; let lastDay = "";
     lista.forEach((m) => {
       if (m.fecha !== lastDay) { if (lastDay) html += "</ul>"; lastDay = m.fecha; html += `<div class="day">${parseISO(m.fecha).toLocaleDateString("es-MX", { weekday: "long", day: "numeric" })}</div><ul class="list">`; }
@@ -4742,12 +4748,14 @@ window.__bcArrancar = () => {
   const CI_COLOR = { comida: "#E8833A", super: "#2E9E5B", transporte: "#3B82C4", gasolina: "#D9534F", casa: "#8E6BBF", servicios: "#E0A800", salud: "#E0457B", educacion: "#2F6FED", ropa: "#C16AB8", ocio: "#19A7A0", suscripcion: "#7A6FD8", deuda: "#C2334F", ahorro: "#0E7A50", sueldo: "#0E7A50", regalo: "#E06A8C", negocio: "#2E8B8B", interes: "#B8860B", otros: "#8A94A6" };
   function catIco(c) { const k = catIconoKey(c); return `<svg class="ic ciCat" style="color:${CI_COLOR[k] || "#8A94A6"}" aria-hidden="true"><use href="#ci-${k}"/></svg>`; }
   function movLi(m) {
-    const sign = m.tipo === "ingreso" || m.compra ? "+" : "−";
+    const sign = m.compra ? "" : m.tipo === "ingreso" ? "+" : "−";
     const dn = m.compra ? ((S.deudas.find((x) => x.id === m.deudaId) || {}).nombre || "tarjeta") : "";
     const rec = m.recId || (m.eventKey && m.eventKey.startsWith("r:")) ? " <svg class='ic' aria-hidden='true'><use href='#i-repeat'/></svg>" : "";
-    return `<li data-mov="${m.id}" role="button" tabindex="0" style="cursor:pointer"><div><div class="t">${catIco(m.categoria)} ${esc(m.categoria)}${m.compra ? " <svg class='ic' aria-hidden='true'><use href='#i-card'/></svg>" : ""}${rec}${m.foto ? " <svg class='ic' aria-hidden='true'><use href='#i-clip'/></svg>" : ""}</div>
-      <div class="s">${m.auto ? "🔔 " : ""}${m.compra ? "Compra con " + esc(dn) + " · " : ""}${esc(m.nota || "")}${m.nota ? " · " : ""}${m.items && m.items.length ? m.items.length + " concepto" + (m.items.length === 1 ? "" : "s") + " · " : ""}${parseISO(m.fecha).toLocaleDateString("es-MX", { day: "numeric", month: "short" })}</div></div>
-      <b class="${m.tipo === "ingreso" ? "in" : "out"}">${sign}${money(m.monto)}</b></li>`;
+    const nota = String(m.nota || "").trim();
+    const sub = [nota && nota.toLowerCase() !== String(m.categoria).toLowerCase() ? esc(m.categoria) : "", m.compra ? "Con " + esc(dn) : "", m.items && m.items.length ? m.items.length + " concepto" + (m.items.length === 1 ? "" : "s") : ""].filter(Boolean).join(" · ");
+    return `<li data-mov="${m.id}" role="button" tabindex="0" style="cursor:pointer"><div style="min-width:0"><div class="t">${catIco(m.categoria)} ${m.auto ? "🔔 " : ""}${esc(nota || m.categoria)}${m.compra ? " <svg class='ic' aria-hidden='true'><use href='#i-card'/></svg>" : ""}${rec}${m.foto ? " <svg class='ic' aria-hidden='true'><use href='#i-clip'/></svg>" : ""}</div>
+      ${sub ? `<div class="s">${sub}</div>` : ""}</div>
+      <b class="${m.compra ? "" : m.tipo === "ingreso" ? "in" : "out"}" style="white-space:nowrap${m.compra ? ";color:var(--warn)" : ""}">${sign}${money(m.monto)}</b></li>`;
   }
 
   // ---------- Navegación ----------
