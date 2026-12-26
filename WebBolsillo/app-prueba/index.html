@@ -189,6 +189,10 @@
   .vistaSel{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 12px}
   .vistaSel button{flex:1;background:none;color:var(--muted);box-shadow:none;min-height:44px;font-weight:700;border-radius:11px}
   .vistaSel button.on{background:var(--brand);color:var(--on,#fff)}
+  #v-ajustes [data-gr]:not(.ajOn){display:none!important}
+  .ajLista{padding:2px 14px}
+  .ajFila{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:auto;min-height:56px;background:none;box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;text-align:left;color:var(--ink);font-weight:400;line-height:1.35}
+  .ajFila:last-child{border-bottom:0}.ajFila span{min-width:0;overflow-wrap:anywhere}.ajFila b{display:block}.ajFila small{display:block;color:var(--muted);font-size:13px;font-weight:600}.ajFila i{font-style:normal;font-size:20px;color:var(--muted)}
   #deudaList li.sub{padding-left:18px}
   #movFiltro{gap:4px}#movFiltro button{min-width:0;padding-left:4px;padding-right:4px}
   .mesTres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mesTres small{display:block;color:var(--muted);font-weight:700}.mesTres b{font-size:18px;white-space:nowrap}
@@ -767,10 +771,10 @@
 
   <!-- AJUSTES -->
   <section id="v-ajustes" class="hidden">
-    <div class="subhead" style="margin-top:14px"><div><h2>Ajustes</h2><div class="s muted" id="ajPerfil"></div></div></div>
+    <div class="subhead" style="margin-top:14px"><button class="ghost small hidden" id="ajAtras" type="button" aria-label="Volver a Ajustes">‹</button><div><h2 id="ajTit">Ajustes</h2><div class="s muted" id="ajPerfil"></div></div></div>
     <div class="note hidden" id="perfNuevo" style="background:var(--in-soft);color:var(--in);font-weight:700;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.4"></div>
-    <h3 class="ajGrupo">Mi perfil</h3>
-    <div class="card" data-ac="aj-perfil">
+    <div id="ajMenu"></div>
+    <div class="card" data-ac="aj-perfil" data-gr="perfil">
       <h2>Este perfil</h2>
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:6px"><span id="perfImgPrev"></span>
         <div style="display:flex;flex-direction:column;gap:6px"><button class="ghost small" id="perfImgBtn">Cambiar imagen</button><button class="ghost small hidden" id="perfImgQuitar" style="color:var(--out)">Quitar imagen</button></div></div>
@@ -778,11 +782,18 @@
       <label for="perfNom">Nombre</label>
       <div style="display:flex;gap:8px"><input id="perfNom" maxlength="24" style="flex:1"><button class="small" id="perfNomOk">Guardar</button></div>
       <p class="s muted" style="margin:8px 0 0">Cada perfil tiene sus propios ingresos, gastos, deudas y ajustes.</p>
+      <label for="ajApodo" style="margin-top:12px">Cómo quieres que te diga</label>
+    <input id="ajApodo" maxlength="20" autocomplete="off">
+    <label for="ajObjetivo">Mi objetivo con este perfil</label>
+      <select id="ajObjetivo"></select>
+      <label for="ajMeta" style="margin-top:10px">Mi meta de racha (días seguidos registrando)</label>
+      <select id="ajMeta"></select>
+      <p class="s muted" style="margin:6px 0 10px">Cambia qué ves primero en Inicio.</p>
     </div>
-    <div class="card">
-      <div class="row"><div><h2 style="margin:0">Mi plan</h2><div class="s muted" id="planTxt"></div></div><button class="ghost small" id="planVer">Ver opciones ›</button></div>
+    <div class="card" data-gr="sus">
+      <div class="row"><div><h2 style="margin:0">Mi suscripción</h2><div class="s muted" id="planTxt"></div></div><button class="ghost small" id="planVer">Ver opciones ›</button></div>
     </div>
-    <div class="card" data-ac="aj-periodo">
+    <div class="card" data-ac="aj-periodo" data-gr="periodo">
       <h2>Periodo de seguimiento</h2>
       <label for="periodoSel">¿Cómo quieres ver tu dinero?</label>
       <select id="periodoSel">
@@ -799,17 +810,17 @@
       <p class="s muted" id="desfaseEj"></p>
       <p class="s muted">Los ingresos cuentan completos en el periodo en que llegan. Los pagos que haces cada varios periodos (bimestrales, anuales…) se apartan poco a poco: la app te pide confirmar el apartado de cada periodo.</p>
     </div>
-    <div class="card" data-ac="aj-nomina">
+    <div class="card" data-ac="aj-nomina" data-gr="periodo">
       <h2>Recibo de nómina</h2>
       <p class="s muted" id="brutoTxt">Sube tu recibo para llenar sueldo, deducciones y neto.</p>
       <button class="ghost" id="nomBtn3" style="width:100%"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>&nbsp;Cargar recibo de nómina</button>
     </div>
-    <div class="card" data-ac="aj-meta">
+    <div class="card" data-ac="aj-meta" data-gr="cats">
       <h2>Meta de ahorro mensual</h2>
       <label for="meta">Porcentaje de tus ingresos que quieres ahorrar</label>
       <input id="meta" type="number" inputmode="decimal" min="0" max="100" step="1" placeholder="Ej. 10">
     </div>
-    <div class="card" data-ac="aj-categorias">
+    <div class="card" data-ac="aj-categorias" data-gr="cats">
       <h2>Categorías</h2>
       <label for="catG">Gastos (separadas por coma)</label>
       <textarea id="catG" rows="3"></textarea>
@@ -823,7 +834,7 @@
       <p class="s muted" style="margin:0 0 8px">Pon cuánto quieres gastar como máximo al mes en cada categoría. La app te avisa al llegar al 80 % y al pasarte. Déjalo vacío si no quieres tope.</p>
       <div id="topesList"></div>
     </div>
-    <div class="card" data-ac="aj-tema">
+    <div class="card" data-ac="aj-tema" data-gr="tema">
       <h2>Apariencia</h2>
       <div class="seg" id="temaSeg" role="radiogroup" aria-label="Modo de visualización">
         <button type="button" data-tema="auto">Automático</button>
@@ -832,25 +843,17 @@
       </div>
       <p class="s muted" style="margin:8px 0 0">Automático usa el modo de tu celular. Aplica a todos los perfiles.</p>
     </div>
-    <div class="card" data-ac="aj-informes">
+    <div class="card" data-ac="aj-informes" data-gr="informes">
       <h2>Informes</h2>
       <div id="infBody"></div>
     </div>
-    <div class="card" data-ac="aj-objetivo">
-      <h2>Objetivo y cuentas</h2>
-      <label for="ajApodo">Cómo quieres que te diga</label>
-    <input id="ajApodo" maxlength="20" autocomplete="off">
-    <label for="ajObjetivo">Mi objetivo con este perfil</label>
-      <select id="ajObjetivo"></select>
-      <label for="ajMeta" style="margin-top:10px">Mi meta de racha (días seguidos registrando)</label>
-      <select id="ajMeta"></select>
-      <p class="s muted" style="margin:6px 0 10px">Cambia qué ves primero en Inicio.</p>
-      <label>Mis cuentas</label>
+    <div class="card" data-ac="aj-objetivo" data-gr="cuentas">
+      <h2>Mis cuentas</h2>
       <div id="cuentasEd"></div>
       <button class="ghost small" id="cuentaAdd" type="button">+ Agregar cuenta</button>
       <p class="s muted" style="margin:6px 0 0">El saldo inicial es lo que tienes hoy en cada una; los movimientos lo suben o bajan.</p>
     </div>
-    <div class="card hidden" data-ac="aj-detect" id="detCard">
+    <div class="card hidden" data-ac="aj-detect" data-gr="detect" id="detCard">
       <h2>Movimientos detectados (Android)</h2>
       <p class="s muted" id="detNo">Disponible solo en la app para Android (APK de bolsilloclaro.net). Lee los avisos de tu banco para anotar tus compras y depósitos.</p>
       <div id="detSi" class="hidden">
@@ -863,8 +866,7 @@
         <button class="ghost small" id="detInbox" type="button">Ver movimientos por revisar</button>
       </div>
     </div>
-    <h3 class="ajGrupo">Avisos</h3>
-    <div class="card" data-ac="aj-registro">
+    <div class="card" data-ac="aj-registro" data-gr="avisos">
       <h2>Recordatorio diario</h2>
       <label class="chk"><input type="checkbox" id="regDiario"><span><b>Pedirme registrar cada día</b><br><span class="s muted">Si lo enciendes, la app te avisa en Inicio de los días sin registrar. Puedes marcar varios de una vez como «sin movimientos».</span></span></label>
       <label class="chk"><input type="checkbox" id="recNoche"><span><b>Recordatorio de la noche</b><br><span class="s muted">Un aviso a la hora de abajo para anotar lo del día. Si ya registraste algo hoy, ese día no te lo manda.</span></span></label>
@@ -874,7 +876,7 @@
       <button class="ghost" id="notifBtn">Activar avisos</button>
       <p class="s muted" id="notifTxt"></p>
     </div>
-    <div class="card hidden" id="avisosCard" data-ac="aj-avisos">
+    <div class="card hidden" id="avisosCard" data-ac="aj-avisos" data-gr="avisos">
       <h2>Que los avisos siempre lleguen</h2>
       <p class="s muted" style="margin:0 0 4px">Android puede frenar los avisos cuando la app está cerrada. Revisa estos puntos una sola vez.</p>
       <div class="setRow"><div><div class="lbl">Permitir notificaciones</div><div class="s muted">Sin esto no llega ningún aviso</div></div><span id="avNotif"></span></div>
@@ -891,7 +893,7 @@
         <button class="ghost small" id="avAppSet" style="width:100%">Abrir la configuración de la app</button>
       </details>
     </div>
-    <div class="card hidden" id="widgetCard" data-ac="aj-widget">
+    <div class="card hidden" id="widgetCard" data-ac="aj-widget" data-gr="widget">
       <h2>Widget en tu pantalla</h2>
       <div class="setRow"><div><div class="lbl">Mostrar widget</div><div class="s muted">Ver tu saldo sin abrir la app</div></div><label class="chk" style="margin:0"><input type="checkbox" id="wOn" aria-label="Mostrar widget"></label></div>
       <div id="wOpts" class="hidden">
@@ -902,21 +904,20 @@
         <p class="s muted" style="margin:4px 0 0">Para ponerlo: mantén presionada tu pantalla de inicio › Widgets › Bolsillo Claro.</p>
       </div>
     </div>
-    <h3 class="ajGrupo">Respaldo y seguridad</h3>
-    <div class="card" data-ac="aj-bloqueo">
+    <div class="card" data-ac="aj-bloqueo" data-gr="bloqueo">
       <h2>Bloqueo de la app</h2>
       <div id="lkBody"></div>
     </div>
-    <div class="card" data-ac="aj-nube">
+    <div class="card" data-ac="aj-nube" data-gr="respaldo">
       <h2>Respaldo en la nube</h2>
       <div id="nubeBody"></div>
       <button class="ghost" id="ajVersiones" style="width:100%;margin-top:10px">Versiones anteriores de mi respaldo</button>
     </div>
-    <div class="card" data-ac="aj-compartir">
+    <div class="card" data-ac="aj-compartir" data-gr="compartir">
       <h2>Perfil compartido</h2>
       <div id="cpBody"></div>
     </div>
-    <div class="card" data-ac="aj-respaldo">
+    <div class="card" data-ac="aj-respaldo" data-gr="respaldo">
       <h2>Respaldo</h2>
       <p class="s muted">Tus datos viven solo en este celular. Haz un respaldo cada semana: el archivo incluye todos tus perfiles y sirve para pasarlos a otro teléfono.</p>
       <div class="actions">
@@ -927,21 +928,19 @@
       <div class="actions"><button class="ghost hidden" id="undoRest">Deshacer la última restauración o importación</button></div>
       <input type="file" id="impFile" accept="application/json" class="hidden">
     </div>
-    <h3 class="ajGrupo">Ayuda</h3>
-    <div class="card" data-ac="aj-ayuda">
+    <div class="card" data-ac="aj-ayuda" data-gr="ayuda">
       <h2>Ayuda</h2>
       <div class="setRow" style="cursor:pointer" id="ajSug"><div><div class="lbl">Enviar sugerencia</div><div class="s muted">Ideas o algo que no funciona</div></div><span style="color:var(--brand);font-weight:900">›</span></div>
       <div class="setRow" style="cursor:pointer" id="ajMisSug"><div><div class="lbl">Mis sugerencias</div><div class="s muted" id="ajMisSugTxt">Su estado y nuestras respuestas</div></div><span class="pill2 hidden" id="ajSugBadge"></span></div>
       <a class="setRow" href="privacidad.html" style="text-decoration:none;color:inherit"><div><div class="lbl">Aviso de privacidad</div><div class="s muted">Tus datos financieros no salen de tu teléfono</div></div><span style="color:var(--brand);font-weight:900">›</span></a>
       <div class="setRow hidden" style="cursor:pointer" id="ajCalif"><div><div class="lbl">Califícanos en Google Play</div><div class="s muted">Nos ayuda a que más gente nos encuentre</div></div><span style="color:var(--sun);font-size:18px">★</span></div>
     </div>
-    <div class="card">
+    <div class="card" data-gr="borrar">
       <button class="danger" id="ajEliminarPerfil" style="width:100%;margin-bottom:10px">Eliminar este perfil</button>
       <button class="ghost" id="wipe" style="width:100%">Vaciar los datos de este perfil</button>
       <p class="s muted" style="margin:8px 0 0">Eliminar lo quita de tus perfiles. Vaciar lo deja en la lista, pero sin ingresos, gastos ni deudas.</p>
     </div>
     <p class="s muted" style="text-align:center" id="verTxt">Bolsillo Claro</p>
-    <div class="ajListoBar"><button class="big" id="ajListo" style="width:100%">Listo</button></div>
   </section>
 
   <!-- PLUS -->
@@ -4781,13 +4780,13 @@ window.__bcArrancar = () => {
   function acIniciar(raiz) {
     const g = acLeer();
     (raiz || document).querySelectorAll(".card[data-ac]").forEach((c) => {
-      if (c.dataset.acListo) return; c.dataset.acListo = "1";
+      if (c.dataset.acListo || c.closest("#v-ajustes")) return; c.dataset.acListo = "1";
       const k = c.dataset.ac;
       acPoner(c, k in g ? !!g[k] : c.hasAttribute("data-ac-abierto"));
     });
   }
   // Abre la sección que contiene un elemento (para cuando algo lleva a ella)
-  function acAbrirDe(el) { const c = el && el.closest && el.closest(".card[data-ac]"); if (c && c.classList.contains("acCerrada")) { acPoner(c, true); acGuardar(c.dataset.ac, true); } }
+  function acAbrirDe(el) { const g = el && el.closest && el.closest("#v-ajustes [data-gr]"); if (g) abrirAj(g.dataset.gr); const c = el && el.closest && el.closest(".card[data-ac]"); if (c && c.classList.contains("acCerrada")) { acPoner(c, true); acGuardar(c.dataset.ac, true); } }
   document.addEventListener("click", (e) => {
     const h = e.target.closest(".card[data-ac] h2"); if (!h) return;
     const c = h.closest(".card[data-ac]");
@@ -4808,6 +4807,7 @@ window.__bcArrancar = () => {
     if (d) { const ev = new Event("cancel", { cancelable: true }); d.dispatchEvent(ev); if (!ev.defaultPrevented) d.close(); return "dialogo"; }
     if ($("#fabMenu").classList.contains("abierto")) { fabCerrar(); return "menu"; }
     if (!$("#perfilMenu").classList.contains("hidden")) { $("#perfilMenu").classList.add("hidden"); return "menu"; }
+    if (vista === "ajustes" && ajVista) { abrirAj(""); return "atras"; }
     if (SUBS.includes(vista)) { volver(); return "atras"; }
     if (vista !== "inicio" && vista !== "perfiles") { irA("inicio"); return "inicio"; }
     if (vista === "inicio") { irA("perfiles"); return "perfiles"; }
@@ -4816,7 +4816,43 @@ window.__bcArrancar = () => {
   }
   // Volver un paso; «Resumen» cuelga de Inicio, así que sus pantallas regresan a él sin atorarse
   function volver() { const t = volverA || "inicio"; irA(t, t === "resumen" ? "inicio" : undefined); }
+  // Ajustes: un menú por grupos que muestra lo configurado; cada renglón abre solo su parte
+  let ajVista = "";
+  const AJ_TIT = { perfil: "Mi perfil", sus: "Mi suscripción", periodo: "Periodo y nómina", cuentas: "Cuentas", cats: "Categorías y meta de ahorro", avisos: "Avisos", detect: "Movimientos detectados", widget: "Widget", tema: "Apariencia", informes: "Informes", respaldo: "Respaldo", bloqueo: "Bloqueo con PIN", compartir: "Perfil compartido", ayuda: "Ayuda y sugerencias", borrar: "Borrar o vaciar este perfil" };
+  function pintarAjMenu() {
+    const el = $("#ajMenu"); if (!el) return;
+    const v = (q) => { const e = $(q); return e ? e.value : ""; };
+    const per = { quincenal: "Quincena", mensual: "Mes", catorcenal: "Catorcena", semanal: "Semana" }[v("#periodoSel")] || "Quincena";
+    const nombre = (($("#ajPerfil").textContent || "").replace(/^Perfil: /, "")) || "Mi perfil";
+    const obj = (OBJ[S.config.objetivo || "saldo"] || [""])[0];
+    const avisos = [["#regDiario", "Recordatorio diario"], ["#recNoche", "Aviso de noche"], ["#recSemana", "Resumen semanal"]].filter(([q]) => $(q) && $(q).checked).map((x) => x[1]).join(" · ") || "Apagados";
+    const tema = $("#temaSeg button.on");
+    const sug = $("#ajSugBadge");
+    const hay = (q) => !$(q).classList.contains("hidden");
+    const GR = [
+      ["Mi perfil", [["perfil", nombre, [S.config.apodo ? `Te digo «${S.config.apodo}»` : "", obj].filter(Boolean).join(" · ")], ["sus", "Mi suscripción", $("#planTxt").textContent]]],
+      ["Mi dinero", [["periodo", "Periodo y nómina", [per, v("#desfaseSel") === "1" ? "con desfase" : "sin desfase", S.config.sueldoBruto ? money(S.config.sueldoBruto) + " al día" : ""].filter(Boolean).join(" · ")], ["cuentas", "Cuentas", cuentasDef().map((c) => c.nombre).join(", ")], ["cats", "Categorías y meta de ahorro", v("#meta") ? `Meta: ${v("#meta")}% de tus ingresos` : ""]]],
+      ["La app", [["avisos", "Avisos", avisos], hay("#detCard") && ["detect", "Movimientos detectados", ""], hay("#widgetCard") && ["widget", "Widget en tu pantalla", ""], ["tema", "Apariencia", tema ? tema.textContent : ""], ["informes", "Informes (Excel y PDF)", ""]]],
+      ["Respaldo y seguridad", [["respaldo", "Respaldo", NB && NB.email ? "En este celular · nube: " + NB.email : "En este celular"], ["bloqueo", "Bloqueo con PIN", $("#lkOn") ? ($("#lkOn").checked ? "Encendido" : "Apagado") : ""], ["compartir", "Perfil compartido", ""]]],
+      ["Ayuda", [["ayuda", "Ayuda y sugerencias", sug && !sug.classList.contains("hidden") ? sug.textContent : ""], ["borrar", "Borrar o vaciar este perfil", ""]]],
+    ];
+    el.innerHTML = GR.map(([t, filas]) => `<h3 class="ajGrupo">${t}</h3><div class="card ajLista">${filas.filter(Boolean).map(([k, a, b]) => `<button type="button" class="ajFila" data-aj="${k}"><span><b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ""}</span><i aria-hidden="true">›</i></button>`).join("")}</div>`).join("");
+    $$("#ajMenu [data-aj]").forEach((b) => (b.onclick = () => abrirAj(b.dataset.aj)));
+  }
+  function abrirAj(k) {
+    ajVista = k || "";
+    $$("#v-ajustes [data-gr]").forEach((c) => c.classList.toggle("ajOn", c.dataset.gr === ajVista));
+    $("#ajMenu").classList.toggle("hidden", !!ajVista);
+    $("#verTxt").classList.toggle("hidden", !!ajVista);
+    $("#ajAtras").classList.toggle("hidden", !ajVista);
+    $("#ajPerfil").classList.toggle("hidden", !!ajVista);
+    $("#ajTit").textContent = ajVista ? AJ_TIT[ajVista] : "Ajustes";
+    if (!ajVista) pintarAjMenu();
+    window.scrollTo(0, 0);
+  }
+  $("#ajAtras").onclick = () => abrirAj("");
   function irA(v, desde) {
+    const antes = vista;
     if (SUBS.includes(v)) volverA = desde || (SUBS.includes(vista) ? volverA : vista);
     vista = v;
     const sub = SUBS.includes(v); const tab = sub ? (volverA === "resumen" ? "inicio" : volverA) : v;
@@ -4836,6 +4872,7 @@ window.__bcArrancar = () => {
     if (v === "lote") ltRender();
     if (v === "lista") { lsVincRender(); $("#lsBar").style.bottom = $("nav").offsetHeight + "px"; lsRender(); }
     cerrarPerPop();
+    if (v === "ajustes") abrirAj(SUBS.includes(antes) ? ajVista : "");
     window.scrollTo(0, 0);
   }
   $$("nav button").forEach((b) => (b.onclick = () => irA(b.dataset.v)));
@@ -5259,7 +5296,6 @@ window.__bcArrancar = () => {
     if (REG.activo === p.id) { REG.activo = REG.lista[0].id; guardarReg(); try { sessionStorage.removeItem("mf_entrar"); } catch {} recargar(); return; }
     guardarReg(); renderPerfil(); if (vista === "perfiles") renderPerfilesHome(); openPerfiles();
   };
-  $("#ajListo").onclick = () => irA("inicio");
   // ---------- Apariencia: automático, claro u oscuro (para todos los perfiles) ----------
   function aplicarTema(t) {
     for (const sh of document.styleSheets) {
@@ -5284,11 +5320,11 @@ window.__bcArrancar = () => {
 
   // ---------- Plus (sin cobro mientras la app está en prueba) ----------
   function abrirPagoPlus() {
-    if (!NB || !NB.email) { toast("Primero entra con tu correo en Ajustes → Respaldo en la nube. Plus se activa en ese correo."); irA("ajustes"); return; }
+    if (!NB || !NB.email) { toast("Primero entra con tu correo en Ajustes → Respaldo. Plus se activa en ese correo."); irA("ajustes"); abrirAj("respaldo"); return; }
     window.open(PLUS_URL + "?email=" + encodeURIComponent(NB.email), "_system");
   }
   async function actualizarPlus(manual) {
-    if (!NB || !NB.refresh) { if (manual) { toast("Primero entra con tu correo en Ajustes → Respaldo en la nube."); irA("ajustes"); } return; }
+    if (!NB || !NB.refresh) { if (manual) { toast("Primero entra con tu correo en Ajustes → Respaldo."); irA("ajustes"); abrirAj("respaldo"); } return; }
     const antes = esPlus();
     await nbLicencia();
     if (esPlus() && !antes) { try { await nbDespuesDeEntrar(); } catch {} toast("¡Plus activado! Gracias por apoyar Bolsillo Claro."); }
@@ -6522,7 +6558,7 @@ window.__bcArrancar = () => {
   function sugBadge() {
     const n = REG.sugs.filter((x) => x.nueva).length;
     $("#sugBadge").classList.toggle("hidden", !n); $("#sugBadge").textContent = n;
-    $("#ajSugBadge").classList.toggle("hidden", !n); $("#ajSugBadge").textContent = n + " respuesta" + (n === 1 ? " nueva" : "s nuevas");
+    $("#ajSugBadge").classList.toggle("hidden", !n); $("#ajSugBadge").textContent = n + " respuesta" + (n === 1 ? " nueva" : "s nuevas"); if (vista === "ajustes" && !ajVista) pintarAjMenu();
     $("#sugTabMis").textContent = "Mis sugerencias" + (REG.sugs.length ? " · " + REG.sugs.length : "");
   }
   const EST_SUG = { pendiente: ["Por enviar", "var(--gray)", "var(--muted)"], recibida: ["Recibida", "var(--brand-soft)", "var(--brand)"], revision: ["En revisión", "var(--sun-soft)", "var(--warn)"],
@@ -7436,7 +7472,7 @@ window.__bcArrancar = () => {
       else if (e.target.closest(".ltIA")) ltIA([x]);
     });
   })();
-  if (location.protocol === "file:") window.__mf = {scheduleNative, leerAvisoBanco, procesarAvisos, pintarDetectados, semanaData, streak, revisarMeta, metaRacha, render: () => render(), pedirObjetivo, rpAbrir, rpInterpretar, saldoCuenta, cuentasDef, pintarObjCuentas, desgloseNota, ltAgregar, LT, ltRender, abrirLista, irA, atras, audResumen, audPintaInforme, audRender, lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
+  if (location.protocol === "file:") window.__mf = {abrirAj, scheduleNative, leerAvisoBanco, procesarAvisos, pintarDetectados, semanaData, streak, revisarMeta, metaRacha, render: () => render(), pedirObjetivo, rpAbrir, rpInterpretar, saldoCuenta, cuentasDef, pintarObjCuentas, desgloseNota, ltAgregar, LT, ltRender, abrirLista, irA, atras, audResumen, audPintaInforme, audRender, lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
   try { if (depurarEventos() > 0) save(); } catch (e) {}
   render(); sugBadge();
   let nuevoPerfil = null; try { nuevoPerfil = sessionStorage.getItem("mf_nuevo"); sessionStorage.removeItem("mf_nuevo"); } catch {}
@@ -7445,7 +7481,7 @@ window.__bcArrancar = () => {
   else if (nuevoPerfil) {
     irA("ajustes");
     $("#perfNuevo").classList.remove("hidden");
-    $("#perfNuevo").innerHTML = `Creaste el perfil <b>${esc(nuevoPerfil)}</b>. Empieza vacío, con sus propios ingresos, gastos y deudas. Define aquí cómo quieres ver tu dinero y toca «Listo».`;
+    $("#perfNuevo").innerHTML = `Creaste el perfil <b>${esc(nuevoPerfil)}</b>. Empieza vacío, con sus propios ingresos, gastos y deudas. Define aquí cómo quieres ver tu dinero y toca «Inicio».`;
   } else { irA("inicio"); runCheck(); nbAlEntrar(NB_SUCIO0); setTimeout(() => cpSync(), 1500); }
   try { const ab = JSON.parse(sessionStorage.getItem("mf_abrir") || "null"); sessionStorage.removeItem("mf_abrir"); if (ab && ab.v === "lista") irA("lista", ab.desde || "perfiles"); } catch {}
   try { if (sessionStorage.getItem("mf_ver_ok")) { sessionStorage.removeItem("mf_ver_ok"); toast("Versión restaurada. Si te arrepientes: Ajustes → Deshacer."); } } catch {}
