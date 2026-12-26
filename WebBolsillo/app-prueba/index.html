@@ -190,6 +190,7 @@
   .vistaSel button{flex:1;background:none;color:var(--muted);box-shadow:none;min-height:44px;font-weight:700;border-radius:11px}
   .vistaSel button.on{background:var(--brand);color:var(--on,#fff)}
   #v-ajustes [data-gr]:not(.ajOn){display:none!important}
+  #v-ajustes .card[data-ac] h2{cursor:default}#v-ajustes .card[data-ac] h2::after{content:none!important}
   .ajLista{padding:2px 14px}
   .ajFila{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:auto;min-height:56px;background:none;box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;text-align:left;color:var(--ink);font-weight:400;line-height:1.35}
   .ajFila:last-child{border-bottom:0}.ajFila span{min-width:0;overflow-wrap:anywhere}.ajFila b{display:block}.ajFila small{display:block;color:var(--muted);font-size:13px;font-weight:600}.ajFila i{font-style:normal;font-size:20px;color:var(--muted)}
@@ -3971,6 +3972,7 @@ window.__bcArrancar = () => {
       renderPlan();
     },
     ajustes() {
+      pintarObjCuentas(); // el objetivo y el nombre pudieron cambiar desde Inicio
       const br = S.config.sueldoBruto;
       $("#brutoTxt").textContent = br ? `Sueldo diario: ${money(br)}${S.config.sueldoFecha ? " (recibo del " + corta(S.config.sueldoFecha) + ")" : ""}.` : "Sube tu recibo para llenar sueldo, deducciones y neto.";
       try { $("#undoRest").classList.toggle("hidden", !localStorage.getItem("misfinanzas_antes_restaurar")); pintarNube(); pintarCp(); if (!$("#infSel")) pintarInformes(); } catch {}
