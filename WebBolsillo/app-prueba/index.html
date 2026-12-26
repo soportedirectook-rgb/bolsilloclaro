@@ -291,6 +291,7 @@
   header{display:none}
   .hola{margin:14px 0 0}
   .hola h2{font-size:22px;font-weight:900;margin:2px 0 0;line-height:1.2}
+  .perFila{display:flex;align-items:center;gap:8px}.perFila .chips{flex:1;min-width:0}.perFila .iconBtn{flex:none}
   .chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 2px;margin:10px 0 12px;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
   .chip{height:40px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:14px;white-space:nowrap;flex-shrink:0}
@@ -516,7 +517,7 @@
     <div id="avRespaldo" class="alert hidden" style="margin:8px 0"></div>
     <div id="guia" class="card hidden"></div>
     <div class="hola" style="margin-top:8px;display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div class="s muted hidden" id="hoyTxt"></div><h2 id="holaTit">Hola</h2></div><button class="iconBtn" id="ojoBtn" type="button"></button></div>
-    <div class="chips" id="perChips" data-noswipe role="group" aria-label="Elegir periodo"></div>
+    <div class="perFila"><div class="chips" id="perChips" data-noswipe role="group" aria-label="Elegir periodo"></div><button class="iconBtn" id="finBtn" type="button" aria-label="Cambiar para qué usas la app" title="Cambiar vista"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg></button></div>
     <div class="card gauge" id="gaugeCard"></div>
     <div class="tiles" id="tilesRow">
       <button class="tile t-in" id="tIng"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span>Mis ingresos</span><b id="tIngV"></b></button>
@@ -1046,6 +1047,7 @@
   <h3>¿Para qué usarás este perfil?</h3>
   <p class="s muted" style="margin:0 0 10px">Según tu objetivo, la app te muestra primero lo que más te sirve. Puedes cambiarlo cuando quieras en Ajustes.</p>
   <div id="objOpc"></div>
+  <button type="button" class="ghost" id="objCerrar" style="width:100%">Cerrar</button>
 </div></dialog>
 <dialog id="dDetect" aria-label="Movimientos detectados"><div class="dlg">
   <h3>Movimientos detectados</h3>
@@ -2957,7 +2959,7 @@ window.__bcArrancar = () => {
     $("#dRest").value = d && d.restantes ? d.restantes : "";
     if (d && d.tabla && d.modo !== "fechas") {
       const hechos = d.tabla.filter((r) => { const st = S.eventos[`d:${d.id}|${r.fecha}`]; return st && st.estado === "hecho"; }).length;
-      const sig = d.tabla.find((r) => r.fecha >= today());
+      const sig = filasPend(d)[0];
       $("#dTablaInfo").innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg> Tabla importada: ${d.tabla.length} pagos, ${hechos} registrados en la app.` + (sig ? ` Siguiente: ${corta(sig.fecha)} por ${money(sig.pago)}.` : "") + " Solo el capital de cada pago baja tu saldo.";
     }
     if (d && d.nominaRef) $("#dNomInfo").innerHTML = `Se descuenta de tu nómina (${money(d.minimo)} por pago). Su saldo baja solo cada vez que confirmas tu nómina.`;
@@ -3013,8 +3015,10 @@ window.__bcArrancar = () => {
   };
 
   // Pago mínimo mensual equivalente (para comparar métodos)
+  // Cuotas de la tabla que aún faltan (las ya pagadas por adelantado no cuentan)
+  function filasPend(d) { return (d.tabla || []).filter((r) => r.fecha >= today() && !cerrado(estadoEvento({ tipo: "deuda", deudaId: d.id, fecha: r.fecha, st: S.eventos[`d:${d.id}|${r.fecha}`] }))); }
   function minMes(d) {
-    if (d.tabla && d.tabla.length) { const sig = d.tabla.find((r) => r.fecha >= today()); return sig ? sig.pago * occPorAno(d) / 12 : 0; }
+    if (d.tabla && d.tabla.length) { const sig = filasPend(d)[0]; return sig ? sig.pago * occPorAno(d) / 12 : 0; }
     if (d.freq) return (d.minimo || 0) * occPorAno(d) / 12;
     return d.minimo || 0;
   }
@@ -3983,7 +3987,7 @@ window.__bcArrancar = () => {
     const s = streak();
     $("#streak").textContent = `${s} día${s === 1 ? "" : "s"}`;
     // Actualiza el "mínimo" de deudas con fechas: su siguiente pago
-    S.deudas.forEach((d) => { if (d.tabla && d.tabla.length) { const n = d.tabla.find((r) => r.fecha >= today()); if (n) d.minimo = n.pago; } });
+    S.deudas.forEach((d) => { if (d.tabla && d.tabla.length) { const n = filasPend(d)[0]; if (n) d.minimo = n.pago; } });
     Object.keys(PINTA).forEach((k) => sucias.add(k));
     pintarSeccion(SECCION[vista]);
     renderPerfil();
@@ -4015,7 +4019,7 @@ window.__bcArrancar = () => {
     const mesIdx = (k) => (+k.slice(0, 4) - +hoy.slice(0, 4)) * 12 + (+k.slice(5, 7) - +hoy.slice(5, 7));
     const etiqueta = (i) => { const d = parseISO(hoy.slice(0, 7) + "-01"); d.setMonth(d.getMonth() + i); return d.toLocaleDateString("es-MX", { month: "short", year: "numeric" }); };
     // En deudas con tabla se promedian los próximos 6 pagos (el primero suele traer días de más)
-    const minRep = (d) => { if (d.tabla && d.tabla.length) { const prox = d.tabla.filter((r) => r.fecha >= hoy).slice(0, 6); return prox.length ? sum(prox, (r) => r.pago) / prox.length * occPorAno(d) / 12 : 0; } return minMes(d); };
+    const minRep = (d) => { if (d.tabla && d.tabla.length) { const prox = filasPend(d).slice(0, 6); return prox.length ? sum(prox, (r) => r.pago) / prox.length * occPorAno(d) / 12 : 0; } return minMes(d); };
     const minNom = sum(act.filter((d) => d.nominaRef), minRep), minOtras = sum(act.filter((d) => !d.nominaRef), minRep);
     const brutoDeu = ing + minNom;
     const ratio = brutoDeu > 0 ? (minNom + minOtras) / brutoDeu : 0;
@@ -4028,7 +4032,7 @@ window.__bcArrancar = () => {
     if (libre0 < 0) avisos.push({ t: "r", x: `Tus ingresos no alcanzan para tus gastos fijos y pagos mínimos: faltan ${money(-libre0)} al mes.` });
     else if (libre0 < colchon) avisos.push({ t: "a", x: `Te quedan ${money(libre0)} libres al mes, menos que tu colchón de ${money(colchon)}. Cualquier imprevisto te llevaría a endeudarte otra vez.` });
     const sim = (modo) => {
-      const st = act.map((d) => ({ id: d.id, nombre: d.nombre, saldo: d.saldo, tasa: d.tasa || 0, nom: !!d.nominaRef, min: minMes(d), cap: d.tabla && d.tabla.length ? (d.tabla[0].capital || 0) : 0, tabla: !!(d.tabla && d.tabla.length), primero: d.tabla && d.tabla.length ? ((d.tabla.find((r) => r.fecha >= hoy) || d.tabla[0]).pago) : 0, fin: null }));
+      const st = act.map((d) => ({ id: d.id, nombre: d.nombre, saldo: d.saldo, tasa: d.tasa || 0, nom: !!d.nominaRef, min: minMes(d), cap: d.tabla && d.tabla.length ? (d.tabla[0].capital || 0) : 0, tabla: !!(d.tabla && d.tabla.length), primero: d.tabla && d.tabla.length ? ((filasPend(d)[0] || d.tabla[0]).pago) : 0, fin: null }));
       let interes = 0, falta = 0; const acc = [];
       const aplica = (monto, i, cuando, nombre) => {
         let rest = monto;
@@ -4279,10 +4283,14 @@ window.__bcArrancar = () => {
 
   let objPedido = false; // en pruebas automáticas (webdriver) no se abre solo
   function pedirObjetivo() {
-    $("#objOpc").innerHTML = Object.entries(OBJ).map(([k, v]) => `<button type="button" class="ghost" data-obj="${k}" style="display:block;width:100%;height:auto;min-height:64px;text-align:left;margin:8px 0;padding:12px 14px;line-height:1.35;color:var(--ink)"><b style="color:var(--brand-ink)">${v[0]}</b><br><span class="s muted" style="font-weight:600">${v[1]}</span></button>`).join("");
+    const act = S.config.objetivo;
+    $("#objOpc").innerHTML = Object.entries(OBJ).map(([k, v]) => `<button type="button" class="ghost" data-obj="${k}" aria-pressed="${k === act}" style="display:block;width:100%;height:auto;min-height:64px;text-align:left;margin:8px 0;padding:12px 14px;line-height:1.35;color:var(--ink)${k === act ? ";border:2px solid var(--brand)" : ""}"><b style="color:var(--brand-ink)">${v[0]}${k === act ? " ✓" : ""}</b><br><span class="s muted" style="font-weight:600">${v[1]}</span></button>`).join("");
     $$("#objOpc [data-obj]").forEach((b) => (b.onclick = () => { S.config.objetivo = b.dataset.obj; save(); $("#dObjetivo").close(); render(); }));
+    $("#objCerrar").classList.toggle("hidden", !act); // la primera vez hay que elegir
     if (!$("#dObjetivo").open) $("#dObjetivo").showModal();
   }
+  $("#finBtn").onclick = pedirObjetivo;
+  $("#objCerrar").onclick = () => $("#dObjetivo").close();
   function snack(msg, undo) {
     const el = $("#snack"); $("#snackTxt").innerHTML = `<span class="ok" aria-hidden="true">✓</span>` + esc(msg); el.classList.remove("hidden"); clearTimeout(snack.t);
     try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
