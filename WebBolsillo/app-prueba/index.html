@@ -1115,7 +1115,7 @@
   </div>
   <div id="mScan" class="hidden" style="display:flex;gap:10px;align-items:center;margin:8px 0">
     <img id="mFotoImg" alt="Foto del comprobante" style="width:64px;height:64px;object-fit:cover;border-radius:10px;cursor:pointer;border:1px solid var(--line,#ddd)">
-    <div style="flex:1"><div class="s" id="mScanTxt"></div><button type="button" class="ghost small hidden" id="mScanIA" style="margin-top:4px"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg> Mejorar con IA</button></div>
+    <div style="flex:1"><div class="s" id="mScanTxt"></div><button type="button" class="ghost small" id="mFotoVer" style="margin:4px 6px 0 0">Ver foto</button><button type="button" class="ghost small hidden" id="mScanIA" style="margin-top:4px"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg> Mejorar con IA</button></div>
   </div>
   <div id="mDeuWrap" class="hidden">
     <label>¿A qué deuda?</label>
@@ -1142,8 +1142,8 @@
   <input id="mFecha" type="date" required>
   <label for="mNota">Nota (opcional)</label>
   <input id="mNota" maxlength="80" placeholder="">
+  <div id="mItems" class="hidden" style="margin:10px 0"></div>
   <div id="mRepWrap">
-    <div id="mItems" class="hidden" style="margin:10px 0"></div>
     <label for="mRep"><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg> ¿Se repite?</label>
     <select id="mRep"></select>
     <p class="s muted" id="mRepTxt" style="margin:6px 0 0"></p>
@@ -1788,14 +1788,25 @@ window.__bcArrancar = () => {
   // Conceptos leídos del ticket con IA: resumen (concepto e importe) que se guarda con el movimiento
   function pintarItems() {
     const el = $("#mItems"); if (!el) return;
-    if (!movItems.length) { el.classList.add("hidden"); el.innerHTML = ""; return; }
+    const conTicket = movFoto && !($("#tipoSeg .on") && $("#tipoSeg .on").dataset.t === "ingreso");
+    if (!movItems.length && !conTicket) { el.classList.add("hidden"); el.innerHTML = ""; return; }
     const suma = r2(sum(movItems, (x) => x.i)); const total = parseFloat($("#mMonto").value) || 0;
     const dif = r2(total - suma);
     el.classList.remove("hidden");
-    el.innerHTML = `<div class="row" style="margin-bottom:4px"><b>Conceptos del ticket</b><button type="button" class="ghost small" id="mItemsQuitar">Quitar detalle</button></div>
-      <ul class="list" style="margin:0">${movItems.map((x) => `<li style="padding:6px 0"><div class="t" style="flex:1;min-width:0">${esc(x.c)}</div><b>${money(x.i)}</b></li>`).join("")}</ul>
-      <p class="s muted" style="margin:6px 0 0">Suma de conceptos: ${money(suma)}${Math.abs(dif) > 0.5 ? ` · el total del ticket es ${money(total)}; la diferencia (${money(dif)}) puede ser IVA, propina o renglones que no se leyeron.` : "."}</p>`;
-    $("#mItemsQuitar").onclick = () => { movItems = []; pintarItems(); };
+    el.innerHTML = `<div class="row" style="margin-bottom:4px"><b>Conceptos del ticket</b>${movItems.length ? `<button type="button" class="ghost small" id="mItemsQuitar">Quitar detalle</button>` : ""}</div>
+      ${movItems.length ? `<ul class="list" style="margin:0">${movItems.map((x, k) => `<li style="padding:2px 0;align-items:center"><div class="t" style="flex:1;min-width:0">${esc(x.c)}</div><b>${money(x.i)}</b><button type="button" class="ghost small" data-item-x="${k}" aria-label="Quitar ${esc(x.c)}" style="border:0;min-width:44px">✕</button></li>`).join("")}</ul>
+      <p class="s muted" style="margin:6px 0 0">Suma de conceptos: ${money(suma)}${Math.abs(dif) <= 0.5 ? "." : dif > 0 ? ` · el total es ${money(total)}; faltan ${money(dif)} (IVA, propina o renglones que no se leyeron).` : ` · suman ${money(-dif)} más que el total; revisa o quita renglones.`}</p>`
+      : `<p class="s muted" style="margin:0">No se leyeron los conceptos. Puedes agregarlos a mano.</p>`}
+      <div style="display:flex;gap:6px;margin-top:8px"><input id="mItemC" placeholder="Concepto" aria-label="Concepto" maxlength="60" style="flex:1;min-width:0"><input id="mItemI" type="number" inputmode="decimal" step="0.01" min="0" placeholder="$" aria-label="Importe del concepto" style="width:90px"><button type="button" class="ghost small" id="mItemMas">Agregar</button></div>`;
+    if ($("#mItemsQuitar")) $("#mItemsQuitar").onclick = () => { movItems = []; pintarItems(); };
+    $$("#mItems [data-item-x]").forEach((b) => (b.onclick = () => { movItems.splice(Number(b.dataset.itemX), 1); pintarItems(); }));
+    const agregar = () => {
+      const c = $("#mItemC").value.trim(), i = r2(parseFloat($("#mItemI").value));
+      if (!c || !(i >= 0)) { toast("Escribe el concepto y su importe."); return; }
+      movItems.push({ c: c.slice(0, 60), i }); pintarItems(); $("#mItemC").focus();
+    };
+    $("#mItemMas").onclick = agregar;
+    $$("#mItemC, #mItemI").forEach((n) => (n.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); agregar(); } }));
   }
   function openMov(id, fecha, pre) {
     editId = id; pre = pre || {}; montoAuto = true; intAuto = !id;
@@ -1816,10 +1827,11 @@ window.__bcArrancar = () => {
     $("#mFecha").max = today();
     { const cs = cuentasDef(); $("#mCuentaWrap").classList.toggle("hidden", cs.length < 2); $("#mCuenta").innerHTML = cs.map((c) => `<option value="${c.id}">${esc(c.nombre)}</option>`).join(""); $("#mCuenta").value = m ? movCuenta(m) : (cs.some((c) => c.id === S.config.ultimaCuenta) ? S.config.ultimaCuenta : cs[0].id); }
     $("#mNota").value = m ? m.nota || "" : pre.nota || "";
-    movItems = m && Array.isArray(m.items) ? m.items.map((x) => ({ ...x })) : []; pintarItems();
+    movItems = (m ? m.items || [] : pre.items || []).map((x) => ({ ...x }));
     $("#mRep").value = "no"; repHint();
     $("#dMovTitle").textContent = m ? "Editar movimiento" : pre.titulo || "Registro rápido";
     mostrarFotoMov(m ? m.foto : pre.foto, pre.scan);
+    pintarItems();
     $("#mDel").classList.toggle("hidden", !m);
     if (t === "deuda") { renderMovDeudas(); autoMontoDeuda(); }
     if (m && m.compra && ![...$("#mCat").options].some((o) => o.value === m.categoria)) $("#mCat").insertAdjacentHTML("beforeend", `<option>${esc(m.categoria)}</option>`);
@@ -1886,8 +1898,10 @@ window.__bcArrancar = () => {
       if (deudaId) { applyDebtPayment(deudaId, abono, 1); aplicarInteres(deudaId, interes, 1); }
     } else if (deu && movModo === "pago" && pagoPendDeuda(deudaId)) {
       registrarEvento(pagoPendDeuda(deudaId), monto, fecha, data.nota, interes);
+      adjuntarTicket(data);
     } else if (!deu && tipo === "gasto" && (dupPago = pagoParecido(monto, fecha, data.nota, categoria)) && confirm(`Ya tienes programado «${dupPago.nombre}» por ${money(dupPago.monto)} para el ${longDate(dupPago.fecha)}. ¿Este gasto es ese pago?\n\nAceptar: se registra como ese pago (no se duplica).\nCancelar: se guarda como un gasto aparte.`)) {
       registrarEvento(dupPago, monto, fecha, data.nota, 0);
+      adjuntarTicket(data);
     } else {
       const mov = { id: uid(), ...data };
       if (deu && !mov.nota) mov.nota = movModo === "abono" ? "Abono a capital" : "Pago";
@@ -2059,9 +2073,12 @@ window.__bcArrancar = () => {
     $("#mScanTxt").textContent = scan ? (scan.error ? "No pude leer la foto en el teléfono (" + scan.error + "). Escribe el importe o toca Mejorar con IA." : !scan.monto ? "No encontré el importe. Escríbelo o toca Mejorar con IA." : scan.confianza === "alta" ? "Leído de tu foto. Revisa que el monto y la fecha sean correctos." : "Leí lo que pude de tu foto. Revisa que el importe sea el total.") : "Comprobante guardado en este teléfono.";
     $("#mScanIA").classList.toggle("hidden", !scan);
     $("#mFotoImg").removeAttribute("src");
-    fotoGet(movFoto).then((b) => { if (b) $("#mFotoImg").src = URL.createObjectURL(b); }).catch(() => {});
+    $("#mFotoImg").classList.remove("hidden"); $("#mFotoVer").classList.remove("hidden");
+    const id = movFoto, falta = () => { if (movFoto !== id) return; $("#mFotoImg").classList.add("hidden"); $("#mFotoVer").classList.add("hidden"); $("#mScanTxt").textContent = "La foto de este comprobante no está en este teléfono."; };
+    fotoGet(id).then((b) => { if (movFoto !== id) return; if (b) $("#mFotoImg").src = URL.createObjectURL(b); else falta(); }).catch(falta);
   }
   $("#mFotoImg").onclick = () => { const src = $("#mFotoImg").src; if (src) { $("#fotoGrande").src = src; $("#dFoto").showModal(); } };
+  $("#mFotoVer").onclick = () => $("#mFotoImg").onclick();
   $("#dMov").addEventListener("close", () => { if (movFoto && movFotoNueva && !movFotoGuardada) fotoDel(movFoto).catch(() => {}); movFotoNueva = false; movFotoGuardada = false; });
   function abrirEscaneo() {
     if (!esPlus()) { toast("Escanear tickets con la cámara es parte de Plus."); irA("plus", "inicio"); return; }
@@ -2174,7 +2191,7 @@ window.__bcArrancar = () => {
         if (!leerTicket(texto, tipo === "compra" ? "gasto" : tipo).monto && !errOcr) { try { est("Segunda lectura…"); texto = (await limite(ocrTicket(ocrImg, 3))) + "\n" + texto; } catch (e) { errOcr = String((e && e.message) || e); } }
       }
       const L = leerTicket(texto, tipo === "compra" ? "gasto" : tipo); L.error = errOcr || undefined;
-      const dg = tipo === "ingreso" ? null : desgloseNota(texto, L.monto); if (dg && dg.items.length >= 2 && dg.cuadra) L.items = dg.items;
+      const dg = tipo === "ingreso" ? null : desgloseNota(texto, L.monto); if (dg && dg.items.length) L.items = dg.items;
       const id = uid(); await fotoPut(id, guardar); movFotoNueva = true;
       $("#dScan").close();
       openMov(null, L.fecha || today(), tipo === "compra"
@@ -2438,6 +2455,13 @@ window.__bcArrancar = () => {
     }
   }
   // Registra el depósito o pago de una fecha programada
+  // La foto y los conceptos del ticket se quedan con el pago aunque sea uno programado
+  function adjuntarTicket(data) {
+    const m = S.movs[S.movs.length - 1]; if (!m) return;
+    if (data.foto) m.foto = data.foto;
+    if (data.items) m.items = data.items;
+    if (data.cuenta) m.cuenta = data.cuenta;
+  }
   function registrarEvento(e, monto, fecha, nota, interes) {
     const mov = { id: uid(), tipo: e.tipo === "ingreso" ? "ingreso" : "gasto", monto, categoria: e.categoria,
       fecha, nota: nota || e.nombre, deudaId: e.tipo === "deuda" ? e.deudaId : null, eventKey: e.key, cuenta: cuentaDeEvento(e) };
@@ -7000,6 +7024,11 @@ window.__bcArrancar = () => {
       const texto = await limite(ocrTicket(img, 6, (p) => lsEst(`Leyendo el ticket… ${Math.round(p * 100)}%`)));
       const r = lsAplicarTexto(texto);
       if (!r.ok) { lsEst("No encontré productos en esa foto. Acércate, de frente y con buena luz; o agrega las líneas a mano en Ticket ✓.", true); return; }
+      try {
+        const id = uid(); await fotoPut(id, await fotoPrep(file, 1280, false, 0.72));
+        const c = LS().cur, antes = c.foto; c.foto = id; lsSave();
+        if (antes && !S.movs.some((m) => m.foto === antes)) fotoDel(antes).catch(() => {});
+      } catch {}
       lsEst(`Listo (guardado en el historial): ${r.m} ✓ pagados${r.u ? " · " + r.u + " tachados sin coincidir (gris)" : ""}${r.x ? " · " + r.x + " fuera de lista (rojo)" : ""}.${r.u && r.x ? " Asocia los grises con los rojos." : ""} Revisa los precios.`);
     } catch (e) { lsEst("No pude leer la foto: " + ((e && e.message) || e) + ". Puedes agregar las líneas a mano.", true); }
   }
@@ -7120,7 +7149,9 @@ window.__bcArrancar = () => {
     const monto = L.ticketTotal > 0 ? L.ticketTotal : Math.round(suma * 100) / 100;
     const cat = (S.config.catG || []).find((c) => /s[uú]per|despensa|mandado/i.test(c));
     const nota = (L.cur && L.cur.tienda) || "Súper", fecha = (L.cur && lsTodayOk(L.cur.fecha)) ? L.cur.fecha : today();
-    openMov(null, fecha, tarjeta ? { tipo: "deuda", modo: "compra", solo: true, monto, nota, titulo: "Compra del súper con tarjeta" } : { tipo: "gasto", solo: true, monto, categoria: cat, nota, titulo: "Gasto del súper" });
+    const items = L.items.filter((i) => i.paid || i.extra).sort((a, b) => (a.ord || 1e9) - (b.ord || 1e9)).map((i) => ({ c: String(i.name).slice(0, 60), i: r2(lsPrecio(i)) })).filter((x) => x.i > 0).slice(0, 80);
+    const extra = { solo: true, monto, nota, items, foto: (L.cur && L.cur.foto) || undefined };
+    openMov(null, fecha, tarjeta ? { ...extra, tipo: "deuda", modo: "compra", titulo: "Compra del súper con tarjeta" } : { ...extra, tipo: "gasto", categoria: cat, titulo: "Gasto del súper" });
   }
   (function lsEventos() {
     const v = $("#v-lista");
@@ -7367,7 +7398,7 @@ window.__bcArrancar = () => {
       try { texto = await limite(ocrTicket(ocrImg, 6, (p) => ltEst(pref + Math.round(p * 100) + "%"))); } catch { x.est = "err"; }
       if (!leerTicket(texto, "gasto").monto && x.est !== "err") { try { ltEst(pref + "segunda lectura…"); texto = (await limite(ocrTicket(ocrImg, 3))) + "\n" + texto; } catch { x.est = "err"; } }
       const L = leerTicket(texto, "gasto"), dg = desgloseNota(texto, L.monto);
-      if (LT.tipo === "nota" ? dg.items.length : dg.items.length >= 2 && dg.cuadra) x.items = dg.items;
+      if (dg.items.length) x.items = dg.items;
       x.nom = L.comercio || ""; x.monto = L.monto > 0 ? r2(L.monto) : LT.tipo === "nota" && dg.suma > 0 ? dg.suma : 0; x.fecha = L.fecha && L.fecha <= today() ? L.fecha : today();
       x.cat = ltCats().includes(L.categoria) ? L.categoria : ltCats().includes("Otros") ? "Otros" : ltCats()[0];
       if (x.monto > 0) x.est = "ok";
