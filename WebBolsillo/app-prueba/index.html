@@ -919,7 +919,7 @@
     </div>
     <div class="card" data-ac="aj-respaldo" data-gr="respaldo">
       <h2>Respaldo</h2>
-      <p class="s muted">Tus datos viven solo en este celular. Haz un respaldo cada semana: el archivo incluye todos tus perfiles y sirve para pasarlos a otro teléfono.</p>
+      <p class="s muted">Tus datos viven solo en este celular. Haz un respaldo cada semana: el archivo incluye todos tus perfiles y las fotos de tus comprobantes, y sirve para pasarlos a otro teléfono. El respaldo en la nube no incluye las fotos.</p>
       <div class="actions">
         <button class="ghost" id="expJson">Exportar respaldo</button>
         <button class="ghost" id="impJson">Importar respaldo</button>
@@ -5036,10 +5036,31 @@ window.__bcArrancar = () => {
     a.href = URL.createObjectURL(new Blob([text], { type }));
     a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  $("#expJson").onclick = () => {
+  // Fotos de comprobantes: viven en el teléfono; el archivo de respaldo las lleva dentro
+  const idsFotos = (perfiles) => [...new Set(perfiles.flatMap((p) => [...(p.datos.movs || []).map((m) => m.foto), p.datos.lista && p.datos.lista.cur && p.datos.lista.cur.foto]).filter(Boolean))];
+  async function fotosParaRespaldo(perfiles) {
+    const fotos = {};
+    for (const id of idsFotos(perfiles)) {
+      try { const b = await fotoGet(id); if (b) fotos[id] = "data:" + (b.type || "image/jpeg") + ";base64," + await aBase64(b); } catch {}
+    }
+    return fotos;
+  }
+  async function restaurarFotos(fotos) {
+    let fallas = 0;
+    for (const [id, url] of Object.entries(fotos || {})) {
+      try {
+        const m = /^data:(image\/[a-z0-9.+-]+);base64,(.*)$/i.exec(String(url)); if (!m) { fallas++; continue; }
+        await fotoPut(id, new Blob([Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0))], { type: m[1] }));
+      } catch { fallas++; }
+    }
+    return fallas;
+  }
+  $("#expJson").onclick = async () => {
     REG.ultimoExport = today(); guardarReg();
     const perfiles = REG.lista.map((p) => ({ id: p.id, nombre: p.nombre, datos: p.id === REG.activo ? S : leerDatos(keyDe(p.id)) })).filter((p) => p.datos);
-    download(`bolsillo-claro-respaldo-${today()}.json`, JSON.stringify({ app: "Bolsillo Claro", formato: 2, creado: new Date().toISOString(), activo: REG.activo, plan: REG.plan, perfiles }, null, 1), "application/json");
+    const fotos = await fotosParaRespaldo(perfiles), n = Object.keys(fotos).length;
+    await download(`bolsillo-claro-respaldo-${today()}.json`, JSON.stringify({ app: "Bolsillo Claro", formato: 2, creado: new Date().toISOString(), activo: REG.activo, plan: REG.plan, perfiles, fotos }, null, 1), "application/json");
+    if (n) toast(`El respaldo lleva ${n} foto${n === 1 ? "" : "s"} de tus comprobantes.`);
   };
   $("#expCsv").onclick = () => {
     const rows = [["fecha", "tipo", "categoria", "monto", "nota"]].concat(
@@ -5058,6 +5079,9 @@ window.__bcArrancar = () => {
         // Primero se revisa todo el archivo y se guarda la copia para «Deshacer»; solo entonces se reemplaza
         d.perfiles.forEach((p) => { if (!p.datos || !Array.isArray(p.datos.movs)) throw new Error("perfil no válido: " + p.nombre); });
         copiaAntes();
+        // Las fotos van primero: si alguna no cabe, los datos se restauran igual y se avisa
+        const fallas = await restaurarFotos(d.fotos);
+        if (fallas) alert(`No pude guardar ${fallas} foto${fallas === 1 ? "" : "s"} del respaldo. Tus datos sí se restauran.`);
         REG.lista.forEach((p) => borrarDatos(keyDe(p.id)));
         d.perfiles.forEach((p) => escribirDatos(keyDe(p.id), p.datos));
         REG.lista = d.perfiles.map((p) => ({ id: p.id, nombre: p.nombre }));
