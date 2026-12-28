@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de pago mínimo de tarjeta de crédito | Bolsillo Claro</title>
+<meta name="description" content="Calcula cuánto tardas y cuántos intereses pagas si solo cubres el pago mínimo de tu tarjeta, y cuánto ahorras con un pago fijo.">
+<link rel="canonical" href="https://bolsilloclaro.net/calculadoras/pago-minimo.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calculadora de pago mínimo de tarjeta de crédito">
+<meta property="og:description" content="Calcula cuánto tardas y cuántos intereses pagas si solo cubres el pago mínimo de tu tarjeta, y cuánto ahorras con un pago fijo.">
+<meta property="og:url" content="https://bolsilloclaro.net/calculadoras/pago-minimo.html">
+<meta property="og:site_name" content="Bolsillo Claro">
+<meta property="og:locale" content="es_MX">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/estilos.css">
+
+<meta name="google-adsense-account" content="ca-pub-6805796411477463">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6805796411477463" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="cabecera">
+  <div class="contenedor">
+    <a class="logo" href="/"><span class="logo-marca">$</span><span>Bolsillo<span class="claro">Claro</span></span></a>
+    <nav class="menu" aria-label="Principal"><a href="/">Inicio</a><a href="/calculadoras/aguinaldo.html">Aguinaldo</a><a href="/calculadoras/sueldo-neto.html">Sueldo neto</a><a href="/calculadoras/ahorro.html">Ahorro</a><a href="/guias/">Guías</a></nav>
+  </div>
+</header>
+<main>
+<div class="articulo">
+  <div class="miga"><a href="/">Inicio</a> › Herramientas</div>
+  <h1>Calculadora del pago mínimo de tu tarjeta</h1>
+  <p>Mira cuánto tardas y cuánto pagas si solo cubres el mínimo, y cuánto ahorras pagando una cantidad fija.</p>
+  <form class="calc" id="form-minimo" novalidate>
+    <div class="campos"><div class="campo"><label for="saldo">Cuánto debes en la tarjeta ($)</label><input id="saldo" type="number" inputmode="decimal" min="0" step="0.01" value=""><small>Sin contar meses sin intereses.</small></div><div class="campo"><label for="limite">Límite de crédito ($)</label><input id="limite" type="number" inputmode="decimal" min="0" step="0.01" value=""></div><div class="campo"><label for="tasa">Tasa anual (%)</label><input id="tasa" type="number" inputmode="decimal" min="0" step="0.01" value=""><small>Sin IVA. Viene en tu estado de cuenta.</small></div><div class="campo"><label for="fijo">Pago fijo que quieres comparar ($)</label><input id="fijo" type="number" inputmode="decimal" min="0" step="0.01" value=""><small>Opcional. Si lo dejas vacío, comparamos con el doble del mínimo.</small></div></div>
+    <p id="error" class="nota" role="alert"></p>
+    <button class="boton" type="submit">Calcular</button>
+    <div class="resultado" id="resultado" aria-live="polite">
+      <div class="cifra-grande"><span id="r-titulo"></span><strong id="r-cifra"></strong></div>
+      <p id="r-texto"></p>
+      <table class="desglose tabla-cel" id="t-comp"></table>
+      <p id="r-consejo"></p>
+      <p class="nota">Usa la regla de Banco de México (el mayor entre 1.5&nbsp;% del saldo más intereses e IVA, y 1.25&nbsp;% del límite). Tu banco puede pedir más. Supone tasa fija y sin compras nuevas ni comisiones. Lo que escribes no se envía ni se guarda.</p>
+      <p><a class="boton" href="/calculadoras/salir-de-deudas.html">Armar mi plan para salir de deudas</a></p>
+    </div>
+  </form>
+  <div class="anuncio"></div>
+  <h2>Sigue leyendo</h2><div class="rejilla">
+  <a class="tarjeta" href="/guias/pago-minimo-tarjeta.html"><span class="etiqueta">Guía</span><h3>La trampa del pago mínimo</h3></a>
+  <a class="tarjeta" href="/guias/salir-de-deudas-de-tarjeta.html"><span class="etiqueta">Guía</span><h3>Cómo salir de deudas de tarjeta</h3></a>
+  </div>
+</div>
+</main>
+<footer class="pie">
+  <div class="contenedor">
+    <div>
+      <h4>Bolsillo Claro</h4>
+      <p>Calculadoras y guías de finanzas personales para México, explicadas sin rodeos.</p>
+    </div>
+    <div>
+      <h4>Calculadoras</h4>
+      <a href="/calculadoras/aguinaldo.html">Aguinaldo 2026</a>
+      <a href="/calculadoras/sueldo-neto.html">Sueldo neto 2026</a>
+      <a href="/calculadoras/ahorro.html">Ahorro e interés compuesto</a>
+    </div>
+    <div>
+      <h4>Sitio</h4>
+      <a href="/acerca.html">Acerca de</a>
+      <a href="/contacto.html">Contacto</a>
+      <a href="/#app">App Bolsillo Claro</a>
+      <a href="/guia-app.html">Guía de uso de la app</a>
+      <a href="/privacidad.html">Aviso de privacidad y cookies</a>
+      <a href="/aviso-legal.html">Aviso legal</a>
+    </div>
+    <div>
+      <h4>Síguenos</h4>
+      <a href="https://www.facebook.com/profile.php?id=61597091157291" target="_blank" rel="noopener">Facebook</a>
+      <a href="https://www.instagram.com/bolsillo_claro" target="_blank" rel="noopener">Instagram · @bolsillo_claro</a>
+      <a href="https://www.tiktok.com/@bolsillo.claro7" target="_blank" rel="noopener">TikTok · @bolsillo.claro7</a>
+      <a href="https://www.youtube.com/@Bolsillo_Claro" target="_blank" rel="noopener">YouTube · @Bolsillo_Claro</a>
+    </div>
+    <p class="legal">La información de este sitio es educativa y no constituye asesoría fiscal, legal ni de inversión. Los cálculos son estimaciones con los parámetros vigentes en 2026. © 2026 Bolsillo Claro.</p>
+  </div>
+</footer>
+<script src="/js/fiscal2026.js"></script>
+<script>
+(function(){
+  function m(n){ return n.toLocaleString('es-MX', {style:'currency', currency:'MXN', maximumFractionDigits:0, minimumFractionDigits:0}); }
+  function $(id){ return document.getElementById(id); }
+  function v(id){ return Math.max(0, num(id)); }
+  function plazo(n){ var a = Math.floor(n/12), r = n%12, t = []; if(a) t.push(a + (a===1?' año':' años')); if(r) t.push(r + (r===1?' mes':' meses')); return t.join(' y ') || '0 meses'; }
+  function mostrar(){ $('error').textContent=''; $('resultado').classList.add('visible'); $('resultado').scrollIntoView({behavior:'smooth', block:'start'}); }
+  function fallo(t){ $('error').textContent=t; $('resultado').classList.remove('visible'); }
+  // Circular 13/2011 de Banxico: el mayor entre 1.5% del saldo + intereses + IVA y 1.25% del límite
+  function simular(saldo, limite, tasa, fijo){
+    var s = saldo, mes = 0, interes = 0, total = 0, primero = 0;
+    while (s > 0.005) {
+      if (++mes > 600) return null;
+      var i = s * tasa / 1200 * 1.16;
+      var min = Math.min(Math.max(0.015*s + i, 0.0125*limite), s + i);
+      var pago = Math.min(Math.max(min, fijo), s + i);
+      if (mes === 1) primero = pago;
+      s += i - pago; interes += i; total += pago;
+    }
+    return {meses:mes, interes:interes, total:total, primero:primero};
+  }
+  $('form-minimo').addEventListener('submit', function(e){
+    e.preventDefault();
+    var saldo = v('saldo'), limite = v('limite'), tasa = v('tasa'), fijo = v('fijo');
+    if (saldo <= 0 || limite <= 0 || tasa <= 0) return fallo('Escribe tu saldo, tu límite de crédito y la tasa anual.');
+    var min = simular(saldo, limite, tasa, 0);
+    if (!min) return fallo('Con esos datos la deuda no termina en 50 años pagando el mínimo.');
+    var sugerido = fijo > 0 ? fijo : Math.ceil(min.primero * 2 / 10) * 10;
+    var otro = simular(saldo, limite, tasa, sugerido);
+    $('r-titulo').textContent = 'Pagando solo el mínimo terminas en';
+    $('r-cifra').textContent = plazo(min.meses);
+    $('r-texto').textContent = 'Tu primer pago mínimo sería de ' + m(min.primero) + ' y va bajando cada mes; por eso la deuda dura tanto.';
+    $('t-comp').innerHTML = '<tr><th></th><th>Solo el mínimo</th><th>' + m(sugerido) + ' al mes</th></tr>' +
+      '<tr><td>Tiempo</td><td>' + plazo(min.meses) + '</td><td>' + plazo(otro.meses) + '</td></tr>' +
+      '<tr><td>Intereses e IVA</td><td>' + m(min.interes) + '</td><td>' + m(otro.interes) + '</td></tr>' +
+      '<tr class="total"><td>Total que pagas</td><td>' + m(min.total) + '</td><td>' + m(otro.total) + '</td></tr>';
+    var ahorro = min.interes - otro.interes;
+    $('r-consejo').textContent = ahorro >= 1 ? 'Pagando ' + m(sugerido) + ' fijos ahorras ' + m(ahorro) + ' y terminas ' + plazo(min.meses - otro.meses) + ' antes.' : 'Ese pago no supera al mínimo. Prueba con una cantidad mayor.';
+    mostrar();
+  });
+})();
+</script>
+</body>
+</html>

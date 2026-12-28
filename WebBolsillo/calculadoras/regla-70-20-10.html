@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regla 70-20-10: calcula cómo alcanzar tu meta de ahorro | Bolsillo Claro</title>
+<meta name="description" content="Escribe tu ingreso y tus gastos y calcula con la regla 70-20-10 cuánto ahorrar cada mes y qué gastos ajustar para alcanzar tu meta.">
+<link rel="canonical" href="https://bolsilloclaro.net/calculadoras/regla-70-20-10.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Regla 70-20-10: calcula cómo alcanzar tu meta de ahorro">
+<meta property="og:description" content="Escribe tu ingreso y tus gastos y calcula con la regla 70-20-10 cuánto ahorrar cada mes y qué gastos ajustar para alcanzar tu meta.">
+<meta property="og:url" content="https://bolsilloclaro.net/calculadoras/regla-70-20-10.html">
+<meta property="og:site_name" content="Bolsillo Claro">
+<meta property="og:locale" content="es_MX">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/estilos.css">
+
+<meta name="google-adsense-account" content="ca-pub-6805796411477463">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6805796411477463" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="cabecera">
+  <div class="contenedor">
+    <a class="logo" href="/"><span class="logo-marca">$</span><span>Bolsillo<span class="claro">Claro</span></span></a>
+    <nav class="menu" aria-label="Principal"><a href="/">Inicio</a><a href="/calculadoras/aguinaldo.html">Aguinaldo</a><a href="/calculadoras/sueldo-neto.html">Sueldo neto</a><a href="/calculadoras/ahorro.html">Ahorro</a><a href="/guias/">Guías</a></nav>
+  </div>
+</header>
+<main>
+<div class="articulo">
+  <div class="miga"><a href="/">Inicio</a> › Calculadoras</div>
+  <h1>Regla 70-20-10: plan para alcanzar tu meta</h1>
+  <p>Divide tu ingreso en tres partes: <strong>70&nbsp;%</strong> para tus gastos de vida, <strong>20&nbsp;%</strong> para ahorrar hacia tus metas y <strong>10&nbsp;%</strong> para pagar deudas (si no tienes, para emergencias o un extra). Escribe lo que ganas y lo que gastas, y te decimos si llegas a tu meta y qué ajustar.</p>
+
+  <style>.regla-tabla{font-size:.76rem;width:100%;margin:8px 0}.regla-tabla td,.regla-tabla th{padding:6px 3px;white-space:nowrap;text-align:right;line-height:1.35}.regla-tabla td:first-child,.regla-tabla th:first-child{text-align:left;white-space:normal}.regla-tabla th{white-space:normal}</style>
+  <form class="calc" id="form-regla" novalidate>
+    <h3>1. Tu ingreso y tu meta</h3>
+    <div class="campos">
+      <div class="campo"><label for="ingreso">Ingreso mensual ($)</label><input id="ingreso" type="number" inputmode="decimal" min="0" step="0.01"><small>Lo que recibes, ya sin impuestos.</small></div>
+      <div class="campo"><label for="meta">Monto de tu meta ($)</label><input id="meta" type="number" inputmode="decimal" min="0" step="0.01"><small>Viaje, enganche, fondo de emergencias…</small></div>
+      <div class="campo"><label for="plazo">¿En cuántos meses?</label><input id="plazo" type="number" inputmode="decimal" min="1" step="1"></div>
+      <div class="campo"><label for="ahorrado">Ya tengo ahorrado ($)</label><input id="ahorrado" type="number" inputmode="decimal" min="0" step="0.01"><small>Opcional.</small></div>
+    </div>
+    <h3>2. Gastos al mes que puedes ajustar</h3>
+    <div class="campos"><div class="campo"><label for="antojos">Comida fuera y antojos ($)</label><input id="antojos" type="number" inputmode="decimal" min="0" step="0.01"></div><div class="campo"><label for="salidas">Entretenimiento y salidas ($)</label><input id="salidas" type="number" inputmode="decimal" min="0" step="0.01"></div><div class="campo"><label for="suscripciones">Suscripciones ($)</label><input id="suscripciones" type="number" inputmode="decimal" min="0" step="0.01"></div><div class="campo"><label for="compras">Ropa y compras ($)</label><input id="compras" type="number" inputmode="decimal" min="0" step="0.01"></div><div class="campo"><label for="otros">Otros gastos ($)</label><input id="otros" type="number" inputmode="decimal" min="0" step="0.01"></div></div>
+    <h3>3. Gastos básicos al mes</h3>
+    <div class="campos"><div class="campo"><label for="vivienda">Renta o hipoteca ($)</label><input id="vivienda" type="number" inputmode="decimal" min="0" step="0.01"></div><div class="campo"><label for="super">Súper y despensa ($)</label><input id="super" type="number" inputmode="decimal" min="0" step="0.01"></div><div class="campo"><label for="servicios">Servicios ($)</label><input id="servicios" type="number" inputmode="decimal" min="0" step="0.01"><small>Luz, agua, gas, teléfono e internet.</small></div><div class="campo"><label for="transporte">Transporte ($)</label><input id="transporte" type="number" inputmode="decimal" min="0" step="0.01"></div><div class="campo"><label for="salud">Salud ($)</label><input id="salud" type="number" inputmode="decimal" min="0" step="0.01"></div><div class="campo"><label for="educacion">Educación y cuidado de hijos ($)</label><input id="educacion" type="number" inputmode="decimal" min="0" step="0.01"></div></div>
+    <h3>4. Deudas</h3>
+    <div class="campos"><div class="campo"><label for="deudas">Pagos de deudas al mes ($)</label><input id="deudas" type="number" inputmode="decimal" min="0" step="0.01"><small>Tarjetas y préstamos. No incluyas la hipoteca.</small></div></div>
+    <p id="error" class="nota" role="alert"></p>
+    <button class="boton" type="submit">Ver mi plan</button>
+
+    <div class="resultado" id="resultado" aria-live="polite">
+      <div class="cifra-grande"><span id="r-titulo"></span><strong id="r-cifra"></strong></div>
+      <p id="r-texto"></p>
+      <h3>Tu ingreso frente a la regla</h3>
+      <div style="overflow-x:auto"><table class="desglose regla-tabla" id="t-regla"></table></div>
+      <div id="bloque-ajustes"><h3>Gastos que conviene ajustar</h3>
+        <div style="overflow-x:auto"><table class="desglose regla-tabla" id="t-ajustes"></table></div></div>
+      <ul id="r-avisos"></ul>
+      <p class="nota">Los recortes son una propuesta: primero lo flexible (hasta la mitad de cada rubro) y, si no basta, hasta 10&nbsp;% del súper, servicios y transporte. No se tocan renta, salud, educación ni tus pagos de deudas. No considera rendimientos ni inflación. Lo que escribes no se envía ni se guarda.</p>
+      <p><a class="boton" href="/app/">Dar seguimiento en la app gratis</a></p>
+    </div>
+  </form>
+
+  <div class="anuncio"></div>
+
+  <h2>Cómo usar la regla</h2>
+  <p>La regla 70-20-10 es una guía, no una ley: si hoy tus gastos pasan del 70&nbsp;%, baja unos puntos cada mes en lugar de cambiar todo de golpe. Aparta el ahorro el mismo día que recibes tu ingreso y revisa el plan cuando cambien tus ingresos o gastos.</p>
+  <h2>Sigue leyendo</h2><div class="rejilla">
+  <a class="tarjeta" href="/calculadoras/ahorro.html"><span class="etiqueta">Calculadora</span><h3>Ahorro e interés compuesto: cuánto crece lo que apartas</h3></a>
+  <a class="tarjeta" href="/guias/salir-de-deudas-de-tarjeta.html"><span class="etiqueta">Guía</span><h3>Cómo salir de deudas de tarjeta</h3></a>
+  </div>
+</div>
+</main>
+<footer class="pie">
+  <div class="contenedor">
+    <div>
+      <h4>Bolsillo Claro</h4>
+      <p>Calculadoras y guías de finanzas personales para México, explicadas sin rodeos.</p>
+    </div>
+    <div>
+      <h4>Calculadoras</h4>
+      <a href="/calculadoras/aguinaldo.html">Aguinaldo 2026</a>
+      <a href="/calculadoras/sueldo-neto.html">Sueldo neto 2026</a>
+      <a href="/calculadoras/ahorro.html">Ahorro e interés compuesto</a>
+    </div>
+    <div>
+      <h4>Sitio</h4>
+      <a href="/acerca.html">Acerca de</a>
+      <a href="/contacto.html">Contacto</a>
+      <a href="/#app">App Bolsillo Claro</a>
+      <a href="/guia-app.html">Guía de uso de la app</a>
+      <a href="/privacidad.html">Aviso de privacidad y cookies</a>
+      <a href="/aviso-legal.html">Aviso legal</a>
+    </div>
+    <div>
+      <h4>Síguenos</h4>
+      <a href="https://www.facebook.com/profile.php?id=61597091157291" target="_blank" rel="noopener">Facebook</a>
+      <a href="https://www.instagram.com/bolsillo_claro" target="_blank" rel="noopener">Instagram · @bolsillo_claro</a>
+      <a href="https://www.tiktok.com/@bolsillo.claro7" target="_blank" rel="noopener">TikTok · @bolsillo.claro7</a>
+      <a href="https://www.youtube.com/@Bolsillo_Claro" target="_blank" rel="noopener">YouTube · @Bolsillo_Claro</a>
+    </div>
+    <p class="legal">La información de este sitio es educativa y no constituye asesoría fiscal, legal ni de inversión. Los cálculos son estimaciones con los parámetros vigentes en 2026. © 2026 Bolsillo Claro.</p>
+  </div>
+</footer>
+<script src="/js/fiscal2026.js"></script>
+<script>
+(function(){
+  // [id, nombre, recorte máximo sugerido, grupo]
+  var CATS = [
+    ['antojos','Comida fuera y antojos',0.50,'flex'],
+    ['salidas','Entretenimiento y salidas',0.40,'flex'],
+    ['suscripciones','Suscripciones',0.50,'flex'],
+    ['compras','Ropa y compras',0.50,'flex'],
+    ['otros','Otros gastos',0.30,'flex'],
+    ['super','Súper y despensa',0.10,'base'],
+    ['servicios','Luz, agua, gas, teléfono e internet',0.10,'base'],
+    ['transporte','Transporte',0.10,'base'],
+    ['vivienda','Renta o hipoteca',0,'fijo'],
+    ['salud','Salud',0,'fijo'],
+    ['educacion','Educación y cuidado de hijos',0,'fijo']
+  ];
+  function $(id){ return document.getElementById(id); }
+  function val(id){ return Math.max(0, num(id)); }
+  function fila(c){ return '<tr' + (c[4] ? ' class="total"' : '') + '><td>' + c[0] + '</td><td>' + c[1] + '</td><td>' + c[2] + '</td><td>' + c[3] + '</td></tr>'; }
+  function m(n){ return n.toLocaleString('es-MX', {style:'currency', currency:'MXN', maximumFractionDigits:0, minimumFractionDigits:0}); }
+  function pct(x, ing){ return Math.round(x / ing * 100) + '%'; }
+  function meses(n){ return n === 1 ? '1 mes' : n + ' meses'; }
+
+  $('form-regla').addEventListener('submit', function(e){
+    e.preventDefault();
+    var ing = val('ingreso'), meta = val('meta'), ya = val('ahorrado'), plazo = Math.floor(val('plazo')), deudas = val('deudas');
+    var gastos = CATS.map(function(c){ return {id:c[0], nombre:c[1], max:c[2], grupo:c[3], hoy:val(c[0]), recorte:0}; });
+    var vida = gastos.reduce(function(s,g){ return s + g.hoy; }, 0);
+    var res = $('resultado');
+    if (ing <= 0 || meta <= 0 || plazo < 1 || vida <= 0) {
+      $('error').textContent = 'Escribe tu ingreso mensual, al menos un gasto, el monto de tu meta y en cuántos meses la quieres.';
+      res.classList.remove('visible'); return;
+    }
+    $('error').textContent = '';
+    var falta = Math.max(0, meta - ya);
+    var necesario = falta / plazo;
+    var libre = ing - vida - deudas;
+    var porCubrir = Math.max(0, necesario - libre);
+
+    // Recorta primero lo flexible y, solo si no basta, un poco de lo básico
+    ['flex','base'].forEach(function(grupo){
+      var lista = gastos.filter(function(g){ return g.grupo === grupo; });
+      var posible = lista.reduce(function(s,g){ return s + g.hoy * g.max; }, 0);
+      if (porCubrir <= 0 || posible <= 0) return;
+      var parte = Math.min(1, porCubrir / posible);
+      lista.forEach(function(g){ g.recorte = g.hoy * g.max * parte; });
+      porCubrir -= posible * parte;
+    });
+    var recorte = gastos.reduce(function(s,g){ return s + g.recorte; }, 0);
+    var libreNuevo = libre + recorte;
+    var alcanza = libreNuevo + 0.005 >= necesario;
+    var aporte = alcanza ? Math.max(necesario, 0) : Math.max(libreNuevo, 0);
+
+    var titulo, cifra, texto;
+    if (falta === 0) {
+      titulo = 'Tu meta ya está cubierta'; cifra = pesos(ya);
+      texto = 'Lo que ya tienes ahorrado alcanza para tu meta.';
+    } else if (libre >= necesario) {
+      titulo = 'Sí te alcanza. Aparta cada mes'; cifra = pesos(necesario);
+      texto = 'Con tus gastos de hoy llegas en ' + meses(plazo) + '. Apártalo el día que recibes tu ingreso, antes de gastar.';
+    } else if (alcanza) {
+      titulo = 'Sí llegas, ajustando tus gastos. Aparta cada mes'; cifra = pesos(necesario);
+      texto = 'Necesitas liberar ' + pesos(recorte) + ' al mes. Abajo ves de dónde.';
+    } else if (libreNuevo > 0) {
+      var real = Math.ceil(falta / libreNuevo);
+      titulo = 'En ' + meses(plazo) + ' no alcanza. Con los ajustes llegas en'; cifra = meses(real);
+      texto = 'Ahorrando ' + pesos(libreNuevo) + ' al mes. Para lograrlo en ' + meses(plazo) + ' te faltarían ' + pesos(necesario - libreNuevo) + ' más cada mes, con ingreso extra o bajando la meta a ' + pesos(ya + libreNuevo * plazo) + '.';
+    } else {
+      titulo = 'Primero hay que dejar de gastar de más'; cifra = pesos(-libreNuevo) + ' al mes';
+      texto = 'Aun con los ajustes, tus gastos y pagos superan tu ingreso. Revisa tus gastos fijos, busca un ingreso extra o habla con tu acreedor para bajar tus pagos antes de fijar la meta.';
+    }
+    $('r-titulo').textContent = titulo;
+    $('r-cifra').textContent = cifra;
+    $('r-texto').textContent = texto;
+
+    var vidaN = vida - recorte, ahorroH = Math.max(libre, 0), ahorroN = Math.max(libreNuevo, 0);
+    $('t-regla').innerHTML =
+      '<tr><th>Destino</th><th>La regla</th><th>Hoy</th><th>Con el plan</th></tr>' +
+      fila(['Gastos de vida (70%)', m(ing*0.7), m(vida) + '<br><small>' + pct(vida,ing) + '</small>', m(vidaN) + '<br><small>' + pct(vidaN,ing) + '</small>']) +
+      fila(['Ahorro y meta (20%)', m(ing*0.2), m(ahorroH) + '<br><small>' + pct(ahorroH,ing) + '</small>', m(ahorroN) + '<br><small>' + pct(ahorroN,ing) + '</small>']) +
+      fila(['Deudas o extra (10%)', m(ing*0.1), m(deudas) + '<br><small>' + pct(deudas,ing) + '</small>', m(deudas) + '<br><small>' + pct(deudas,ing) + '</small>']);
+
+    var filas = gastos.filter(function(g){ return g.recorte >= 0.005; });
+    $('bloque-ajustes').style.display = filas.length ? '' : 'none';
+    function f3(a,b,c,total){ return '<tr' + (total ? ' class="total"' : '') + '><td>' + a + '</td><td>' + b + '</td><td>' + c + '</td></tr>'; }
+    $('t-ajustes').innerHTML = '<tr><th>Gasto</th><th>Propuesto</th><th>Liberas</th></tr>' +
+      filas.map(function(g){ return f3(g.nombre, m(g.hoy - g.recorte) + '<br><small>hoy ' + m(g.hoy) + '</small>', m(g.recorte)); }).join('') +
+      f3('Total al mes', '', m(recorte), true);
+
+    var avisos = [];
+    if (libre < 0) avisos.push('Hoy gastas ' + pesos(-libre) + ' más de lo que ganas cada mes.');
+    if (vida > ing*0.7) avisos.push('Tus gastos de vida usan ' + pct(vida,ing) + ' de tu ingreso; la regla sugiere no pasar de 70%.');
+    if (deudas > ing*0.1) avisos.push('Tus deudas se llevan ' + pct(deudas,ing) + ' de tu ingreso, más del 10%. No dejes de pagarlas; evita contratar otra y abona primero a la de tasa más alta.');
+    if (deudas === 0) avisos.push('Sin deudas, tu 10% puede ir a un fondo para emergencias o sumarse a la meta.');
+    if (aporte > ing*0.2 + 0.005) avisos.push('Tu meta pide más del 20% de tu ingreso. Se puede, pero un plazo más largo sería más fácil de sostener.');
+    $('r-avisos').innerHTML = avisos.map(function(a){ return '<li>' + a + '</li>'; }).join('');
+    res.classList.add('visible');
+    res.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+})();
+</script>
+</body>
+</html>

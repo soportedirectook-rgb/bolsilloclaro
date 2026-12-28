@@ -133,3 +133,10 @@ form.contacto textarea{min-height:150px}
 .paso h2{margin:0 0 6px;font-size:1.2rem}
 @media (max-width:640px){.paso{grid-template-columns:1fr}.paso img{max-width:240px;margin:0 auto}}
 .app-promo .boton.secundario{color:var(--verde2);border-color:var(--verde2);margin-left:0}
+
+/* Tablas de resultados en celular */
+#herramientas{scroll-margin-top:64px}
+.tabla-cel{font-size:.8rem;margin:8px 0}
+.tabla-cel td,.tabla-cel th{padding:6px 4px;text-align:right;line-height:1.35}
+.tabla-cel td:first-child,.tabla-cel th:first-child{text-align:left}
+details summary{cursor:pointer;font-weight:600;color:var(--verde2);margin-top:16px}

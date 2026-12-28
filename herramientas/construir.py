@@ -22,6 +22,9 @@ def add(ruta, html):
 add("/calculadoras/aguinaldo.html", calculadoras.aguinaldo())
 add("/calculadoras/sueldo-neto.html", calculadoras.sueldo())
 add("/calculadoras/ahorro.html", calculadoras.ahorro())
+add("/calculadoras/regla-70-20-10.html", calculadoras.regla_70_20_10())
+add("/calculadoras/salir-de-deudas.html", calculadoras.plan_deudas())
+add("/calculadoras/pago-minimo.html", calculadoras.pago_minimo())
 
 # Guías
 for slug, html in guias.todas():
@@ -41,7 +44,7 @@ add("/guias/index.html", pagina("Guías de finanzas personales para México",
 inicio = f"""<section class="portada"><div class="contenedor">
   <h1>Tus cuentas de dinero, claras y sin letras chiquitas</h1>
   <p>Calculadoras gratuitas y guías de finanzas personales para México: aguinaldo, sueldo neto, ahorro e impuestos, actualizadas a 2026.</p>
-  <a class="boton" href="/calculadoras/aguinaldo.html">Calcula tu aguinaldo 2026</a>
+  <a class="boton" href="/#herramientas">Herramientas de salud financiera</a>
   <a class="boton secundario" href="/app/">Usa la app gratis</a>
 </div></section>
 
@@ -61,10 +64,13 @@ inicio = f"""<section class="portada"><div class="contenedor">
   </div>
 </div></section>
 
-<section class="bloque"><div class="contenedor">
-  <h2 class="titulo-seccion">Calculadoras</h2>
+<section class="bloque" id="herramientas"><div class="contenedor">
+  <h2 class="titulo-seccion">Herramientas y calculadoras</h2>
   <p class="sub">Haz la cuenta en segundos. No pedimos registro ni guardamos lo que escribes.</p>
   <div class="rejilla">
+    <a class="tarjeta" href="/calculadoras/regla-70-20-10.html"><span class="etiqueta">Meta</span><h3>Regla 70-20-10</h3><p>Escribe tu ingreso y tus gastos: te decimos cómo llegar a tu meta.</p></a>
+    <a class="tarjeta" href="/calculadoras/salir-de-deudas.html"><span class="etiqueta">Deudas</span><h3>Plan para salir de deudas</h3><p>A cuál abonar primero y en cuánto tiempo quedas en cero.</p></a>
+    <a class="tarjeta" href="/calculadoras/pago-minimo.html"><span class="etiqueta">Tarjeta</span><h3>Pago mínimo</h3><p>Cuánto te cuesta en realidad y cuánto ahorras pagando más.</p></a>
     <a class="tarjeta" href="/calculadoras/aguinaldo.html"><span class="etiqueta">Temporada</span><h3>Aguinaldo 2026 con ISR</h3><p>Monto bruto, parte exenta y retención con los dos métodos legales.</p></a>
     <a class="tarjeta" href="/calculadoras/sueldo-neto.html"><span class="etiqueta">Nómina</span><h3>Sueldo neto 2026</h3><p>Cuánto te llega después de ISR, subsidio e IMSS.</p></a>
     <a class="tarjeta" href="/calculadoras/ahorro.html"><span class="etiqueta">Ahorro</span><h3>Ahorro e interés compuesto</h3><p>Cuánto crece tu dinero con aportaciones mensuales.</p></a>

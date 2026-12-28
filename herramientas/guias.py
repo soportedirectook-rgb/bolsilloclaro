@@ -512,7 +512,7 @@ def todas():
         "La trampa del pago mínimo de tu tarjeta de crédito: cómo se calcula y cómo salir",
         "Qué es el pago mínimo de la tarjeta de crédito, cómo lo calcula la regla de Banxico, por qué tu deuda baja tan lento y tres pasos para salir de la trampa.",
         "La trampa del pago mínimo: cómo se calcula y cómo salir",
-        "<li>El pago mínimo evita el atraso, pero lo que no pagas sigue generando intereses.</li><li>Banxico fija cómo se calcula: un porcentaje pequeño del saldo o del límite, más intereses e IVA.</li><li>Pagar más del mínimo y atacar la tasa más alta acorta la deuda.</li>",
+        "<li>El pago mínimo evita el atraso, pero lo que no pagas sigue generando intereses.</li><li>Banxico fija cómo se calcula: el mayor entre un porcentaje pequeño del saldo (más intereses e IVA) o uno del límite.</li><li>Pagar más del mínimo y atacar la tasa más alta acorta la deuda.</li>",
         """
 <p>En tu estado de cuenta aparecen varias cantidades. La más baja, el <strong>pago mínimo</strong>, se ve muy cómoda. Pero pagar solo eso, mes tras mes, es una de las formas más caras de usar una tarjeta.</p>
 
@@ -523,7 +523,7 @@ def todas():
 <p>Banco de México establece que el pago mínimo debe ser la cantidad <strong>mayor</strong> entre:</p>
 <ul>
 <li>El <strong>1.5% del saldo</strong> deudor al corte, más los intereses del periodo y su IVA, y</li>
-<li>El <strong>1.25% del límite de crédito</strong>, más los intereses del periodo y su IVA.</li>
+<li>El <strong>1.25% del límite de crédito</strong>.</li>
 </ul>
 <p>Como buena parte de ese pago se va en intereses, el saldo que realmente debes baja muy despacio.</p>
 
