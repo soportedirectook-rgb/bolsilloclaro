@@ -1038,9 +1038,18 @@
   <h3 id="hdTit"></h3>
   <div id="hdTot"></div>
   <div class="chips" id="hdChips" style="margin:10px 0"><button type="button" class="chip on" data-hd="todo">Todo</button><button type="button" class="chip" data-hd="pago">Pagos</button><button type="button" class="chip" data-hd="uso">Compras</button></div>
+  <button type="button" class="ghost hidden" id="hdPlan" style="width:100%;margin-bottom:8px">Ver plan de pagos</button>
   <ul class="list" id="hdLista"></ul>
   <p class="s muted" id="hdNota" style="margin:8px 0"></p>
   <div class="row" style="gap:8px;justify-content:space-between"><button type="button" class="ghost" id="hdEditar">Editar deuda</button><button type="button" id="hdCerrar">Cerrar</button></div>
+</div></dialog>
+<dialog id="dPlan" aria-label="Plan de pagos"><div class="dlg">
+  <h3 id="plTit"></h3>
+  <div class="grid2" id="plTot"></div>
+  <p class="s muted" style="margin:8px 0">Toca un pago para ver capital, interés y saldo.</p>
+  <table><thead><tr><th>Fecha</th><th class="n">Pago</th><th class="n">Estado</th></tr></thead><tbody id="plFilas"></tbody></table>
+  <p class="s muted" id="plNota" style="margin:8px 0"></p>
+  <div class="row" style="justify-content:flex-end"><button type="button" id="plCerrar">Cerrar</button></div>
 </div></dialog>
 <dialog id="dObjetivo" aria-label="Tu objetivo"><div class="dlg">
   <h3>¿Para qué usarás este perfil?</h3>
@@ -4555,10 +4564,44 @@ window.__bcArrancar = () => {
     const L = S.movs.filter((m) => m.deudaId === d.id).map((m) => ({ m, uso: !!m.compra || m.tipo === "ingreso" }))
       .filter((x) => hdVer === "todo" || (hdVer === "uso") === x.uso).sort((a, b) => b.m.fecha.localeCompare(a.m.fecha) || b.m.id.localeCompare(a.m.id));
     $("#hdLista").innerHTML = L.length ? L.map(({ m, uso }) => `<li data-mov="${m.id}" role="button" tabindex="0" style="cursor:pointer"><div style="min-width:0"><div class="t">${esc(uso ? m.nota || m.categoria : m.extra ? "Abono a capital" : "Pago")}</div><div class="s">${esc(corta(m.fecha))} · <b style="color:var(--${uso ? "warn" : "in"})">${uso ? "Usaste" : "Pagaste"}</b>${m.abono ? ` · bajó tu deuda ${money(m.abono)}` : ""}</div></div><b style="color:var(--${uso ? "warn" : "in"})">${uso ? "+" : "−"}${money(m.monto)}</b></li>`).join("") : `<li class="empty">Aún no hay movimientos capturados.</li>`;
+    $("#hdPlan").classList.toggle("hidden", !(d.tabla && d.tabla.length));
     $("#hdNota").textContent = "Solo aparece lo registrado en la app." + (d.nominaRef ? " Los descuentos de nómina no generan movimiento." : "");
   }
   $$("#hdChips [data-hd]").forEach((b) => (b.onclick = () => { hdVer = b.dataset.hd; pintaHistDeuda(); }));
   $("#hdCerrar").onclick = () => $("#dHistDeuda").close();
+
+  // ---------- Plan de pagos: la tabla importada completa ----------
+  function planFilas(d) {
+    const desde = d.desde || d.tabla[0].fecha;
+    let haySig = false;
+    return d.tabla.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)).map((r, i) => {
+      const st = estadoEvento({ tipo: "deuda", deudaId: d.id, fecha: r.fecha, st: S.eventos[`d:${d.id}|${r.fecha}`] });
+      let est, tono = "muted";
+      if (st === "hecho") { est = "Pagado"; tono = "in"; }
+      else if (st === "omitido") est = "Omitido";
+      else if (r.fecha < desde) est = "Anterior";
+      else if (r.fecha < today()) { est = "Atrasado"; tono = "warn"; }
+      else if (!haySig) { est = r.fecha === today() ? "Hoy" : "Siguiente"; tono = "ink"; haySig = true; }
+      else est = "Pendiente";
+      return { ...r, n: i + 1, est, tono, falta: !cerrado(st) && est !== "Anterior", sig: est === "Siguiente" || est === "Hoy" };
+    });
+  }
+  function abrirPlan(id) {
+    const d = S.deudas.find((x) => x.id === id); if (!d || !d.tabla || !d.tabla.length) return;
+    const F = planFilas(d), P2 = F.filter((r) => r.falta), conInt = F.some((r) => r.interes != null);
+    const num = (x) => (x == null ? "—" : money(x));
+    $("#plTit").textContent = "Plan de pagos · " + d.nombre;
+    $("#plTot").innerHTML = `<div class="kpi"><small>Falta por pagar (${P2.length})</small><b>${money(sum(P2, (r) => r.pago))}</b></div>` +
+      (conInt ? `<div class="kpi"><small>De eso, interés</small><b>${money(sum(P2, (r) => r.interes || 0))}</b></div>` : "");
+    $("#plFilas").innerHTML = F.map((r) => `<tr data-pl="${r.n}" tabindex="0" style="cursor:pointer${r.sig ? ";font-weight:800" : ""}"><td>${esc(corta(r.fecha))}</td><td class="n">${money(r.pago)}</td><td class="n" style="color:var(--${r.tono})">${r.est}</td></tr>
+      <tr class="hidden" data-pd="${r.n}"><td colspan="3" class="s muted">Pago ${r.n} de ${F.length} · Capital ${num(r.capital)} · Interés ${num(r.interes)} · Saldo ${num(r.saldo)}</td></tr>`).join("");
+    $("#plNota").textContent = F.some((r) => r.est === "Anterior") ? "«Anterior»: fechas previas a que importaras la tabla. Lo que debías de ellas se lleva aparte, como atraso." : "";
+    $("#dPlan").showModal();
+    const s0 = $("#plFilas tr[style*='800']"); if (s0) s0.scrollIntoView({ block: "center" });
+  }
+  $("#hdPlan").onclick = () => abrirPlan(hdId);
+  $("#plCerrar").onclick = () => $("#dPlan").close();
+  $("#plFilas").addEventListener("click", (ev) => { const tr = ev.target.closest("[data-pl]"); if (tr) $(`#plFilas [data-pd="${tr.dataset.pl}"]`).classList.toggle("hidden"); });
   $("#hdEditar").onclick = () => { $("#dHistDeuda").close(); openDeuda(hdId); };
   $("#hdLista").addEventListener("click", (ev) => { if (ev.target.closest("[data-mov]")) $("#dHistDeuda").close(); }, true);
 
