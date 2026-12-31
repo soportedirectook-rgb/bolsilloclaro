@@ -1082,6 +1082,7 @@
 <dialog id="dPlan" aria-label="Plan de pagos"><div class="dlg">
   <h3 id="plTit"></h3>
   <div class="grid2" id="plTot"></div>
+  <p class="s" id="plProy" style="margin:6px 0 8px;line-height:1.4"></p>
   <p class="s muted" style="margin:8px 0">Toca un pago para ver capital, interés y saldo.</p>
   <table><thead><tr><th>Fecha</th><th class="n">Pago</th><th class="n">Estado</th></tr></thead><tbody id="plFilas"></tbody></table>
   <p class="s muted" id="plNota" style="margin:8px 0"></p>
@@ -4447,6 +4448,29 @@ window.__bcArrancar = () => {
     const fin = ds.every((d) => d.saldo <= 0.005);
     return { ok: fin, serie, meses: fin ? mes : null, interes, motivo: fin ? "" : "Con ese pago la deuda no se termina de pagar." };
   }
+
+  // «Si cumples tus pagos»: las deudas con plan de pagos siguen su tabla; las demás, su pago mínimo con intereses
+  const fechaMes = (m) => { const d = parseISO(today()); d.setMonth(d.getMonth() + m); return iso(d); };
+  function planDeuda(d, meses) {
+    meses = meses || 12; const serie = [d.saldo];
+    if (d.tabla && d.tabla.length) {
+      const F = planFilas(d).filter((r) => r.falta), baja = (r) => (r.capital != null ? r.capital : r.pago) || 0;
+      const atr = F.filter((r) => r.est === "Atrasado");
+      for (let m = 1; m <= meses; m++) { const h = fechaMes(m); serie.push(r2(Math.max(0, d.saldo - sum(F.filter((r) => r.fecha <= h), baja)))); }
+      return { conPlan: true, serie, en12: serie[meses], termina: F.length ? F[F.length - 1].fecha : today(), atrasos: atr.length, atrasoMonto: r2(sum(atr, (r) => r.pago || 0)) };
+    }
+    let sal = d.saldo; const mn = minMes(d); let termina = null;
+    for (let m = 1; m <= meses; m++) { if (sal > 0.005) { sal += sal * (d.tasa || 0) / 1200; sal -= Math.min(mn, sal); if (sal <= 0.005 && !termina) termina = fechaMes(m); } serie.push(r2(Math.max(0, sal))); }
+    return { conPlan: false, serie, en12: serie[meses], termina, atrasos: 0, atrasoMonto: 0 };
+  }
+  function planCumple(meses) {
+    meses = meses || 12; const act = S.deudas.filter((d) => d.saldo > 0);
+    if (!act.some((d) => d.tabla && d.tabla.length)) return null;
+    const P = act.map((d) => planDeuda(d, meses));
+    const serie = Array.from({ length: meses + 1 }, (_, m) => r2(sum(P, (x) => x.serie[m])));
+    return { serie, en12: serie[meses], baja: r2(serie[0] - serie[meses]), atrasos: sum(P, (x) => x.atrasos), atrasoMonto: r2(sum(P, (x) => x.atrasoMonto)), conPlan: P.filter((x) => x.conPlan).length, sinPlan: P.filter((x) => !x.conPlan).length };
+  }
+  const cumpleTxt = (C) => C.atrasos ? `Llevas ${C.atrasos} pago${C.atrasos === 1 ? "" : "s"} atrasado${C.atrasos === 1 ? "" : "s"} (${money0(C.atrasoMonto)}). La proyección supone que te pones al corriente.` : "Vas al corriente con tus pagos.";
   // «Si sigues igual»: lo que pagas menos lo que sigues comprando con tarjeta, con intereses
   function siSiguesIgual(rt, meses) { const m = rt ? rt.pagasMes - rt.comprasMes : sum(S.deudas.filter((d) => d.saldo > 0), minMes); return simDeuda(m, S.config.metodo === "bola" ? "bola" : "avalancha", meses); }
 
@@ -4464,8 +4488,9 @@ window.__bcArrancar = () => {
     const igual12 = IG.serie[Math.min(12, IG.serie.length - 1)] || 0;
     const en12 = (x) => x.serie[Math.min(12, x.serie.length - 1)] || 0;
     const conv = A.ok && B.ok ? (B.interes < A.interes - 1 ? "bola" : "avalancha") : B.ok && !A.ok ? "bola" : "avalancha";
+    const CU = planCumple(12);
     // Gráfica a 12 meses
-    const W = 340, H = 150, X = (m) => 26 + m * 22, maxV = Math.max(tot, igual12, 1);
+    const W = 340, H = 150, X = (m) => 26 + m * 22, maxV = Math.max(tot, igual12, CU ? Math.max(...CU.serie) : 0, 1);
     const Y = (v) => 14 + (1 - Math.max(0, v) / maxV) * 108;
     const lin = (vals) => vals.map((v, m) => `${X(m).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
     const ser = (x) => x.serie.length > 1 || x.ok ? Array.from({ length: 13 }, (_, m) => x.serie[Math.min(m, x.serie.length - 1)]) : null;
@@ -4475,6 +4500,7 @@ window.__bcArrancar = () => {
       <polyline points="${X(0)},${Y(tot)} ${X(12)},${Y(igual12)}" fill="none" stroke="var(--out)" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>`;
     if (sB) g += `<polyline points="${lin(sB)}" fill="none" stroke="var(--sun)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
     if (sA) g += `<polyline points="${lin(sA)}" fill="none" stroke="var(--brand)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (CU) g += `<polyline points="${lin(CU.serie)}" fill="none" stroke="var(--in)" stroke-width="3" stroke-dasharray="2 4" stroke-linecap="round" stroke-linejoin="round"/>`;
     g += `<circle cx="${X(0)}" cy="${Y(tot)}" r="5" fill="var(--ink)"/>
       <g font-family="Nunito,system-ui" font-weight="800" font-size="10" fill="var(--muted)" text-anchor="middle"><text x="${X(0)}" y="138">hoy</text><text x="${X(6)}" y="138">${esc(mesTxt(6))}</text><text x="${X(12)}" y="138">${esc(mesTxt(12))}</text></g></svg>`;
     const op = (k, c, t, sub, v, d, on) => `<button type="button" class="compOp${on ? " on" : ""}" ${k ? `data-met="${k}"` : "disabled"}><i style="background:${c}"></i><span style="flex:1;min-width:0"><span class="t" style="display:block">${t}</span><span class="s" style="display:block">${sub}</span></span><span style="text-align:right"><b style="display:block;font-size:15px">${v}</b><span class="s">${d}</span></span></button>`;
@@ -4485,6 +4511,8 @@ window.__bcArrancar = () => {
       <p class="s muted" style="margin:0 0 6px">Con lo que hoy pagas: <b style="color:var(--ink)">${money0(presu / ppm)} por ${nom}</b>${rt && rt.pocos ? " · aún con pocos datos, es una estimación" : ""}${pagaMes < sumMin ? " · se usan tus pagos mínimos, porque hoy pagas menos" : ""}</p>${g}
       <p class="s muted" style="margin:0 0 8px">Toca un método para elegirlo.</p>
       ${op("", "var(--out)", "Si sigues igual", igualSub, "≈ " + money0(igual12), igualDet, false)}
+      ${CU ? op("", "var(--in)", "Si cumples tus pagos", (CU.atrasos ? `${CU.atrasos} atrasado${CU.atrasos === 1 ? "" : "s"} · al ponerte al corriente` : "Al corriente") + (CU.sinPlan ? " · tarjetas con su mínimo" : ""), "≈ " + money0(CU.en12), CU.baja > 0 ? "bajas " + money0(CU.baja) : "no baja", false) : ""}
+      ${CU && CU.en12 > igual12 + 1 ? `<p class="s muted" style="margin:-2px 0 8px;line-height:1.4">Hoy pagas más que tus pagos programados y mínimos; por eso «si sigues igual» baja más que «si cumples tus pagos».</p>` : ""}
       ${op("bola", "var(--sun)", "Bola de nieve" + (conv === "bola" ? " · te conviene" : ""), "Sin compras nuevas · la más chica primero", "≈ " + money0(en12(B)), libre(B), S.config.metodo === "bola")}
       ${op("avalancha", "var(--brand)", "Avalancha" + (conv === "avalancha" ? " · te conviene" : ""), "Sin compras nuevas · la de tasa más alta primero", "≈ " + money0(en12(A)), libre(A), S.config.metodo !== "bola")}
       ${A.ok && B.ok ? `<div class="note" style="background:var(--in-soft);color:var(--in);font-weight:800;border-radius:14px;padding:10px 12px;line-height:1.35">💡 ${Math.abs(A.interes - B.interes) < 1 ? "Los dos métodos cuestan casi lo mismo en intereses." : `Con ${conv === "avalancha" ? "avalancha" : "bola de nieve"} pagas <b>${money0(Math.abs(A.interes - B.interes))} menos de intereses</b>.`}${crece > 0 && pagaMes > 0 ? ` Lo que más cambia tu deuda es <b>dejar de comprar con tarjeta</b>: hoy se come el ${Math.min(100, Math.round(crece / pagaMes * 100))} % de lo que abonas.` : ""}</div>` : ""}`;
@@ -5048,6 +5076,7 @@ window.__bcArrancar = () => {
       (conInt ? `<div class="kpi"><small>De eso, interés</small><b>${money(sum(P2, (r) => r.interes || 0))}</b></div>` : "");
     $("#plFilas").innerHTML = F.map((r) => `<tr data-pl="${r.n}" tabindex="0" style="cursor:pointer${r.sig ? ";font-weight:800" : ""}"><td>${esc(corta(r.fecha))}</td><td class="n">${money(r.pago)}</td><td class="n" style="color:var(--${r.tono})">${r.est}</td></tr>
       <tr class="hidden" data-pd="${r.n}"><td colspan="3" class="s muted">Pago ${r.n} de ${F.length} · Capital ${num(r.capital)} · Interés ${num(r.interes)} · Saldo ${num(r.saldo)}</td></tr>`).join("");
+    { const pd = planDeuda(d, 12); $("#plProy").innerHTML = `<b style="color:var(--in)">Si cumples tus pagos, en 12 meses deberás ${money0(pd.en12)}.</b> Terminas de pagar el ${esc(parseISO(pd.termina).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }))}.${pd.atrasos ? ` <span style="color:var(--warn)">Llevas ${pd.atrasos} pago${pd.atrasos === 1 ? "" : "s"} atrasado${pd.atrasos === 1 ? "" : "s"} (${money0(pd.atrasoMonto)}).</span>` : " Vas al corriente."}`; }
     $("#plNota").textContent = F.some((r) => r.est === "Anterior") ? "«Anterior»: fechas previas a que importaras la tabla. Lo que debías de ellas se lleva aparte, como atraso." : "";
     $("#dPlan").showModal();
     const s0 = $("#plFilas tr[style*='800']"); if (s0) s0.scrollIntoView({ block: "center" });
@@ -7395,19 +7424,26 @@ window.__bcArrancar = () => {
     $("#histDeudaCard").classList.toggle("hidden", !S.deudas.length);
     if (S.deudas.length) {
       const pts = datos.map((d) => ({ P: d.P, v: d.P.fin >= today() ? total : deudaAl(addDays(d.P.fin, 1)) }));
-      const rt = ritmoDeuda(), ppm = PPM(); const IG = rt ? siSiguesIgual(rt, 12) : null; const prob = IG ? r2(IG.serie[Math.min(12, IG.serie.length - 1)] || 0) : null;
-      const vs = pts.map((p) => p.v).concat(prob != null ? [prob] : []), mx = Math.max(...vs, 1), mn = Math.min(...vs);
+      const rt = ritmoDeuda(), ppm = PPM(); const IG = rt ? siSiguesIgual(rt, 12) : null; let prob = IG ? r2(IG.serie[Math.min(12, IG.serie.length - 1)] || 0) : null;
+      const CU = planCumple(12), cum = CU ? CU.en12 : null;
+      const vs = pts.map((p) => p.v).concat(prob != null ? [prob] : [], cum != null ? [cum] : []), mx = Math.max(...vs, 1), mn = Math.min(...vs);
       const yy = (v) => 22 + (mx === mn ? 45 : (1 - (v - mn) / (mx - mn)) * 82);
-      const xr = prob != null ? 190 : W - 24, xs = (i) => (n === 1 ? 24 : 24 + i * ((xr - 24) / (n - 1)));
+      const xr = prob != null || cum != null ? 190 : W - 24, xs = (i) => (n === 1 ? 24 : 24 + i * ((xr - 24) / (n - 1)));
       let s2 = `<svg viewBox="0 0 ${W} 140" width="100%" role="img" aria-label="Deuda total por periodo y probable en 12 meses">`;
       if (prob != null) s2 += `<line x1="${xs(n - 1)}" y1="10" x2="${xs(n - 1)}" y2="112" stroke="var(--line)" stroke-dasharray="3 3"/><line x1="${xs(n - 1)}" y1="${yy(total)}" x2="${W - 22}" y2="${yy(prob)}" stroke="var(--out)" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round" opacity=".6"/><circle cx="${W - 22}" cy="${yy(prob)}" r="5.5" fill="var(--card)" stroke="var(--out)" stroke-width="2.5"/>`;
+      const cumAbajo = cum != null && (prob == null || cum <= prob);
+      // Etiquetas a la izquierda de cada punto, sin encimarse
+      const labY = {}; { const yc = cum != null ? yy(cum) + 4 : null, yp = prob != null ? yy(prob) + 4 : null;
+        if (yc != null && yp != null && Math.abs(yc - yp) < 14) { const mid = (yc + yp) / 2; if (yc <= yp) { labY.cum = mid - 7; labY.prob = mid + 7; } else { labY.cum = mid + 7; labY.prob = mid - 7; } } else { labY.cum = yc; labY.prob = yp; } }
+      if (cum != null) s2 += `${prob == null ? `<line x1="${xs(n - 1)}" y1="10" x2="${xs(n - 1)}" y2="112" stroke="var(--line)" stroke-dasharray="3 3"/>` : ""}<line x1="${xs(n - 1)}" y1="${yy(total)}" x2="${W - 22}" y2="${yy(cum)}" stroke="var(--in)" stroke-width="3" stroke-dasharray="2 4" stroke-linecap="round"/><circle cx="${W - 22}" cy="${yy(cum)}" r="5.5" fill="var(--card)" stroke="var(--in)" stroke-width="2.5"/><text x="${W - 32}" y="${labY.cum}" text-anchor="end" font-family="Nunito,system-ui" font-size="11" font-weight="900" fill="var(--in)">${corto(cum)}</text>`;
       s2 += `<polyline fill="none" stroke="var(--out)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p, i) => xs(i) + "," + yy(p.v)).join(" ")}"/>`;
       s2 += `<circle cx="${xs(n - 1)}" cy="${yy(total)}" r="5" fill="var(--out)"/>`;
-      s2 += `<g font-family="Nunito,system-ui" font-size="11" font-weight="900" fill="var(--out)"><text x="${xs(0)}" y="${yy(pts[0].v) - 8}">${corto(pts[0].v)}</text><text x="${xs(n - 1)}" y="${yy(total) - 9}" text-anchor="middle">${corto(total)} hoy</text>${prob != null ? `<text x="${W - 22}" y="${yy(prob) - 11}" text-anchor="end">≈ ${corto(prob)}</text>` : ""}</g>`;
-      s2 += `<g font-family="Nunito,system-ui" font-size="10" font-weight="800" fill="var(--muted)" text-anchor="middle"><text x="${xs(n - 1)}" y="130">hoy</text>${prob != null ? `<text x="${W - 26}" y="130">${esc(addMonths(12))}</text>` : ""}</g></svg>`;
+      s2 += `<g font-family="Nunito,system-ui" font-size="11" font-weight="900" fill="var(--out)"><text x="${xs(0)}" y="${yy(pts[0].v) - 8}">${corto(pts[0].v)}</text><text x="${xs(n - 1)}" y="${yy(total) - 9}" text-anchor="middle">${corto(total)} hoy</text>${prob != null ? `<text x="${W - 32}" y="${labY.prob}" text-anchor="end">≈ ${corto(prob)}</text>` : ""}</g>`;
+      s2 += `<g font-family="Nunito,system-ui" font-size="10" font-weight="800" fill="var(--muted)" text-anchor="middle"><text x="${xs(n - 1)}" y="130">hoy</text>${prob != null || cum != null ? `<text x="${W - 26}" y="130">${esc(addMonths(12))}</text>` : ""}</g></svg>`;
       const baj = pts[0].v - total;
       const kp = rt ? `<div class="grid2" style="grid-template-columns:repeat(3,1fr);margin-top:6px"><div class="kpi" style="background:var(--in-soft)"><small style="color:var(--in)">Pagas en promedio</small><b class="in">${money0(rt.pagasMes / ppm)}</b></div><div class="kpi" style="background:var(--out-soft)"><small style="color:var(--out)">Tu deuda crece</small><b class="out">${money0(rt.creceMes / ppm)}</b></div><div class="kpi"><small>${rt.netaMes >= 0 ? "Baja neta" : "Sube neta"}</small><b>${money0(Math.abs(rt.netaMes / ppm))}</b></div></div>` : "";
-      $("#histDeuda").innerHTML = s2 + kp + `<p class="s muted" style="margin:6px 0 0;line-height:1.4">${rt ? `Por ${nomPer()}, en promedio. Si sigues igual, en 12 meses deberías alrededor de <b style="color:var(--out)">${money0(prob)}</b>${prob > total ? " (tu deuda subiría)" : ""}. «Crece» = compras con tarjeta e intereses.${rt.pocos ? " Aún hay pocos datos: es una estimación." : ""} ` : ""}${baj > 0 ? `Bajó ${money0(baj)} en este tiempo.` : baj < 0 ? `Subió ${money0(-baj)} en este tiempo.` : "Sin cambios registrados en este tiempo."}</p>`;
+      $("#histDeuda").innerHTML = s2 + kp + `<p class="s muted" style="margin:6px 0 0;line-height:1.4">${rt ? `Por ${nomPer()}, en promedio. Si sigues igual, en 12 meses deberías alrededor de <b style="color:var(--out)">${money0(prob)}</b>${prob > total ? " (tu deuda subiría)" : ""}. «Crece» = compras con tarjeta e intereses.${rt.pocos ? " Aún hay pocos datos: es una estimación." : ""} ` : ""}${baj > 0 ? `Bajó ${money0(baj)} en este tiempo.` : baj < 0 ? `Subió ${money0(-baj)} en este tiempo.` : "Sin cambios registrados en este tiempo."}</p>` +
+        (CU ? `<p class="s" style="margin:8px 0 0;line-height:1.4;color:var(--in);font-weight:800">Si cumples tus pagos, en 12 meses deberías ${money0(cum)}${CU.baja > 0 ? ` (bajas ${money0(CU.baja)})` : ""}.</p><p class="s muted" style="margin:2px 0 0;line-height:1.4">${esc(cumpleTxt(CU))}${CU.sinPlan ? " Las deudas sin plan de pagos se calculan con su pago mínimo." : ""}${prob != null && cum > prob + 1 ? " Hoy pagas más que eso, por eso «si sigues igual» baja más." : ""}</p>` : "");
     }
     $("#histProyCard").classList.add("hidden");
 
@@ -8130,7 +8166,7 @@ window.__bcArrancar = () => {
       else if (e.target.closest(".ltIA")) ltIA([x]);
     });
   })();
-  if (location.protocol === "file:") window.__mf = {real, fondosDisp, abrirAvHist: () => abrirAvHist(), avEstado: (h) => avEstado(h), avCSV: (L) => avCSV(L), ahorroSaldo, saldoLibre, ritmoDeuda, simDeuda, siSiguesIgual, deudaResumen, abrirAj, scheduleNative, leerAvisoBanco, procesarAvisos, pintarDetectados, semanaData, streak, revisarMeta, metaRacha, render: () => render(), pedirObjetivo, rpAbrir, rpInterpretar, saldoCuenta, cuentasDef, pintarObjCuentas, desgloseNota, ltAgregar, LT, ltRender, abrirLista, irA, atras, audResumen, audPintaInforme, audRender, lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
+  if (location.protocol === "file:") window.__mf = {real, abrirPlan: (id) => abrirPlan(id), fondosDisp, planCumple: (m) => planCumple(m), planDeuda: (d, m) => planDeuda(d, m), abrirAvHist: () => abrirAvHist(), avEstado: (h) => avEstado(h), avCSV: (L) => avCSV(L), ahorroSaldo, saldoLibre, ritmoDeuda, simDeuda, siSiguesIgual, deudaResumen, abrirAj, scheduleNative, leerAvisoBanco, procesarAvisos, pintarDetectados, semanaData, streak, revisarMeta, metaRacha, render: () => render(), pedirObjetivo, rpAbrir, rpInterpretar, saldoCuenta, cuentasDef, pintarObjCuentas, desgloseNota, ltAgregar, LT, ltRender, abrirLista, irA, atras, audResumen, audPintaInforme, audRender, lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
   try { if (depurarEventos() > 0) save(); } catch (e) {}
   render(); sugBadge();
   let nuevoPerfil = null; try { nuevoPerfil = sessionStorage.getItem("mf_nuevo"); sessionStorage.removeItem("mf_nuevo"); } catch {}
