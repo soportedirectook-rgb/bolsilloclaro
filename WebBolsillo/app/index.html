@@ -183,7 +183,7 @@
   .ajFila{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:auto;min-height:56px;background:none;box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;text-align:left;color:var(--ink);font-weight:400;line-height:1.35}
   .ajFila:last-child{border-bottom:0}.ajFila span{min-width:0;overflow-wrap:anywhere}.ajFila b{display:block}.ajFila small{display:block;color:var(--muted);font-size:13px;font-weight:600}.ajFila i{font-style:normal;font-size:20px;color:var(--muted)}
   #deudaList li.sub{padding-left:18px}
-  #movFiltro{gap:2px}#movFiltro button{font-size:13px}#movFiltro button{min-width:0;padding-left:4px;padding-right:4px}
+  #movFiltro{gap:2px}#movFiltro button{font-size:13px} #ahFiltro{display:flex} #ahFiltro button{flex:1 1 auto;font-size:12px;padding-left:2px;padding-right:2px;min-width:0;letter-spacing:-.1px}#movFiltro button{min-width:0;padding-left:4px;padding-right:4px}
   .mesTres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mesTres small{display:block;color:var(--muted);font-weight:700}.mesTres b{font-size:18px;white-space:nowrap}
   #mesTar{color:var(--warn)}
   nav span{display:block;font-size:22px;line-height:1.2}
@@ -896,6 +896,7 @@
         <label class="chk"><input type="checkbox" id="detOn"><span><b>3. Detectar mis movimientos</b><br><span class="s muted">Se registran en este perfil la próxima vez que abras la app.</span></span></label>
         <label class="chk"><input type="checkbox" id="detAuto"><span><b>Registrarlos automáticamente</b><br><span class="s muted">Si lo apagas, primero los revisas tú. Si coincide con un pago programado, siempre te pregunto.</span></span></label>
         <button class="ghost small" id="detInbox" type="button">Ver movimientos por revisar</button>
+        <button class="ghost small" id="detHist" type="button">Historial de avisos</button>
       </div>
     </div>
     <div class="card" data-ac="aj-registro" data-gr="avisos">
@@ -1046,6 +1047,8 @@
   <div class="rpCuentas hidden" id="rpModo" role="group" aria-label="¿Con qué tarjeta?"></div>
   <div class="rpCats" id="rpCats" role="group" aria-label="Categoría: tócala para guardar"></div>
   <div class="rpCuentas" id="rpCuentas"></div>
+  <p class="s muted hidden" id="rpFondoL" style="margin:2px 2px 0">¿Lo pagaste con lo apartado o ahorrado?</p>
+  <div class="rpCuentas hidden" id="rpFondo" role="group" aria-label="¿Lo pagaste con lo apartado o ahorrado?"></div>
   <div class="rpPad" id="rpPad"></div>
   <div class="rpPie"><button type="button" class="ghost small" id="rpMas">Más opciones ›</button><button type="button" class="ghost small" id="rpCerrar">Cerrar</button></div>
 </div></dialog>
@@ -1108,7 +1111,16 @@
 <dialog id="dDetect" aria-label="Movimientos detectados"><div class="dlg">
   <h3>Movimientos detectados</h3>
   <div id="detLista"></div>
-  <div class="row" style="gap:8px;margin-top:10px;justify-content:space-between"><button type="button" class="small" id="detTodos">Registrar todos</button><button type="button" class="ghost small" id="detCerrar">Cerrar</button></div>
+  <div class="row" style="gap:8px;margin-top:10px;justify-content:space-between"><button type="button" class="small" id="detTodos">Registrar todos</button><button type="button" class="ghost small" id="detVerHist">Historial</button><button type="button" class="ghost small" id="detCerrar">Cerrar</button></div>
+</div></dialog>
+<dialog id="dAvHist" aria-label="Historial de avisos"><div class="dlg">
+  <h3>Historial de avisos</h3>
+  <p class="s muted" style="margin:0 0 8px">Cada aviso de tu banco que leyó la app y qué pasó con él.</p>
+  <div class="row" style="justify-content:space-between;gap:8px"><button type="button" class="ghost small" id="ahPrev" aria-label="Periodo anterior">‹</button><b id="ahPer" style="flex:1;text-align:center"></b><button type="button" class="ghost small" id="ahNext" aria-label="Periodo siguiente">›</button></div>
+  <div class="seg" id="ahFiltro" role="group" aria-label="Filtrar avisos" style="margin:8px 0"><button type="button" data-hf="todos" class="on">Todos</button><button type="button" data-hf="auto">Automáticos</button><button type="button" data-hf="rev">Revisados</button><button type="button" data-hf="desc">Descartados</button></div>
+  <ul class="list" id="ahLista"></ul>
+  <div id="ahArch" style="margin-top:12px"></div>
+  <button type="button" class="ghost" id="ahCerrar" style="width:100%;margin-top:10px">Cerrar</button>
 </div></dialog>
 <dialog id="dBancos" aria-label="Mis apps de banco"><div class="dlg">
   <h3>Mis apps de banco</h3>
@@ -1195,6 +1207,7 @@
     <select id="mCat"></select>
   </div>
   <div id="mCuentaWrap"><label for="mCuenta">Cuenta</label><select id="mCuenta"></select></div>
+  <div id="mFondoWrap" class="hidden"><label for="mFondo">¿Lo pagaste con lo apartado o ahorrado?</label><select id="mFondo"></select><p class="s muted" id="mFondoTxt" style="margin:4px 0 0"></p></div>
   <label for="mFecha">Fecha</label>
   <input id="mFecha" type="date" required>
   <label for="mNota">Nota (opcional)</label>
@@ -1778,7 +1791,7 @@ window.__bcArrancar = () => {
     tipo = t;
     $$("#tipoSeg button").forEach((b) => b.classList.toggle("on", b.dataset.t === t));
     $("#mNota").placeholder = t === "gasto" ? "Ej. Renta, Netflix" : "";
-    fillCats(); toggleDeudaSel();
+    fillCats(); toggleDeudaSel(); try { fondoPintar(); } catch (e) {}
   }
   // Siguiente pago pendiente de una deuda (vencido o de este periodo)
   function pagoPendDeuda(id) {
@@ -1894,9 +1907,78 @@ window.__bcArrancar = () => {
     if (m && m.compra && ![...$("#mCat").options].some((o) => o.value === m.categoria)) $("#mCat").insertAdjacentHTML("beforeend", `<option>${esc(m.categoria)}</option>`);
     if (m && m.compra) $("#mCat").value = m.categoria;
     if (m && m.deudaId) $("#mInt").value = m.interes || "";
+    mFondoTocado = !!(m && m.fondoDe); mFondoExtra = m && m.fondoDe ? { k: m.fondoDe.k, monto: m.fondoDe.monto } : null; $("#mFondo").innerHTML = ""; fondoPintar();
+    if (m && m.fondoDe) { $("#mFondo").value = m.fondoDe.k; fondoNota(); }
+    mFondoSug = !!(m && !m.fondoDe);
+    if (m && !m.fondoDe) { mFondoTocado = true; $("#mFondo").value = "no"; fondoNota(); }
     $("#dMov").showModal();
     setTimeout(() => $("#mMonto").focus(), 50);
   }
+
+  // ===== Pagar un gasto con lo apartado o con el Ahorro =====
+  // Tras registrar un pago programado: si ya usó su propio apartado, no se descuenta dos veces
+  function fondoTrasEvento(e, k) {
+    const m = S.movs[S.movs.length - 1]; if (!m || !k || k === "no") return;
+    const st = S.eventos[e.key]; if (st && st.fondo > 0 && k === "ap:" + e.ref) return;
+    const resto = r2(m.monto - (st && st.fondo ? st.fondo : 0)); if (!(resto > 0)) return;
+    const m2 = { ...m, monto: resto }; aplicarFondo(m2, k); if (m2.fondoDe) { m.fondoDe = m2.fondoDe; const a = S.movs.find((x) => x.id === m.fondoDe.ahMov); if (a) a.usoDe = m.id; }
+  }
+  // El gasto cuenta completo; lo usado se descuenta del apartado o del Ahorro (y regresa si se edita o borra el gasto)
+  function fondosDisp(extra) {
+    const L = [];
+    Object.entries(S.apartados || {}).forEach(([ref, fo]) => {
+      const f = fuentes().find((x) => x.ref === ref); const sal = r2((fo.saldo || 0) + (extra && extra.k === "ap:" + ref ? extra.monto : 0));
+      if (sal > 0.004) L.push({ k: "ap:" + ref, ref, nombre: f ? f.nombre.replace(/ · atrasado$/, "") : "Apartado", cat: f ? f.categoria || "" : "", saldo: sal });
+    });
+    (S.ahorros || []).forEach((a) => { const sal = r2((a.saldo || 0) + (extra && extra.k === "la:" + a.id ? extra.monto : 0)); if (sal > 0.004) L.push({ k: "la:" + a.id, id: a.id, nombre: a.nombre, cat: "", saldo: sal }); });
+    const aho = r2(ahorroSaldo() + (extra && extra.k === "aho" ? extra.monto : 0)); if (aho > 0.004) L.push({ k: "aho", nombre: "Ahorro", cat: "", saldo: aho });
+    return L;
+  }
+  function fondoSugerido(cat, nota, extra) {
+    const c = String(cat || "").toLowerCase(), n = String(nota || "").toLowerCase().trim();
+    return fondosDisp(extra).find((x) => { if (x.k === "aho") return false; const nm = x.nombre.toLowerCase();
+      return (x.cat && c && c !== "otros" && x.cat.toLowerCase() === c) || (c && c !== "otros" && nm === c) || (n.length > 2 && (n.includes(nm) || nm.includes(n))); }) || null;
+  }
+  function aplicarFondo(m, k) {
+    if (!m || !k || k === "no") return;
+    const d = fondosDisp().find((x) => x.k === k); if (!d) return;
+    const usa = r2(Math.min(d.saldo, m.monto)); if (!(usa > 0)) return;
+    if (k === "aho") { const id = uid(); S.movs.push({ id, tipo: "ahorro", monto: -usa, categoria: "Ahorro", nota: "Usado en: " + (m.nota || m.categoria || "un gasto"), cuenta: m.cuenta || cuentasDef()[0].id, fecha: m.fecha, usoDe: m.id }); m.fondoDe = { k, nombre: "Ahorro", monto: usa, ahMov: id }; }
+    else if (k.startsWith("ap:")) { const fo = fondoDe(d.ref); fo.saldo = r2(fo.saldo - usa); m.fondoDe = { k, ref: d.ref, nombre: d.nombre, monto: usa }; }
+    else { const a = (S.ahorros || []).find((x) => x.id === d.id); if (!a) return; a.saldo = r2(a.saldo - usa); m.fondoDe = { k, id: d.id, nombre: d.nombre, monto: usa }; }
+  }
+  function quitarFondo(m) {
+    const f = m && m.fondoDe; if (!f) return;
+    if (f.k === "aho") S.movs = S.movs.filter((x) => x.id !== f.ahMov);
+    else if (f.k.startsWith("ap:")) { const fo = fondoDe(f.ref); fo.saldo = r2(fo.saldo + f.monto); }
+    else { const a = (S.ahorros || []).find((x) => x.id === f.id); if (a) a.saldo = r2(a.saldo + f.monto); }
+    delete m.fondoDe;
+  }
+  // Texto para las listas: «de tu apartado Luz», «de tu Ahorro»
+  const fondoTxt = (m) => { const st = m.eventKey ? S.eventos[m.eventKey] : null; if (m.fondoDe) return m.fondoDe.k === "aho" ? "de tu Ahorro" : `de tu apartado ${m.fondoDe.nombre}`; return st && st.fondo ? "de tu apartado" : ""; };
+  // Editor: lista de opciones y sugerencia
+  let mFondoTocado = false, mFondoExtra = null, mFondoSug = false;
+  function fondoPintar() {
+    const w = $("#mFondoWrap"); if (!w) return;
+    const ver = (tipo === "gasto" || (tipo === "deuda" && movModo !== "compra"));
+    const L = ver ? fondosDisp(mFondoExtra) : [];
+    w.classList.toggle("hidden", !L.length);
+    if (!L.length) { $("#mFondo").innerHTML = `<option value="no">No</option>`; return; }
+    const prev = $("#mFondo").value;
+    $("#mFondo").innerHTML = `<option value="no">No, de mi dinero</option>` + L.map((x) => `<option value="${esc(x.k)}">${x.k === "aho" ? "🐷 Ahorro" : "Apartado: " + esc(x.nombre)} · tienes ${money0(x.saldo)}</option>`).join("");
+    if (!mFondoTocado) { const sg = fondoSugerido($("#mCat").value, $("#mNota").value, mFondoExtra); $("#mFondo").value = mFondoExtra ? mFondoExtra.k : sg ? sg.k : "no"; }
+    else if ([...$("#mFondo").options].some((o) => o.value === prev)) $("#mFondo").value = prev;
+    fondoNota();
+  }
+  function fondoNota() {
+    const k = $("#mFondo").value, d = fondosDisp(mFondoExtra).find((x) => x.k === k), mo = parseFloat($("#mMonto").value) || 0;
+    if (!d && mFondoSug) { const sg = fondoSugerido($("#mCat").value, $("#mNota").value); $("#mFondoTxt").textContent = sg ? `Parece de tu apartado ${sg.nombre} (tienes ${money0(sg.saldo)}). Elígelo arriba si lo pagaste con eso.` : ""; return; }
+    $("#mFondoTxt").textContent = !d ? "" : mo > d.saldo ? `Se usan ${money0(d.saldo)} de ${d.k === "aho" ? "tu Ahorro" : "lo apartado"}; el resto sale de tu dinero libre. El gasto cuenta completo.` : `Se descuenta de ${d.k === "aho" ? "tu Ahorro" : "lo apartado para " + d.nombre}. El gasto cuenta completo.`;
+  }
+  $("#mFondo").addEventListener("change", () => { mFondoTocado = true; fondoNota(); });
+  ["#mCat", "#mNota"].forEach((k) => $(k).addEventListener("change", () => { if (!mFondoTocado) fondoPintar(); }));
+  $("#mMonto").addEventListener("input", () => fondoNota());
+
   // Intereses que la deuda sumó al registrar un pago (tarjetas y créditos sin tabla): se deshacen si se edita o borra el pago
   function aplicarInteres(deudaId, interes, signo) {
     const d = S.deudas.find((x) => x.id === deudaId);
@@ -1939,6 +2021,7 @@ window.__bcArrancar = () => {
       S.checkins[fecha] = "registrado";
       save(); setTimeout(runCheck, 50); render(); return;
     }
+    const fSel = (tipo === "gasto" || (deu && movModo !== "compra")) && !$("#mFondoWrap").classList.contains("hidden") ? $("#mFondo").value : "no";
     const data = { cuenta: $("#mCuenta").value || undefined, tipo: deu ? "gasto" : tipo, monto, categoria, fecha, nota: $("#mNota").value.trim(), deudaId, extra: deu && movModo === "abono" ? true : undefined, foto: movFoto || undefined, items: movItems.length ? movItems : undefined };
     movFotoGuardada = true;
     let abono = monto;
@@ -1946,6 +2029,7 @@ window.__bcArrancar = () => {
     data.interes = interes > 0 ? interes : undefined;
     if (editId) {
       const m = S.movs.find((x) => x.id === editId);
+      quitarFondo(m);
       if (m.deudaId) { applyDebtPayment(m.deudaId, m.abono != null ? m.abono : m.monto, -1); aplicarInteres(m.deudaId, m.interes, -1); }
       // Si el pago venía de una tabla, la diferencia contra lo programado va a capital
       if (m.abono != null && data.deudaId === m.deudaId) { abono = Math.max(0, m.abono + (monto - m.monto)); data.abono = abono; }
@@ -1953,12 +2037,14 @@ window.__bcArrancar = () => {
       Object.assign(m, data);
       if (m.eventKey && S.eventos[m.eventKey]) S.eventos[m.eventKey].monto = monto;
       if (deudaId) { applyDebtPayment(deudaId, abono, 1); aplicarInteres(deudaId, interes, 1); }
+      if (tipo !== "ingreso") aplicarFondo(m, fSel);
     } else if (deu && movModo === "pago" && pagoPendDeuda(deudaId)) {
-      registrarEvento(pagoPendDeuda(deudaId), monto, fecha, data.nota, interes);
-      adjuntarTicket(data);
+      const ev0 = pagoPendDeuda(deudaId);
+      registrarEvento(ev0, monto, fecha, data.nota, interes);
+      adjuntarTicket(data); fondoTrasEvento(ev0, fSel);
     } else if (!deu && tipo === "gasto" && (dupPago = pagoParecido(monto, fecha, data.nota, categoria)) && confirm(`Ya tienes programado «${dupPago.nombre}» por ${money(dupPago.monto)} para el ${longDate(dupPago.fecha)}. ¿Este gasto es ese pago?\n\nAceptar: se registra como ese pago (no se duplica).\nCancelar: se guarda como un gasto aparte.`)) {
       registrarEvento(dupPago, monto, fecha, data.nota, 0);
-      adjuntarTicket(data);
+      adjuntarTicket(data); fondoTrasEvento(dupPago, fSel);
     } else {
       const mov = { id: uid(), ...data };
       if (deu && !mov.nota) mov.nota = movModo === "abono" ? "Abono a capital" : "Pago";
@@ -1976,6 +2062,7 @@ window.__bcArrancar = () => {
       }
       S.movs.push(mov);
       if (deudaId) { applyDebtPayment(deudaId, abono, 1); aplicarInteres(deudaId, interes, 1); }
+      if (tipo !== "ingreso") aplicarFondo(mov, fSel);
     }
     S.checkins[fecha] = "registrado";
     save(); setTimeout(runCheck, 50); render();
@@ -1985,6 +2072,7 @@ window.__bcArrancar = () => {
   $("#mDel").onclick = () => {
     if (!confirm("¿Eliminar este movimiento?")) return;
     const m = S.movs.find((x) => x.id === editId);
+    if (m) quitarFondo(m);
     if (m && m.compra) applyDebtPayment(m.deudaId, m.monto, 1);
     else if (m && m.deudaId) { applyDebtPayment(m.deudaId, m.abono != null ? m.abono : m.monto, -1); aplicarInteres(m.deudaId, m.interes, -1); }
     if (m && m.eventKey) {
@@ -3849,6 +3937,7 @@ window.__bcArrancar = () => {
   }
   function ahoLi(m) {
     const c = cuentasDef().find((x) => x.id === movCuenta(m)); const env = m.monto >= 0;
+    if (m.usoDe) return `<li data-mov="${m.usoDe}" role="button" tabindex="0" style="cursor:pointer"><div style="min-width:0"><div class="t">🐷 ${esc(m.nota || "Usado en un gasto")}</div><div class="s">${esc(cap(fechaLarga(m.fecha)))} · se pagó con tu Ahorro</div></div><b style="white-space:nowrap;color:var(--out)">−${money(Math.abs(m.monto))}</b></li>`;
     return `<li data-aho="${m.id}" role="button" tabindex="0" style="cursor:pointer"><div style="min-width:0"><div class="t">🐷 ${env ? "Enviado a Ahorro" : "Sacado de Ahorro"}</div><div class="s">${esc(cap(fechaLarga(m.fecha)))} · ${env ? "desde" : "a"} ${esc(c ? c.nombre : "tu cuenta")}</div></div><b style="white-space:nowrap;color:${env ? "var(--aho-ink)" : "var(--out)"}">${env ? "+" : "−"}${money(Math.abs(m.monto))}</b></li>`;
   }
   function abrirAhorro(modo, m) {
@@ -4097,7 +4186,7 @@ window.__bcArrancar = () => {
     $("#pagProg").innerHTML = pcHTML({ t: "Gastos del periodo", big: money0(R.totalG), q: "",
       segs: [[R.pagadoG, "var(--out)"], [R.faltaG, "var(--out-mid)"]], vals: [["Pagado", money0(R.pagadoG)], ["Falta", money0(R.faltaG)]] });
     const liG = (m) => { const st = m.eventKey ? S.eventos[m.eventKey] : null;
-      const sub = [cap(fechaLarga(m.fecha)), st && st.fondo ? "de tu apartado" : !m.eventKey ? "gasto rápido" : "", m.items && m.items.length ? `📷 ticket con ${m.items.length} concepto${m.items.length === 1 ? "" : "s"}` : m.foto ? "📷 con foto" : ""].filter(Boolean).join(" · ");
+      const sub = [cap(fechaLarga(m.fecha)), fondoTxt(m) || (!m.eventKey ? "gasto rápido" : ""), m.items && m.items.length ? `📷 ticket con ${m.items.length} concepto${m.items.length === 1 ? "" : "s"}` : m.foto ? "📷 con foto" : ""].filter(Boolean).join(" · ");
       return `<li class="li2" data-mov="${m.id}" role="button" tabindex="0" style="cursor:pointer"><span class="ck on" aria-hidden="true">✓</span>
       <span style="flex:1;min-width:0"><span class="t">${catIco(m.categoria)} ${esc(m.nota || m.categoria)}</span><span class="s" style="display:block">${esc(sub)}</span></span>
       <b style="font-size:16px;white-space:nowrap">${money(m.monto)}</b></li>`; };
@@ -4718,6 +4807,11 @@ window.__bcArrancar = () => {
     const cs = cuentasDef();
     const opc = cs.map((c) => ({ id: c.id, nombre: c.nombre })).concat(conTarjeta ? [{ id: "__tarjeta", nombre: "Tarjeta" }] : []);
     $("#rpCuentas").innerHTML = opc.length > 1 ? opc.map((c) => `<button type="button" data-cu="${c.id}" class="${c.id === rp.cuenta ? "on" : ""}">${esc(c.nombre)}</button>`).join("") : "";
+    // ¿Lo pagaste con lo apartado o con el Ahorro? (solo si hay algo apartado)
+    const FD = rp.tipo !== "ingreso" && rp.cuenta !== "__tarjeta" ? fondosDisp() : [];
+    $("#rpFondo").classList.toggle("hidden", !FD.length); $("#rpFondoL").classList.toggle("hidden", !FD.length);
+    $("#rpFondo").innerHTML = FD.length ? `<button type="button" data-fo="no" class="${rp.fondo === "no" || !rp.fondo ? "on" : ""}">De mi dinero</button>` + FD.map((x) => `<button type="button" data-fo="${esc(x.k)}" class="${rp.fondo === x.k ? "on" : ""}">${x.k === "aho" ? "🐷 Ahorro" : esc(x.nombre)} · ${money0(x.saldo)}</button>`).join("") : "";
+    $$("#rpFondo [data-fo]").forEach((b) => (b.onclick = () => { rp.fondo = b.dataset.fo; rpPintar(); }));
     // Al elegir la cuenta se guarda si ya hay monto y categoría (o crédito) elegidos
     $$("#rpCuentas [data-cu]").forEach((b) => (b.onclick = () => {
       rp.cuenta = b.dataset.cu; rp.deuda = rp.cuenta === "__tarjeta" && tarjetas.length === 1 ? tarjetas[0].id : null; $("#rpCuentas").classList.remove("pide");
@@ -4743,7 +4837,7 @@ window.__bcArrancar = () => {
   }
   function rpAbrir() {
     const cs = cuentasDef();
-    rp = { tipo: "gasto", monto: "", cuenta: cs.length === 1 ? cs[0].id : null, nota: "", cat: null, deuda: null };
+    rp = { tipo: "gasto", monto: "", cuenta: cs.length === 1 ? cs[0].id : null, nota: "", cat: null, deuda: null, fondo: null };
     $("#rpTexto").value = "";
     $("#rpPad").innerHTML = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"].map((k) => `<button type="button" data-k="${k}" aria-label="${k === "⌫" ? "Borrar" : k}">${k}</button>`).join("");
     $$("#rpPad [data-k]").forEach((b) => (b.onclick = () => {
@@ -4785,17 +4879,20 @@ window.__bcArrancar = () => {
     }
     const fecha = today(); let dup = null;
     const nota = rp.nota || "";
+    // Sugerencia: si el gasto se parece a un apartado y no elegiste, se pregunta
+    if (rp.tipo === "gasto" && rp.fondo == null) { const sg = fondoSugerido(cat, nota); rp.fondo = sg && confirm(`¿Lo pagaste con lo apartado para ${sg.nombre} (tienes ${money0(sg.saldo)})?\n\nAceptar: se descuenta de ese apartado.\nCancelar: sale de tu dinero.`) ? sg.k : "no"; }
     if (rp.tipo === "deuda") return rpGuardarDeuda(cat, monto, fecha, nota);
     S.config.ultimaCuenta = rp.cuenta;
     let movId = null, evKey = null;
     if (rp.tipo === "gasto" && (dup = pagoParecido(monto, fecha, nota, cat)) && confirm(`Ya tienes programado «${dup.nombre}» por ${money(dup.monto)}. ¿Este gasto es ese pago?\n\nAceptar: se marca como pagado. Cancelar: se registra como un gasto aparte.`)) {
-      registrarEvento(dup, monto, fecha, nota, 0); evKey = dup.key; const mv = S.movs[S.movs.length - 1]; if (mv) { mv.cuenta = rp.cuenta; movId = mv.id; }
+      registrarEvento(dup, monto, fecha, nota, 0); evKey = dup.key; const mv = S.movs[S.movs.length - 1]; if (mv) { mv.cuenta = rp.cuenta; movId = mv.id; fondoTrasEvento(dup, rp.fondo); }
     } else {
       const mov = { id: uid(), tipo: rp.tipo, monto, categoria: cat, fecha, nota, cuenta: rp.cuenta }; S.movs.push(mov); movId = mov.id;
+      if (rp.tipo === "gasto") aplicarFondo(mov, rp.fondo);
     }
     S.checkins[fecha] = "registrado"; save(); $("#dRapido").close(); render(); setTimeout(runCheck, 50);
     snack(`${rp.tipo === "gasto" ? "Gasto" : "Ingreso"} de ${money0(monto)} guardado`, () => {
-      S.movs = S.movs.filter((x) => x.id !== movId); if (evKey) delete S.eventos[evKey]; save(); render();
+      quitarFondo(S.movs.find((x) => x.id === movId)); S.movs = S.movs.filter((x) => x.id !== movId); if (evKey) delete S.eventos[evKey]; save(); render();
     });
     if (rp.tipo === "gasto") setTimeout(() => avisoTope(cat, fecha, monto), 120);
   }
@@ -4804,12 +4901,12 @@ window.__bcArrancar = () => {
     const d = S.deudas.find((x) => x.id === deudaId); if (!d) return;
     S.config.ultimaCuenta = rp.cuenta;
     const pend = pagoPendDeuda(deudaId); let mov;
-    if (pend) { registrarEvento(pend, monto, fecha, nota, 0); mov = S.movs[S.movs.length - 1]; if (mov) mov.cuenta = rp.cuenta; }
-    else { mov = { id: uid(), tipo: "gasto", monto, categoria: "Pago de deuda", fecha, nota: nota || "Pago", deudaId, cuenta: rp.cuenta }; S.movs.push(mov); applyDebtPayment(deudaId, monto, 1); }
+    if (pend) { registrarEvento(pend, monto, fecha, nota, 0); mov = S.movs[S.movs.length - 1]; if (mov) { mov.cuenta = rp.cuenta; fondoTrasEvento(pend, rp.fondo); } }
+    else { mov = { id: uid(), tipo: "gasto", monto, categoria: "Pago de deuda", fecha, nota: nota || "Pago", deudaId, cuenta: rp.cuenta }; S.movs.push(mov); applyDebtPayment(deudaId, monto, 1); aplicarFondo(mov, rp.fondo); }
     S.checkins[fecha] = "registrado"; save(); $("#dRapido").close(); render(); setTimeout(runCheck, 50);
     snack(`Pago de ${money0(monto)} a ${d.nombre} guardado`, () => {
       if (!mov) return;
-      applyDebtPayment(deudaId, mov.abono != null ? mov.abono : mov.monto, -1);
+      applyDebtPayment(deudaId, mov.abono != null ? mov.abono : mov.monto, -1); quitarFondo(mov);
       S.movs = S.movs.filter((x) => x.id !== mov.id); if (mov.eventKey) delete S.eventos[mov.eventKey]; save(); render();
     });
   }
@@ -5038,12 +5135,13 @@ window.__bcArrancar = () => {
       const cuenta = cs.some((c) => c.id === app.cuenta) ? app.cuenta : defCuenta;
       const fecha = fechaDeMs(it.t || Date.now());
       const igual = S.movs.find((m) => !m.notifKey && !m.compra && m.tipo === r.tipo && Math.abs(m.monto - r.monto) < 0.005 && Math.abs((parseISO(m.fecha) - parseISO(fecha)) / 864e5) <= 1);
-      if (igual) { igual.notifKey = it.k; res.repetidas++; return; } // ya lo habías registrado tú
+      if (igual) { igual.notifKey = it.k; res.repetidas++; avHist({ k: it.k, fecha, tipo: r.tipo, monto: r.monto, nota: r.nota || fuente, fuente, estado: "repetido", movId: igual.id }); return; } // ya lo habías registrado tú
       const nota = r.nota || fuente; const categoria = r.revisar === "deuda" ? "Pago de deuda" : adivinarCatAviso(nota + " " + (it.titulo || "") + " " + (it.texto || ""), r.tipo);
       const base = { id: uid(), tipo: r.tipo, monto: r.monto, categoria, fecha, nota, cuenta, fuente, notifKey: it.k };
       const prog = r.tipo === "gasto" && !r.revisar ? pagoParecido(r.monto, fecha, nota, categoria) : null;
-      if (cfg.auto && !prog && !r.revisar) { S.movs.push(Object.assign(base, { auto: true })); S.checkins[fecha] = "registrado"; res.auto++; res.ids.push(base.id); }
-      else { S.detectados.push(Object.assign(base, prog ? { prog: prog.key, progNombre: prog.nombre } : {}, r.revisar ? { revisar: r.revisar } : {})); res.inbox++; }
+      const hb = { k: it.k, fecha, tipo: r.tipo, monto: r.monto, nota, fuente, categoria };
+      if (cfg.auto && !prog && !r.revisar) { S.movs.push(Object.assign(base, { auto: true })); S.checkins[fecha] = "registrado"; res.auto++; res.ids.push(base.id); avHist({ ...hb, estado: "auto", movId: base.id }); }
+      else { S.detectados.push(Object.assign(base, prog ? { prog: prog.key, progNombre: prog.nombre } : {}, r.revisar ? { revisar: r.revisar } : {})); res.inbox++; avHist({ ...hb, estado: "pendiente" }); }
     });
     return res;
   }
@@ -5060,7 +5158,7 @@ window.__bcArrancar = () => {
       res = procesarAvisos(items, C);
       if (swapped) escribirDatos(keyDe(destino), S);
     } finally { if (swapped) S = S0; }
-    if (!swapped) { save(); render(); }
+    if (!swapped) { save(); render(); archivarAvisos(); }
     try { await P.MisFinanzas.notifQuitar({ claves: items.map((i) => i.k) }); } catch (e) {}
     if (res.auto || res.inbox) {
       const msg = (res.auto ? `Registré ${res.auto} movimiento${res.auto === 1 ? "" : "s"} de tus avisos del banco` : "") + (res.auto && res.inbox ? " y " : "") + (res.inbox ? `${res.inbox} más ${res.inbox === 1 ? "espera" : "esperan"} tu revisión` : "");
@@ -5087,16 +5185,104 @@ window.__bcArrancar = () => {
     $$("#detLista .detRow").forEach((row) => {
       const d = lista.find((x) => x.id === row.dataset.d); if (!d) return;
       const leer = () => { d.categoria = row.querySelector("[data-dc]").value; const q = row.querySelector("[data-dq]"); if (q) d.cuenta = q.value; };
-      row.querySelector("[data-ok]").onclick = () => { leer(); const { prog, progNombre, revisar, id, ...mv } = d; S.movs.push(Object.assign({ id: uid() }, mv, { auto: true })); S.checkins[d.fecha] = "registrado"; fin(d.id); };
-      row.querySelector("[data-no]").onclick = () => fin(d.id);
+      row.querySelector("[data-ok]").onclick = () => { leer(); const { prog, progNombre, revisar, id, ...mv } = d; const nid = uid(); avHist({ k: d.notifKey, estado: "tuyo", movId: nid, categoria: d.categoria }); S.movs.push(Object.assign({ id: nid }, mv, { auto: true })); S.checkins[d.fecha] = "registrado"; fin(d.id); };
+      row.querySelector("[data-no]").onclick = () => { avHist({ k: d.notifKey, estado: "descartado" }); fin(d.id); };
       const bp = row.querySelector("[data-prog]");
-      if (bp) bp.onclick = () => { leer(); const e = pagoParecido(d.monto, d.fecha, d.nota, d.categoria); if (!e) { toast("Ese pago ya no está pendiente."); return; } registrarEvento(e, d.monto, d.fecha, d.nota, 0); const mv = S.movs[S.movs.length - 1]; if (mv) { mv.cuenta = d.cuenta; mv.notifKey = d.notifKey; mv.auto = true; } fin(d.id); };
+      if (bp) bp.onclick = () => { leer(); const e = pagoParecido(d.monto, d.fecha, d.nota, d.categoria); if (!e) { toast("Ese pago ya no está pendiente."); return; } registrarEvento(e, d.monto, d.fecha, d.nota, 0); { const mv = S.movs[S.movs.length - 1]; avHist({ k: d.notifKey, estado: "prog", movId: mv && mv.id, progNombre: e.nombre }); } const mv = S.movs[S.movs.length - 1]; if (mv) { mv.cuenta = d.cuenta; mv.notifKey = d.notifKey; mv.auto = true; } fin(d.id); };
     });
     $("#detTodos").classList.toggle("hidden", !lista.some((d) => !d.prog));
-    $("#detTodos").onclick = () => { S.detectados.filter((d) => !d.prog).forEach((d) => { const { prog, progNombre, revisar, id, ...mv } = d; S.movs.push(Object.assign({ id: uid() }, mv, { auto: true })); S.checkins[d.fecha] = "registrado"; }); S.detectados = S.detectados.filter((d) => d.prog); save(); render(); abrirDetectados(); };
+    $("#detTodos").onclick = () => { S.detectados.filter((d) => !d.prog).forEach((d) => { const { prog, progNombre, revisar, id, ...mv } = d; const nid = uid(); avHist({ k: d.notifKey, estado: "tuyo", movId: nid }); S.movs.push(Object.assign({ id: nid }, mv, { auto: true })); S.checkins[d.fecha] = "registrado"; }); S.detectados = S.detectados.filter((d) => d.prog); save(); render(); abrirDetectados(); };
     $("#detCerrar").onclick = () => dlg.close();
+    $("#detVerHist").onclick = () => { dlg.close(); abrirAvHist(); };
     if (!dlg.open) dlg.showModal();
   }
+
+  // ===== Historial de avisos del banco =====
+  // Guarda cada aviso leído y qué pasó con él. Lo que pase de 6 meses se respalda en el celular (Documentos/BolsilloClaro/Avisos, un CSV por mes).
+  const AV_DIR = "BolsilloClaro/Avisos";
+  function avHist(e) {
+    if (!e || !e.k) return; S.avisosHist = S.avisosHist || [];
+    const x = S.avisosHist.find((h) => h.k === e.k);
+    if (x) Object.assign(x, e, { cambio: Date.now() }); else S.avisosHist.push(Object.assign({ ts: Date.now() }, e));
+  }
+  const AV_EST = { auto: ["Registrado automáticamente", "auto"], tuyo: ["Registrado por ti", "rev"], prog: ["Era tu pago programado", "rev"], repetido: ["Ya lo tenías registrado", "rev"], descartado: ["Descartado", "desc"], pendiente: ["Por revisar", "rev"], borrado: ["Borrado por ti", "desc"] };
+  function avEstado(h) {
+    if (["auto", "tuyo", "prog", "repetido"].includes(h.estado) && h.movId && !S.movs.some((m) => m.id === h.movId)) return "borrado";
+    if (h.estado === "pendiente" && !(S.detectados || []).some((d) => d.notifKey === h.k)) return "descartado";
+    return h.estado;
+  }
+  const avLimite = () => { const d = parseISO(today()); d.setDate(1); d.setMonth(d.getMonth() - 5); return iso(d); }; // se quedan este mes y los 5 anteriores (6 meses)
+  const csvCampo = (v) => { const t = String(v == null ? "" : v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const AV_COLS = ["fecha", "tipo", "monto", "nota", "fuente", "categoria", "estado", "k"];
+  const avCSV = (L) => [AV_COLS.join(","), ...L.map((h) => AV_COLS.map((c) => csvCampo(c === "estado" ? AV_EST[avEstado(h)][0] : h[c])).join(","))].join("\n");
+  async function archivarAvisos() {
+    const L = S.avisosHist || []; const lim = avLimite(); const viejos = L.filter((h) => h.fecha < lim);
+    if (!viejos.length || !NATIVE || !P.Filesystem) return; // en el navegador se quedan; se descargan desde el historial
+    const meses = {}; viejos.forEach((h) => (meses[h.fecha.slice(0, 7)] = meses[h.fecha.slice(0, 7)] || []).push(h));
+    const hechos = [];
+    for (const [mes, hs] of Object.entries(meses)) {
+      const path = `${AV_DIR}/avisos-${mes}.csv`; let prev = [];
+      try { const r = await P.Filesystem.readFile({ path, directory: "DOCUMENTS", encoding: "utf8" }); prev = parseCSV(String(r.data || "")).slice(1); } catch (e) {}
+      const ks = new Set(hs.map((h) => h.k)); const filas = prev.filter((f) => !ks.has(f[7])).map((f) => f.map(csvCampo).join(","));
+      const txt = [AV_COLS.join(","), ...filas, ...avCSV(hs).split("\n").slice(1)].join("\n");
+      try { await P.Filesystem.writeFile({ path, data: txt, directory: "DOCUMENTS", encoding: "utf8", recursive: true }); hechos.push(mes); }
+      catch (e) { toast("No pude respaldar tus avisos de " + mes + " en el celular; los sigo guardando en la app."); }
+    }
+    if (hechos.length) { S.avisosHist = L.filter((h) => !(h.fecha < lim && hechos.includes(h.fecha.slice(0, 7)))); save(); }
+  }
+  let ahOff = 0, ahF = "todos";
+  function ahPeriodo() { let Pp = periodoActual(); for (let i = 0; i < ahOff; i++) Pp = sigPer(Pp); for (let i = 0; i > ahOff; i--) Pp = antPer(Pp); return Pp; }
+  function ahLi(h) {
+    const est = avEstado(h); const [txt, grupo] = AV_EST[est] || ["", ""];
+    const ing = h.tipo === "ingreso"; const abre = ["auto", "tuyo", "prog", "repetido"].includes(est) && h.movId;
+    const color = grupo === "desc" ? "var(--ink3, #8a94a6)" : est === "auto" ? "var(--aho)" : "var(--ink2)";
+    const extra = est === "descartado" ? `<button type="button" class="ghost small" data-ahreg="${esc(h.k)}" style="margin-top:6px">Registrar de todos modos</button>` : est === "pendiente" ? `<button type="button" class="ghost small" data-ahrev style="margin-top:6px">Revisar ahora</button>` : "";
+    return `<li ${abre ? `data-ahmov="${esc(h.movId)}" role="button" tabindex="0" style="cursor:pointer"` : ""}><div style="min-width:0"><div class="t">${esc(h.nota || h.fuente || "Aviso")}</div><div class="s">${esc(cap(fechaLarga(h.fecha)))}${h.fuente ? " · " + esc(h.fuente) : ""}</div><div class="s" style="color:${color};font-weight:700">${esc(txt)}${est === "prog" && h.progNombre ? " «" + esc(h.progNombre) + "»" : ""}</div>${extra}</div><b style="white-space:nowrap;color:${ing ? "var(--in)" : "var(--out)"}">${ing ? "+" : "−"}${money(h.monto)}</b></li>`;
+  }
+  async function ahPintarArch() {
+    const box = $("#ahArch"); const lim = avLimite();
+    const local = (S.avisosHist || []).filter((h) => h.fecha < lim);
+    if (!NATIVE || !P.Filesystem) {
+      box.innerHTML = local.length ? `<div class="lstSec">Meses anteriores</div><p class="s muted">En el celular se respaldan solos en Documentos › BolsilloClaro › Avisos. Aquí puedes descargarlos.</p><button type="button" class="ghost small" id="ahDesc" style="width:100%">Descargar meses anteriores (${local.length})</button>` : "";
+      const b = $("#ahDesc"); if (b) b.onclick = () => download(`avisos-anteriores-${today()}.csv`, avCSV(local), "text/csv");
+      return;
+    }
+    let files = [];
+    try { const r = await P.Filesystem.readdir({ path: AV_DIR, directory: "DOCUMENTS" }); files = (r.files || []).map((f) => (typeof f === "string" ? f : f.name)).filter((n) => /^avisos-\d{4}-\d{2}\.csv$/.test(n)).sort().reverse(); } catch (e) {}
+    box.innerHTML = files.length ? `<div class="lstSec">Meses anteriores (respaldados en tu celular)</div><p class="s muted">Documentos › BolsilloClaro › Avisos</p>` + files.map((n) => { const m = n.slice(7, 14); const d = parseISO(m + "-01"); return `<div class="row" style="justify-content:space-between;gap:8px;margin:6px 0"><b>${esc(cap(d.toLocaleDateString("es-MX", { month: "long", year: "numeric" })))}</b><span class="row" style="gap:6px"><button type="button" class="ghost small" data-ahver="${n}">Ver</button><button type="button" class="ghost small" data-ahcomp="${n}">Compartir</button></span></div>`; }).join("") : "";
+    $$("#ahArch [data-ahver]").forEach((b) => (b.onclick = async () => {
+      try { const r = await P.Filesystem.readFile({ path: `${AV_DIR}/${b.dataset.ahver}`, directory: "DOCUMENTS", encoding: "utf8" });
+        const filas = parseCSV(String(r.data || "")).slice(1).filter((f) => f.length >= 7);
+        $("#ahLista").innerHTML = `<li><div class="t">${esc(b.closest(".row").querySelector("b").textContent)} · respaldo</div></li>` + filas.map((f) => `<li><div style="min-width:0"><div class="t">${esc(f[3] || f[4])}</div><div class="s">${esc(cap(fechaLarga(f[0])))}${f[4] ? " · " + esc(f[4]) : ""}</div><div class="s" style="font-weight:700">${esc(f[6])}</div></div><b style="white-space:nowrap">${f[1] === "ingreso" ? "+" : "−"}${money(parseFloat(f[2]) || 0)}</b></li>`).join("");
+      } catch (e) { toast("No pude abrir ese respaldo."); }
+    }));
+    $$("#ahArch [data-ahcomp]").forEach((b) => (b.onclick = async () => {
+      try { const u = await P.Filesystem.getUri({ path: `${AV_DIR}/${b.dataset.ahcomp}`, directory: "DOCUMENTS" }); await P.Share.share({ title: b.dataset.ahcomp, url: u.uri, dialogTitle: "Enviar " + b.dataset.ahcomp }); }
+      catch (e) { if (!/cancel/i.test(String(e && e.message))) toast("No se pudo compartir."); }
+    }));
+  }
+  function pintarAvHist() {
+    const Pp = ahPeriodo();
+    $("#ahPer").textContent = cap(nomPer()) + " " + rango(Pp) + (ahOff === 0 ? " · hoy" : "");
+    $$("#ahFiltro [data-hf]").forEach((b) => b.classList.toggle("on", b.dataset.hf === ahF));
+    const L = (S.avisosHist || []).filter((h) => h.fecha >= Pp.ini && h.fecha <= Pp.fin).filter((h) => { const g = (AV_EST[avEstado(h)] || [])[1]; return ahF === "todos" || ahF === g; }).sort((a, b) => (b.fecha + (b.ts || 0)).localeCompare(a.fecha + (a.ts || 0)));
+    $("#ahLista").innerHTML = L.length ? L.map(ahLi).join("") : `<li><div class="s muted">No hay avisos ${ahF === "todos" ? "" : "de este tipo "}en este periodo.</div></li>`;
+    $$("#ahLista [data-ahmov]").forEach((li) => (li.onclick = (ev) => { ev.preventDefault(); $("#dAvHist").close(); openMov(li.dataset.ahmov); }));
+    $$("#ahLista [data-ahrev]").forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); $("#dAvHist").close(); abrirDetectados(); }));
+    $$("#ahLista [data-ahreg]").forEach((b) => (b.onclick = (ev) => {
+      ev.stopPropagation(); const h = (S.avisosHist || []).find((x) => x.k === b.dataset.ahreg); if (!h) return;
+      const cs = cuentasDef(); const nid = uid();
+      S.movs.push({ id: nid, tipo: h.tipo, monto: h.monto, categoria: h.categoria || (h.tipo === "ingreso" ? "Otros" : "Otros"), fecha: h.fecha, nota: h.nota, cuenta: (cs.find((c) => /banco/i.test(c.nombre)) || cs[0]).id, fuente: h.fuente, notifKey: h.k, auto: true });
+      avHist({ k: h.k, estado: "tuyo", movId: nid }); save(); render(); pintarAvHist(); toast("Registrado. Tócalo para cambiar la categoría o asociarlo a un apartado.");
+    }));
+    ahPintarArch();
+  }
+  function abrirAvHist() { ahOff = 0; ahF = "todos"; pintarAvHist(); const d = $("#dAvHist"); if (!d.open) d.showModal(); archivarAvisos().then(() => { if (d.open) ahPintarArch(); }); }
+  $("#ahPrev").onclick = () => { ahOff--; pintarAvHist(); };
+  $("#ahNext").onclick = () => { ahOff++; pintarAvHist(); };
+  $$("#ahFiltro [data-hf]").forEach((b) => (b.onclick = () => { ahF = b.dataset.hf; pintarAvHist(); }));
+  $("#ahCerrar").onclick = () => $("#dAvHist").close();
+  { const b = $("#detHist"); if (b) b.onclick = abrirAvHist; }
   const BANCO_RE = /bbva|bancomer|mercado ?pago|claro ?pay|santander|banorte|hsbc|banamex|citibanamex|nu\b|nubank|spin|klar|stori|bancoppel|azteca|inbursa|scotiabank|hey banco|openbank|revolut|banregio|afirme|bienestar|paypal|rappi ?pay|didi ?card|ualá|uala|albo|cuenca|vexi|plata/i;
   // Ajustes: acceso a los avisos y apps de banco
   async function pintarDetect() {
@@ -5191,7 +5377,7 @@ window.__bcArrancar = () => {
     const dn = m.compra ? ((S.deudas.find((x) => x.id === m.deudaId) || {}).nombre || "tarjeta") : "";
     const rec = m.recId || (m.eventKey && m.eventKey.startsWith("r:")) ? " <svg class='ic' aria-hidden='true'><use href='#i-repeat'/></svg>" : "";
     const nota = String(m.nota || "").trim();
-    const sub = [nota && nota.toLowerCase() !== String(m.categoria).toLowerCase() ? esc(m.categoria) : "", m.compra ? "Con " + esc(dn) : "", m.items && m.items.length ? m.items.length + " concepto" + (m.items.length === 1 ? "" : "s") : ""].filter(Boolean).join(" · ");
+    const sub = [nota && nota.toLowerCase() !== String(m.categoria).toLowerCase() ? esc(m.categoria) : "", m.compra ? "Con " + esc(dn) : "", esc(fondoTxt(m)), m.items && m.items.length ? m.items.length + " concepto" + (m.items.length === 1 ? "" : "s") : ""].filter(Boolean).join(" · ");
     return `<li data-mov="${m.id}" role="button" tabindex="0" style="cursor:pointer"><div style="min-width:0"><div class="t">${catIco(m.categoria)} ${m.auto ? "🔔 " : ""}${esc(nota || m.categoria)}${m.compra ? " <svg class='ic' aria-hidden='true'><use href='#i-card'/></svg>" : ""}${rec}${m.foto ? " <svg class='ic' aria-hidden='true'><use href='#i-clip'/></svg>" : ""}</div>
       ${sub ? `<div class="s">${sub}</div>` : ""}</div>
       <b class="${m.compra ? "" : m.tipo === "ingreso" ? "in" : "out"}" style="white-space:nowrap${m.compra ? ";color:var(--warn)" : ""}">${sign}${money(m.monto)}</b></li>`;
@@ -7943,7 +8129,7 @@ window.__bcArrancar = () => {
       else if (e.target.closest(".ltIA")) ltIA([x]);
     });
   })();
-  if (location.protocol === "file:") window.__mf = {real, ahorroSaldo, saldoLibre, ritmoDeuda, simDeuda, siSiguesIgual, deudaResumen, abrirAj, scheduleNative, leerAvisoBanco, procesarAvisos, pintarDetectados, semanaData, streak, revisarMeta, metaRacha, render: () => render(), pedirObjetivo, rpAbrir, rpInterpretar, saldoCuenta, cuentasDef, pintarObjCuentas, desgloseNota, ltAgregar, LT, ltRender, abrirLista, irA, atras, audResumen, audPintaInforme, audRender, lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
+  if (location.protocol === "file:") window.__mf = {real, fondosDisp, abrirAvHist: () => abrirAvHist(), avEstado: (h) => avEstado(h), avCSV: (L) => avCSV(L), ahorroSaldo, saldoLibre, ritmoDeuda, simDeuda, siSiguesIgual, deudaResumen, abrirAj, scheduleNative, leerAvisoBanco, procesarAvisos, pintarDetectados, semanaData, streak, revisarMeta, metaRacha, render: () => render(), pedirObjetivo, rpAbrir, rpInterpretar, saldoCuenta, cuentasDef, pintarObjCuentas, desgloseNota, ltAgregar, LT, ltRender, abrirLista, irA, atras, audResumen, audPintaInforme, audRender, lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
   try { if (depurarEventos() > 0) save(); } catch (e) {}
   render(); sugBadge();
   let nuevoPerfil = null; try { nuevoPerfil = sessionStorage.getItem("mf_nuevo"); sessionStorage.removeItem("mf_nuevo"); } catch {}
