@@ -603,6 +603,8 @@
     <div class="box box-out"><ul class="list" id="pagList"></ul><div class="secTot hidden" id="pagListTot"></div><div style="margin-top:8px"><button type="button" class="ghost small" id="cmpBtn"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg> Tengo un comprobante de pago</button><input type="file" id="cmpFile" accept="image/*,application/pdf" hidden></div></div>
     <button class="apLink box-out hidden" id="apaBox"></button>
     <div class="box box-out hidden" id="gasTotBox" style="padding:12px 16px"><div class="row"><b style="font-size:18px">Gastos y apartados</b><b style="font-size:22px" id="gasTotV"></b></div><div class="s muted" id="gasTotD" style="margin-top:4px"></div></div>
+    <div class="sect">Mis gastos recurrentes</div>
+    <div class="chipsWrap" id="gasTodos"></div>
     <p class="s muted" style="margin:4px 6px 0">Los pagos de deudas están en <b>Mis deudas</b>.</p>
   </section>
 
@@ -721,7 +723,7 @@
     <details class="movMas"><summary>Programados, categorías e importar</summary>
     <button class="alert recSugRow hidden" id="recSugRow" type="button" style="width:100%;text-align:left;font-weight:700"></button>
     <div class="card" data-ac="mov-prog">
-      <h2 class="movTit">Ingresos y gastos <b>programados</b></h2>
+      <h2 class="movTit"><span>Ingresos y gastos <b>programados</b></span></h2>
       <div class="actions" style="margin-top:4px">
         <button class="small" id="addIng">+ Ingreso</button>
         <button class="small" id="addGas">+ Gasto</button>
@@ -3612,7 +3614,10 @@ window.__bcArrancar = () => {
       const e = delDia.find((x) => x.key === li.dataset.ev);
       if (e && ["vencido", "hoy", "pospuesto", "proximo"].includes(estadoEvento(e))) openEvento(e, 1);
     }));
-    // Listas de fuentes (Calendario y Movimientos)
+    pintarRecs();
+  }
+  // Listas de fuentes (Calendario y Movimientos): se pintan siempre, no solo al abrir el Calendario
+  function pintarRecs() {
     const recs = fuentes();
     const recHtml = (lista, vacio) => lista.length ? lista.map((f) => {
       const prox = eventosDe(f, today(), addDays(today(), 800)).find((e) => !cerrado(estadoEvento(e)));
@@ -4205,6 +4210,9 @@ window.__bcArrancar = () => {
     const apG = A0.apart.filter((a) => a.f.tipo !== "deuda"); const apGTot = sum(apG, (a) => a.ya);
     $("#apaBox").classList.toggle("hidden", !apG.length);
     $("#apaBox").innerHTML = `<span><span class="t" style="font-weight:800">Apartados para pagos</span><span class="s muted" style="display:block">${apG.length} apartado${apG.length === 1 ? "" : "s"} · no cuentan como gasto</span></span><b>${money0(apGTot)} ›</b>`;
+    const recG = S.recurrentes.filter((r) => r.tipo === "gasto");
+    $("#gasTodos").innerHTML = recG.length ? recG.map((r) => `<button data-gro="${r.id}">${esc(r.nombre)}, ${esc(freqAmigable(r))}</button>`).join("") : `<span class="s muted">Aún no registras gastos recurrentes.</span>`;
+    $$("[data-gro]").forEach((b) => (b.onclick = () => openRec(b.dataset.gro)));
   }
 
   function renderSobra(A, B) {
@@ -4268,6 +4276,7 @@ window.__bcArrancar = () => {
       try { pintarAvisoRespaldo(); pintarGuia(); } catch {}
     },
     movs() {
+      pintarRecs();
     try { pintarRecSug(); } catch {}
     // Periodo elegido (el mismo de Inicio)
     const PM = vistaPeriodo(); const enPM = (m) => m.fecha >= PM.ini && m.fecha <= PM.fin;
