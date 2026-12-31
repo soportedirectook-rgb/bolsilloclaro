@@ -730,7 +730,7 @@
       </div>
       <ul class="list" id="recList2"></ul>
     </div>
-    <div class="card"><button type="button" class="ghost" id="edoBtn" style="width:100%">Importar estado de cuenta</button>
+    <div class="card"><button type="button" class="ghost" id="trBtn" style="width:100%;margin-bottom:8px">⇄ Pasar dinero entre cuentas</button><button type="button" class="ghost" id="edoBtn" style="width:100%">Importar estado de cuenta</button>
       <input type="file" id="edoFile" accept=".csv,.txt,.xlsx,.xls,.pdf,text/csv,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
     </div>
     <div class="card" data-ac="mov-cat">
@@ -1104,6 +1104,17 @@
   <label for="ahFecha">Fecha</label><input id="ahFecha" type="date">
   <p class="s muted" id="ahNota" style="margin:8px 0 0"></p>
   <div class="row" style="justify-content:space-between;gap:8px;margin-top:12px"><button type="button" class="ghost hidden" id="ahBorrar" style="color:var(--out)">Eliminar</button><span style="flex:1"></span><button type="button" class="ghost" id="ahCancel">Cancelar</button><button type="submit" id="ahOk">Guardar</button></div>
+</form></dialog>
+<dialog id="dTras" aria-label="Pasar dinero entre cuentas"><form class="dlg" id="fTras">
+  <h3 id="trTit">Pasar dinero entre cuentas</h3>
+  <p class="s muted" style="margin:0 0 6px">Un retiro de efectivo o un depósito a tu banco. No cuenta como gasto ni como ingreso.</p>
+  <label for="trMonto">¿Cuánto?</label><input id="trMonto" type="number" inputmode="decimal" min="0.01" step="0.01" required>
+  <label for="trDe">Sale de</label><select id="trDe"></select>
+  <label for="trA">Entra a</label><select id="trA"></select>
+  <label for="trFecha">Fecha</label><input id="trFecha" type="date">
+  <label for="trNota">Nota (opcional)</label><input id="trNota" type="text" maxlength="60" placeholder="Retiro en cajero">
+  <p class="s" id="trErr" style="color:var(--out);margin:6px 0 0"></p>
+  <div class="row" style="justify-content:space-between;gap:8px;margin-top:12px"><button type="button" class="ghost hidden" id="trBorrar" style="color:var(--out)">Eliminar</button><span style="flex:1"></span><button type="button" class="ghost" id="trCancel">Cancelar</button><button type="submit" id="trOk">Guardar</button></div>
 </form></dialog>
 <dialog id="dObjetivo" aria-label="Tu objetivo"><div class="dlg">
   <h3>¿Para qué usarás este perfil?</h3>
@@ -4703,7 +4714,40 @@ window.__bcArrancar = () => {
   const OBJ = { anotar: ["Solo anotar", "Sin gráfica: solo tus ingresos, gastos y deudas del periodo"], saldo: ["Mi saldo", "Cuánto dinero tienes hoy y en qué cuenta"], gasto: ["Gastar menos", "Tus gastos por categoría y sus topes"], ahorro: ["Ahorrar", "Lo que ahorras frente a lo que podrías"], creditos: ["Salir de deudas", "Cuánto debes y cuánto llevas pagado"] };
   function cuentasDef() { if (!Array.isArray(S.cuentas) || !S.cuentas.length) S.cuentas = [{ id: "banco", nombre: "Banco", ini: 0 }, { id: "efectivo", nombre: "Efectivo", ini: 0 }]; return S.cuentas; }
   function movCuenta(m) { const cs = cuentasDef(); return m.cuenta && cs.some((c) => c.id === m.cuenta) ? m.cuenta : cs[0].id; }
-  function saldoCuenta(c) { return r2((c.ini || 0) + sum(S.movs.filter((m) => !m.compra && m.tipo !== "ahorro" && movCuenta(m) === c.id), (m) => (m.tipo === "ingreso" ? m.monto : -m.monto))); }
+  function saldoCuenta(c) { return r2((c.ini || 0) + sum(S.movs.filter((m) => !m.compra && m.tipo !== "ahorro" && m.tipo !== "traspaso" && movCuenta(m) === c.id), (m) => (m.tipo === "ingreso" ? m.monto : -m.monto))
+    + sum(S.movs.filter((m) => m.tipo === "traspaso"), (m) => (m.destino === c.id ? m.monto : 0) - (movCuenta(m) === c.id ? m.monto : 0))); }
+  // ===== Pasar dinero entre cuentas (retiro de efectivo, depósito al banco): no es gasto ni ingreso =====
+  function cuentaEfectivo() {
+    const cs = cuentasDef(); let c = cs.find((x) => /efectivo|cartera|bolsillo/i.test(x.nombre));
+    if (!c) { c = { id: "efectivo", nombre: "Efectivo", ini: 0 }; if (cs.some((x) => x.id === c.id)) c.id = uid(); cs.push(c); }
+    return c;
+  }
+  const nomCuenta = (id) => ((cuentasDef().find((c) => c.id === id) || {}).nombre || "otra cuenta");
+  let trEdit = null;
+  function abrirTras(m) {
+    const cs = cuentasDef(); trEdit = m || null;
+    const opts = cs.map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join("");
+    $("#trDe").innerHTML = opts; $("#trA").innerHTML = opts;
+    const banco = (cs.find((c) => /banco/i.test(c.nombre)) || cs[0]).id, efe = (cs.find((c) => /efectivo|cartera|bolsillo/i.test(c.nombre)) || cs[1] || cs[0]).id;
+    $("#trTit").textContent = m ? "Movimiento entre cuentas" : "Pasar dinero entre cuentas";
+    $("#trMonto").value = m ? m.monto : ""; $("#trDe").value = m ? movCuenta(m) : banco; $("#trA").value = m ? m.destino : efe;
+    $("#trFecha").value = m ? m.fecha : today(); $("#trNota").value = m ? m.nota || "" : ""; $("#trErr").textContent = "";
+    $("#trBorrar").classList.toggle("hidden", !m); $("#dTras").showModal();
+  }
+  $("#fTras").addEventListener("submit", (ev) => {
+    ev.preventDefault(); const v = r2(parseFloat($("#trMonto").value) || 0), de = $("#trDe").value, a = $("#trA").value;
+    if (!(v > 0)) return; if (de === a) { $("#trErr").textContent = "Elige dos cuentas distintas."; return; }
+    const datos = { tipo: "traspaso", monto: v, cuenta: de, destino: a, fecha: $("#trFecha").value || today(), categoria: "Entre cuentas", nota: $("#trNota").value.trim() || (/efectivo/i.test(nomCuenta(a)) ? "Retiro de efectivo" : "Pasé dinero a " + nomCuenta(a)) };
+    if (trEdit) Object.assign(trEdit, datos); else S.movs.push(Object.assign({ id: uid() }, datos));
+    save(); $("#dTras").close(); render(); toast(`${money(v)} de ${nomCuenta(de)} a ${nomCuenta(a)}.`);
+  });
+  $("#trCancel").onclick = () => $("#dTras").close();
+  $("#trBorrar").onclick = () => { if (!trEdit || !confirm("¿Eliminar este movimiento entre cuentas?")) return; S.movs = S.movs.filter((m) => m !== trEdit); save(); $("#dTras").close(); render(); };
+  $("#trBtn").onclick = () => abrirTras();
+  function trasLi(m) {
+    return `<li data-tras="${m.id}" role="button" tabindex="0" style="cursor:pointer"><div style="min-width:0"><div class="t">${/efectivo/i.test(nomCuenta(m.destino)) ? "🏧" : "⇄"} ${esc(m.nota || "Entre cuentas")}</div><div class="s">${esc(nomCuenta(movCuenta(m)))} → ${esc(nomCuenta(m.destino))} · no cuenta como gasto${m.fuente ? " · " + esc(m.fuente) : ""}</div></div><b style="white-space:nowrap;color:var(--ink2)">${money(m.monto)}</b></li>`;
+  }
+  document.addEventListener("click", (ev) => { const li = ev.target.closest && ev.target.closest("[data-tras]"); if (!li) return; const m = S.movs.find((x) => x.id === li.dataset.tras); if (m) abrirTras(m); });
   function cuentaDeEvento(e) { const r = S.recurrentes.find((x) => String(e.key).startsWith("r:" + x.id + "|")); const cs = cuentasDef(); return r && r.cuenta && cs.some((c) => c.id === r.cuenta) ? r.cuenta : cs[0].id; }
   function diasHastaFin(fin) { return Math.max(1, Math.round((parseISO(fin) - parseISO(today())) / 864e5) + 1); }
   function pintarFoco(A, Pp, vacio) {
@@ -5126,7 +5170,7 @@ window.__bcArrancar = () => {
     if (iIn < 0 && iOut < 0) return null;
     if (/(promocion|oferta|descuento|preaprobad|aprovecha|participa|invita|gana |solicita)/.test(low) && !/(compra de|cargo de|pagaste|recibiste)/.test(low)) return null;
     if (/(entre tus cuentas|cuenta propia|traspaso)/.test(low)) return null;
-    if (/retiro (en|de) cajero|retiro de efectivo|retiro sin tarjeta/.test(low)) return null; // el efectivo se anota cuando se gasta
+    const esRetiro = /retiro (en|de) cajero|retiro de efectivo|retiro sin tarjeta|retiro en atm|retiro atm|disposicion de efectivo en cajero/.test(low); // pasa del banco a tu efectivo
     if (/(usd|dolares|us\$|euros)/.test(low)) return null;
     const tipo = iIn >= 0 && (iOut < 0 || iIn < iOut) ? "ingreso" : "gasto";
     const sinSaldo = low.replace(/(saldo|disponible|limite|pago minimo|minimo|credito disponible)[^$]{0,40}\$\s?[\d.,]+/g, " ");
@@ -5134,6 +5178,7 @@ window.__bcArrancar = () => {
     if (!m) return null;
     const monto = parseFloat(m[1].replace(/,/g, ""));
     if (!(monto > 0)) return null;
+    if (esRetiro) { const l4r = t.match(/(?:terminaci[oó]n|terminada en|cuenta|tarjeta|\*{2,}|x{2,}|\.{3})\s*\**(\d{4})\b/i); return { tipo: "retiro", monto, nota: "Retiro de efectivo", last4: l4r ? l4r[1] : "", revisar: "" }; }
     const fin = "(?=\\s+(?:con|el|la|a las|a la|por|de tu|desde|tarjeta|terminaci|fecha|hoy|ayer)\\b|[.,;:]|$)";
     const NOM = "([A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ&'’./\\- ]{2,40}?)";
     let nota = "";
@@ -5172,6 +5217,13 @@ window.__bcArrancar = () => {
       const app = (cfg.apps || {})[it.pkg] || {}; const fuente = app.n || "banco";
       const cuenta = cs.some((c) => c.id === app.cuenta) ? app.cuenta : defCuenta;
       const fecha = fechaDeMs(it.t || Date.now());
+      if (r.tipo === "retiro") { // se pasa solo de tu banco a tu efectivo: no es gasto
+        const efe = cuentaEfectivo(); const de = cuenta === efe.id ? defCuenta : cuenta;
+        const ya = S.movs.find((m) => m.tipo === "traspaso" && !m.notifKey && Math.abs(m.monto - r.monto) < 0.005 && Math.abs((parseISO(m.fecha) - parseISO(fecha)) / 864e5) <= 1);
+        if (ya) { ya.notifKey = it.k; res.repetidas++; avHist({ k: it.k, fecha, tipo: "retiro", monto: r.monto, nota: "Retiro de efectivo", fuente, estado: "repetido", movId: ya.id }); return; }
+        const mv = { id: uid(), tipo: "traspaso", monto: r.monto, cuenta: de, destino: efe.id, fecha, categoria: "Entre cuentas", nota: "Retiro de efectivo", fuente, notifKey: it.k, auto: true };
+        S.movs.push(mv); res.auto++; res.ids.push(mv.id); avHist({ k: it.k, fecha, tipo: "retiro", monto: r.monto, nota: "Retiro de efectivo", fuente, estado: "retiro", movId: mv.id }); return;
+      }
       const igual = S.movs.find((m) => !m.notifKey && !m.compra && m.tipo === r.tipo && Math.abs(m.monto - r.monto) < 0.005 && Math.abs((parseISO(m.fecha) - parseISO(fecha)) / 864e5) <= 1);
       if (igual) { igual.notifKey = it.k; res.repetidas++; avHist({ k: it.k, fecha, tipo: r.tipo, monto: r.monto, nota: r.nota || fuente, fuente, estado: "repetido", movId: igual.id }); return; } // ya lo habías registrado tú
       const nota = r.nota || fuente; const categoria = r.revisar === "deuda" ? "Pago de deuda" : adivinarCatAviso(nota + " " + (it.titulo || "") + " " + (it.texto || ""), r.tipo);
@@ -5243,9 +5295,9 @@ window.__bcArrancar = () => {
     const x = S.avisosHist.find((h) => h.k === e.k);
     if (x) Object.assign(x, e, { cambio: Date.now() }); else S.avisosHist.push(Object.assign({ ts: Date.now() }, e));
   }
-  const AV_EST = { auto: ["Registrado automáticamente", "auto"], tuyo: ["Registrado por ti", "rev"], prog: ["Era tu pago programado", "rev"], repetido: ["Ya lo tenías registrado", "rev"], descartado: ["Descartado", "desc"], pendiente: ["Por revisar", "rev"], borrado: ["Borrado por ti", "desc"] };
+  const AV_EST = { auto: ["Registrado automáticamente", "auto"], tuyo: ["Registrado por ti", "rev"], prog: ["Era tu pago programado", "rev"], repetido: ["Ya lo tenías registrado", "rev"], descartado: ["Descartado", "desc"], pendiente: ["Por revisar", "rev"], borrado: ["Borrado por ti", "desc"], retiro: ["Retiro de efectivo · pasado a Efectivo", "auto"] };
   function avEstado(h) {
-    if (["auto", "tuyo", "prog", "repetido"].includes(h.estado) && h.movId && !S.movs.some((m) => m.id === h.movId)) return "borrado";
+    if (["auto", "tuyo", "prog", "repetido", "retiro"].includes(h.estado) && h.movId && !S.movs.some((m) => m.id === h.movId)) return "borrado";
     if (h.estado === "pendiente" && !(S.detectados || []).some((d) => d.notifKey === h.k)) return "descartado";
     return h.estado;
   }
@@ -5272,10 +5324,10 @@ window.__bcArrancar = () => {
   function ahPeriodo() { let Pp = periodoActual(); for (let i = 0; i < ahOff; i++) Pp = sigPer(Pp); for (let i = 0; i > ahOff; i--) Pp = antPer(Pp); return Pp; }
   function ahLi(h) {
     const est = avEstado(h); const [txt, grupo] = AV_EST[est] || ["", ""];
-    const ing = h.tipo === "ingreso"; const abre = ["auto", "tuyo", "prog", "repetido"].includes(est) && h.movId;
+    const ing = h.tipo === "ingreso"; const abre = ["auto", "tuyo", "prog", "repetido", "retiro"].includes(est) && h.movId;
     const color = grupo === "desc" ? "var(--ink3, #8a94a6)" : est === "auto" ? "var(--aho)" : "var(--ink2)";
     const extra = est === "descartado" ? `<button type="button" class="ghost small" data-ahreg="${esc(h.k)}" style="margin-top:6px">Registrar de todos modos</button>` : est === "pendiente" ? `<button type="button" class="ghost small" data-ahrev style="margin-top:6px">Revisar ahora</button>` : "";
-    return `<li ${abre ? `data-ahmov="${esc(h.movId)}" role="button" tabindex="0" style="cursor:pointer"` : ""}><div style="min-width:0"><div class="t">${esc(h.nota || h.fuente || "Aviso")}</div><div class="s">${esc(cap(fechaLarga(h.fecha)))}${h.fuente ? " · " + esc(h.fuente) : ""}</div><div class="s" style="color:${color};font-weight:700">${esc(txt)}${est === "prog" && h.progNombre ? " «" + esc(h.progNombre) + "»" : ""}</div>${extra}</div><b style="white-space:nowrap;color:${ing ? "var(--in)" : "var(--out)"}">${ing ? "+" : "−"}${money(h.monto)}</b></li>`;
+    return `<li ${abre ? `data-ahmov="${esc(h.movId)}" role="button" tabindex="0" style="cursor:pointer"` : ""}><div style="min-width:0"><div class="t">${esc(h.nota || h.fuente || "Aviso")}</div><div class="s">${esc(cap(fechaLarga(h.fecha)))}${h.fuente ? " · " + esc(h.fuente) : ""}</div><div class="s" style="color:${color};font-weight:700">${esc(txt)}${est === "prog" && h.progNombre ? " «" + esc(h.progNombre) + "»" : ""}</div>${extra}</div><b style="white-space:nowrap;color:${ing ? "var(--in)" : "var(--out)"}">${h.tipo === "retiro" ? "" : ing ? "+" : "−"}${money(h.monto)}</b></li>`;
   }
   async function ahPintarArch() {
     const box = $("#ahArch"); const lim = avLimite();
@@ -5305,7 +5357,7 @@ window.__bcArrancar = () => {
     $$("#ahFiltro [data-hf]").forEach((b) => b.classList.toggle("on", b.dataset.hf === ahF));
     const L = (S.avisosHist || []).filter((h) => h.fecha >= Pp.ini && h.fecha <= Pp.fin).filter((h) => { const g = (AV_EST[avEstado(h)] || [])[1]; return ahF === "todos" || ahF === g; }).sort((a, b) => (b.fecha + (b.ts || 0)).localeCompare(a.fecha + (a.ts || 0)));
     $("#ahLista").innerHTML = L.length ? L.map(ahLi).join("") : `<li><div class="s muted">No hay avisos ${ahF === "todos" ? "" : "de este tipo "}en este periodo.</div></li>`;
-    $$("#ahLista [data-ahmov]").forEach((li) => (li.onclick = (ev) => { ev.preventDefault(); $("#dAvHist").close(); openMov(li.dataset.ahmov); }));
+    $$("#ahLista [data-ahmov]").forEach((li) => (li.onclick = (ev) => { ev.preventDefault(); $("#dAvHist").close(); const m = S.movs.find((x) => x.id === li.dataset.ahmov); if (m && m.tipo === "traspaso") abrirTras(m); else openMov(li.dataset.ahmov); }));
     $$("#ahLista [data-ahrev]").forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); $("#dAvHist").close(); abrirDetectados(); }));
     $$("#ahLista [data-ahreg]").forEach((b) => (b.onclick = (ev) => {
       ev.stopPropagation(); const h = (S.avisosHist || []).find((x) => x.k === b.dataset.ahreg); if (!h) return;
@@ -5353,7 +5405,7 @@ window.__bcArrancar = () => {
     pinta(""); $("#bncFiltro").value = ""; $("#bncFiltro").oninput = () => pinta($("#bncFiltro").value.trim());
     $("#bncProbar").onclick = () => {
       const r = leerAvisoBanco("", $("#bncTexto").value);
-      $("#bncRes").textContent = r ? `Lo leería como ${r.tipo === "gasto" ? "gasto" : "ingreso"} de ${money(r.monto)}${r.nota ? ` · «${r.nota}»` : ""}${r.last4 ? ` · tarjeta ${r.last4}` : ""}.` : "No lo reconocería como un movimiento (por ejemplo avisos de promociones, saldos o retiros en cajero).";
+      $("#bncRes").textContent = r ? `Lo leería como ${r.tipo === "retiro" ? "retiro de efectivo (pasa de tu banco a tu Efectivo, no es gasto)" : r.tipo === "gasto" ? "gasto" : "ingreso"} de ${money(r.monto)}${r.nota ? ` · «${r.nota}»` : ""}${r.last4 ? ` · tarjeta ${r.last4}` : ""}.` : "No lo reconocería como un movimiento (por ejemplo avisos de promociones, saldos o retiros en cajero).";
     };
     $("#bncGuardar").onclick = async () => {
       const nuevo = {}; $$("#bncLista [data-pkg]:checked").forEach((ch) => { const q = $(`#bncLista [data-q="${ch.dataset.pkg}"]`); nuevo[ch.dataset.pkg] = { n: ch.dataset.n, cuenta: q ? q.value : cs[0].id }; });
@@ -5411,6 +5463,7 @@ window.__bcArrancar = () => {
   function catIco(c) { const k = catIconoKey(c); return `<svg class="ic ciCat" style="color:${CI_COLOR[k] || "#8A94A6"}" aria-hidden="true"><use href="#ci-${k}"/></svg>`; }
   function movLi(m) {
     if (m.tipo === "ahorro") return ahoLi(m);
+    if (m.tipo === "traspaso") return trasLi(m);
     const sign = m.compra ? "" : m.tipo === "ingreso" ? "+" : "−";
     const dn = m.compra ? ((S.deudas.find((x) => x.id === m.deudaId) || {}).nombre || "tarjeta") : "";
     const rec = m.recId || (m.eventKey && m.eventKey.startsWith("r:")) ? " <svg class='ic' aria-hidden='true'><use href='#i-repeat'/></svg>" : "";
