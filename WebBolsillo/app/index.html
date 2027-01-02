@@ -516,6 +516,19 @@
   @media (prefers-color-scheme: dark){ .tag.info{background:#1c2c4a;color:#9dbbf5} }
   .avPlan.r{background:#fdeaec;color:#7a1a12} .avPlan.a{background:#fff4dd;color:#6b4300}
   @media (prefers-color-scheme: dark){ .avPlan.r{background:#4a1d22;color:#ffd5d2} .avPlan.a{background:#3a2f16;color:#ffe6a8} }
+  /* Tarjetas compactas: la tarjeta se rellena con el avance */
+  .tiles.pcs .tile,.pcBox{position:relative;overflow:hidden;padding:11px 14px 10px}
+  .tiles.pcs .tile{margin:0 0 8px}
+  .pcFill{position:absolute;left:0;top:0;bottom:0;background:currentColor;opacity:.17;pointer-events:none;transition:width .5s ease}
+  .pcRow{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .pcL{min-width:0;display:block}
+  .tiles.pcs .tile .pcT,.pcBox .pcT{font-size:14px;gap:6px}
+  .tiles.pcs .tile .pcQ,.pcBox .pcQ{font-size:11.5px;margin:1px 0 0;opacity:.8}
+  .tiles.pcs .tile .pcBig,.pcBox .pcBig{font-size:23px;margin:0;white-space:nowrap}
+  .tiles.pcs .tile .pcVals,.pcBox .pcVals{position:relative;margin-top:7px}
+  .tiles.pcs .tile .pcVals>span,.pcBox .pcVals>span{font-size:11px}
+  .tiles.pcs .tile .pcVals b,.pcBox .pcVals b{font-size:14px}
+  .tiles.pcs .tile .pcPor,.pcBox .pcPor{position:relative;margin-top:6px;padding-top:5px;font-size:12px}
 </style>
 </head>
 <body>
@@ -3843,8 +3856,10 @@ window.__bcArrancar = () => {
   function pcHTML(o) {
     const segs = o.segs.filter((x) => x[0] > 0.0005).map(([v, c]) => `<i style="flex:${v} 1 0;background:${c}"></i>`).join("") || `<i style="flex:1;background:transparent"></i>`;
     const vals = o.vals.map((v, i) => `<span class="${o.vals.length === 3 && i === 1 ? "mid" : ""}">${v[0]}<b${v[2] ? ` style="${v[2]}"` : ""}>${v[1]}</b></span>`).join("");
-    return `<span class="pcT">${o.ico || ""}${esc(o.t)}</span><span class="pcBig">${o.big}</span>${o.q ? `<span class="pcQ">${esc(o.q)}</span>` : ""}
-      <span class="seg2" aria-hidden="true">${segs}</span><span class="pcVals">${vals}</span>${o.extra || ""}`;
+    // La tarjeta misma es la barra: se rellena de izquierda a derecha con el avance
+    const tot = sum(o.segs, (x) => Math.max(0, x[0])), p = tot > 0 ? Math.max(0, Math.min(100, Math.max(0, o.segs[0][0]) / tot * 100)) : 0;
+    return `<span class="pcFill" style="width:${p.toFixed(1)}%" aria-hidden="true"></span><span class="pcRow"><span class="pcL"><span class="pcT">${o.ico || ""}${esc(o.t)}</span>${o.q ? `<span class="pcQ">${esc(o.q)}</span>` : ""}</span><span class="pcBig">${o.big}</span></span>
+      <span class="seg2 hidden" aria-hidden="true">${segs}</span><span class="pcVals">${vals}</span>${o.extra || ""}`;
   }
   const ICO_UP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
   const ICO_DN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
@@ -4070,7 +4085,7 @@ window.__bcArrancar = () => {
   function renderIngresos(A) {
     const nom = nomPer(); const P = A.P; const R = real(P);
     perLabel("#ingPer", P);
-    $("#ingNota").innerHTML = `<span class="pcT">Recibido en el periodo</span><span class="pcBig">${money0(R.recibido)}</span>` +
+    $("#ingNota").innerHTML = `<span class="pcRow"><span class="pcL"><span class="pcT">Recibido en el periodo</span></span><span class="pcBig">${money0(R.recibido)}</span></span>` +
       (R.porRecibirTot > 0 ? `<span class="pcPor" style="border-top:0;padding-top:2px;margin-top:4px">⏳ Falta por recibir: ${money0(R.porRecibirTot)} · no se suma</span>` : "");
     const chipEst = (x) => x.omitido ? `<span class="tag late">No llegó</span>` : x.e.fecha <= today() ? `<span class="tag pend">Confirmar</span>` : `<span class="tag gris">Por llegar</span>`;
     const liEv = (x) => `<li class="li2" data-ie="${esc(x.e.key)}" style="cursor:pointer">
@@ -4453,19 +4468,31 @@ window.__bcArrancar = () => {
     return { pagasMes: r2(pagasMes), comprasMes: r2(comprasMes), interesMes: r2(interesMes), creceMes: r2(creceMes), netaMes: r2(pagasMes - creceMes), dias, pocos: dias < 45 };
   }
   // Simulación mes a mes con intereses: paga mínimos y lo demás según el método (acepta pagar menos que los mínimos)
-  function simDeuda(budget, metodo, meses) {
+  // Ingresos adicionales (aguinaldo, fondo de ahorro, prima, bonos): ingresos recurrentes de menos de 4 veces al año
+  function ingresosAdicionales(dias) {
+    const hoy = today(), L = [];
+    S.recurrentes.filter((r) => r.tipo === "ingreso" && occPorAno(r) < 4).forEach((r) => eventosDe({ ...r, ref: "r:" + r.id }, hoy, addDays(hoy, dias || 1100)).forEach((e) => {
+      if (e.fecha >= hoy && !cerrado(estadoEvento(e))) L.push({ fecha: e.fecha, monto: e.monto || r.monto || 0, nombre: r.nombre });
+    }));
+    const h = parseISO(hoy); return L.filter((x) => x.monto > 0).sort((a, b) => a.fecha.localeCompare(b.fecha)).map((x) => { const d = parseISO(x.fecha); return { ...x, mes: (d.getFullYear() - h.getFullYear()) * 12 + d.getMonth() - h.getMonth() + 1 }; });
+  }
+  function simDeuda(budget, metodo, meses, extras) {
     const ds = S.deudas.filter((d) => d.saldo > 0).map((d) => ({ saldo: d.saldo, tasa: d.tasa || 0, minimo: minMes(d), nombre: d.nombre, id: d.id }));
-    const serie = [sum(ds, (d) => d.saldo)]; let interes = 0, mes = 0;
+    const serie = [sum(ds, (d) => d.saldo)]; let interes = 0, mes = 0; const pasos = [];
+    const abonar = (x) => { let r = x.monto; for (const d of ordenMetodo(ds.filter((y) => y.saldo > 0.005), metodo)) { if (r <= 0.005) break; const a = Math.min(r, d.saldo); d.saldo -= a; r -= a; pasos.push({ tipo: "abono", fecha: x.fecha, nombre: x.nombre, total: x.monto, deuda: d.nombre, monto: a, mes }); if (d.saldo <= 0.005) { d.saldo = 0; pasos.push({ tipo: "liquida", deuda: d.nombre, mes }); } } };
     while (ds.some((d) => d.saldo > 0.005) && mes < (meses || 600)) {
-      mes++; let libre = Math.max(0, budget);
+      mes++; (extras || []).filter((x) => x.mes === mes).forEach(abonar);
+      const antes = ds.map((d) => d.saldo > 0.005);
+      let libre = Math.max(0, budget);
       ds.forEach((d) => { if (d.saldo > 0) { const i = d.saldo * d.tasa / 1200; d.saldo += i; interes += i; } });
       ds.forEach((d) => { if (d.saldo > 0 && libre > 0) { const p = Math.min(d.minimo, d.saldo, libre); d.saldo -= p; libre -= p; } });
       for (const d of ordenMetodo(ds.filter((x) => x.saldo > 0.005), metodo)) { if (libre <= 0) break; const p = Math.min(libre, d.saldo); d.saldo -= p; libre -= p; }
       if (budget < 0) ds[0].saldo += -budget; // si compras más de lo que pagas, la deuda sube
+      ds.forEach((d, i) => { if (antes[i] && d.saldo <= 0.005) pasos.push({ tipo: "liquida", deuda: d.nombre, mes }); });
       serie.push(sum(ds, (d) => Math.max(0, d.saldo)));
     }
     const fin = ds.every((d) => d.saldo <= 0.005);
-    return { ok: fin, serie, meses: fin ? mes : null, interes, motivo: fin ? "" : "Con ese pago la deuda no se termina de pagar." };
+    return { ok: fin, serie, meses: fin ? mes : null, interes, pasos, motivo: fin ? "" : "Con ese pago la deuda no se termina de pagar." };
   }
 
   // «Si cumples tus pagos»: las deudas con plan de pagos siguen su tabla; las demás, su pago mínimo con intereses
@@ -4498,63 +4525,72 @@ window.__bcArrancar = () => {
   function pintarPlanComp() {
     const box = $("#planComp"), mio = $("#planMio"), vas = $("#planVas"); if (!box) return;
     const act = S.deudas.filter((d) => d.saldo > 0);
-    if (!act.length) { box.innerHTML = `<h2>¿Cómo bajarla más rápido?</h2><p class="empty">Agrega tus deudas para comparar.</p>`; mio.classList.add("hidden"); vas.classList.add("hidden"); return; }
+    if (!act.length) { box.innerHTML = `<h2>¿Cómo bajarla más rápido?</h2><p class="empty">Agrega tus deudas para ver tu plan.</p>`; mio.classList.add("hidden"); vas.classList.add("hidden"); return; }
     mio.classList.remove("hidden"); vas.classList.remove("hidden");
     const ppm = PPM(), nom = nomPer(), tot = deudaTotal(), rt = ritmoDeuda(), sumMin = sum(act, minMes);
     const pagaMes = rt && rt.pagasMes > 0 ? rt.pagasMes : sumMin, presu = Math.max(pagaMes, sumMin);
-    const A = simDeuda(presu, "avalancha"), B = simDeuda(presu, "bola");
-    const crece = rt ? rt.creceMes : 0, IG = siSiguesIgual(rt);
-    const igual12 = IG.serie[Math.min(12, IG.serie.length - 1)] || 0;
-    const en12 = (x) => x.serie[Math.min(12, x.serie.length - 1)] || 0;
-    const conv = A.ok && B.ok ? (B.interes < A.interes - 1 ? "bola" : "avalancha") : B.ok && !A.ok ? "bola" : "avalancha";
-    const CU = planCumple(12);
-    // Gráfica a 12 meses
-    const W = 340, H = 150, X = (m) => 26 + m * 22, maxV = Math.max(tot, igual12, CU ? Math.max(...CU.serie) : 0, 1);
+    const EX = ingresosAdicionales(1100);
+    // El plan óptimo: el método que cobra menos intereses, con lo que hoy pagas y tus ingresos adicionales abonados el día que llegan
+    const A = simDeuda(presu, "avalancha", 0, EX), B = simDeuda(presu, "bola", 0, EX);
+    const met = A.ok && B.ok ? (B.interes < A.interes - 1 ? "bola" : "avalancha") : B.ok && !A.ok ? "bola" : "avalancha";
+    if (S.config.metodo !== met) { S.config.metodo = met; save(); }
+    const OPT = met === "bola" ? B : A, OTRO = met === "bola" ? A : B, SIN = simDeuda(presu, met);
+    const IG = siSiguesIgual(rt), crece = rt ? rt.creceMes : 0;
+    const en12 = (x) => x.serie[Math.min(12, x.serie.length - 1)] || 0, igual12 = en12(IG), opt12 = en12(OPT);
+    const mesTxt = (n) => addMonths(n), metNom = met === "bola" ? "Bola de nieve" : "Avalancha";
+    // Gráfica: solo «si sigues igual» y «tu plan óptimo»
+    const W = 340, H = 150, X = (m) => 26 + m * 22, maxV = Math.max(tot, igual12, 1);
     const Y = (v) => 14 + (1 - Math.max(0, v) / maxV) * 108;
-    const lin = (vals) => vals.map((v, m) => `${X(m).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
-    const ser = (x) => x.serie.length > 1 || x.ok ? Array.from({ length: 13 }, (_, m) => x.serie[Math.min(m, x.serie.length - 1)]) : null;
-    const sA = ser(A), sB = ser(B);
-    const mesTxt = (n) => addMonths(n);
-    let g = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Cómo bajaría tu deuda en 12 meses"><line x1="26" y1="122" x2="${X(12)}" y2="122" stroke="var(--line)" stroke-width="1.5"/>
-      <polyline points="${X(0)},${Y(tot)} ${X(12)},${Y(igual12)}" fill="none" stroke="var(--out)" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>`;
-    if (sB) g += `<polyline points="${lin(sB)}" fill="none" stroke="var(--sun)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
-    if (sA) g += `<polyline points="${lin(sA)}" fill="none" stroke="var(--brand)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
-    if (CU) g += `<polyline points="${lin(CU.serie)}" fill="none" stroke="var(--in)" stroke-width="3" stroke-dasharray="2 4" stroke-linecap="round" stroke-linejoin="round"/>`;
-    g += `<circle cx="${X(0)}" cy="${Y(tot)}" r="5" fill="var(--ink)"/>
+    const sO = Array.from({ length: 13 }, (_, m) => OPT.serie[Math.min(m, OPT.serie.length - 1)]);
+    const g = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Cómo bajaría tu deuda en 12 meses"><line x1="26" y1="122" x2="${X(12)}" y2="122" stroke="var(--line)" stroke-width="1.5"/>
+      <polyline points="${X(0)},${Y(tot)} ${X(12)},${Y(igual12)}" fill="none" stroke="var(--out)" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>
+      <polyline points="${sO.map((v, m) => `${X(m).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--brand)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${X(0)}" cy="${Y(tot)}" r="5" fill="var(--ink)"/><circle cx="${X(12)}" cy="${Y(opt12)}" r="5" fill="var(--card)" stroke="var(--brand)" stroke-width="2.5"/>
       <g font-family="Nunito,system-ui" font-weight="800" font-size="10" fill="var(--muted)" text-anchor="middle"><text x="${X(0)}" y="138">hoy</text><text x="${X(6)}" y="138">${esc(mesTxt(6))}</text><text x="${X(12)}" y="138">${esc(mesTxt(12))}</text></g></svg>`;
-    const op = (k, c, t, sub, v, d, on) => `<button type="button" class="compOp${on ? " on" : ""}" ${k ? `data-met="${k}"` : "disabled"}><i style="background:${c}"></i><span style="flex:1;min-width:0"><span class="t" style="display:block">${t}</span><span class="s" style="display:block">${sub}</span></span><span style="text-align:right"><b style="display:block;font-size:15px">${v}</b><span class="s">${d}</span></span></button>`;
-    const libre = (x) => (x.ok ? "libre " + mesTxt(x.meses) : "no se termina");
-    const igualSub = rt ? `Pagas ${money0(pagaMes / ppm)}${crece > 0 ? `, pero crece ${money0(crece / ppm)}` : ""} por ${nom}` : "Con tus pagos mínimos";
-    const igualDet = IG.ok ? "libre " + mesTxt(IG.meses) : igual12 >= tot ? "no baja" : "no se termina";
+    const ahorroInt = EX.length && SIN.ok ? r2(SIN.interes - OPT.interes) : IG.ok ? r2(IG.interes - OPT.interes) : null;
+    const CU = planCumple(12);
+    const igualTxt = rt ? `Pagas ${money0(pagaMes / ppm)} por ${nom}${crece > 0 ? ` y la deuda crece ${money0(crece / ppm)}` : ""}` : "Con tus pagos mínimos";
     box.innerHTML = `<h2 style="margin-bottom:2px">¿Cómo bajarla más rápido?</h2>
-      <p class="s muted" style="margin:0 0 6px">Con lo que hoy pagas: <b style="color:var(--ink)">${money0(presu / ppm)} por ${nom}</b>${rt && rt.pocos ? " · aún con pocos datos, es una estimación" : ""}${pagaMes < sumMin ? " · se usan tus pagos mínimos, porque hoy pagas menos" : ""}</p>${g}
-      <p class="s muted" style="margin:0 0 8px">Toca un método para elegirlo.</p>
-      ${op("", "var(--out)", "Si sigues igual", igualSub, "≈ " + money0(igual12), igualDet, false)}
-      ${CU ? op("", "var(--in)", "Si cumples tus pagos", (CU.atrasos ? `${CU.atrasos} atrasado${CU.atrasos === 1 ? "" : "s"} · al ponerte al corriente` : "Al corriente") + (CU.sinPlan ? " · tarjetas con su mínimo" : ""), "≈ " + money0(CU.en12), CU.baja > 0 ? "bajas " + money0(CU.baja) : "no baja", false) : ""}
-      ${CU && CU.en12 > igual12 + 1 ? `<p class="s muted" style="margin:-2px 0 8px;line-height:1.4">Hoy pagas más que tus pagos programados y mínimos; por eso «si sigues igual» baja más que «si cumples tus pagos».</p>` : ""}
-      ${op("bola", "var(--sun)", "Bola de nieve" + (conv === "bola" ? " · te conviene" : ""), "Sin compras nuevas · la más chica primero", "≈ " + money0(en12(B)), libre(B), S.config.metodo === "bola")}
-      ${op("avalancha", "var(--brand)", "Avalancha" + (conv === "avalancha" ? " · te conviene" : ""), "Sin compras nuevas · la de tasa más alta primero", "≈ " + money0(en12(A)), libre(A), S.config.metodo !== "bola")}
-      ${A.ok && B.ok ? `<div class="note" style="background:var(--in-soft);color:var(--in);font-weight:800;border-radius:14px;padding:10px 12px;line-height:1.35">💡 ${Math.abs(A.interes - B.interes) < 1 ? "Los dos métodos cuestan casi lo mismo en intereses." : `Con ${conv === "avalancha" ? "avalancha" : "bola de nieve"} pagas <b>${money0(Math.abs(A.interes - B.interes))} menos de intereses</b>.`}${crece > 0 && pagaMes > 0 ? ` Lo que más cambia tu deuda es <b>dejar de comprar con tarjeta</b>: hoy se come el ${Math.min(100, Math.round(crece / pagaMes * 100))} % de lo que abonas.` : ""}</div>` : ""}`;
-    $$("#planComp [data-met]").forEach((b) => (b.onclick = () => { S.config.metodo = b.dataset.met; save(); render(); }));
-    // Tu plan: orden y extra
-    const met = S.config.metodo === "bola" ? "bola" : "avalancha";
+      <p class="s muted" style="margin:0 0 6px">Con lo que hoy pagas: <b style="color:var(--ink)">${money0(presu / ppm)} por ${nom}</b>${EX.length ? " más tus ingresos adicionales" : ""}${rt && rt.pocos ? " · aún con pocos datos, es una estimación" : ""}.</p>
+      ${g}
+      <div class="row" style="gap:14px;margin:2px 0 10px;flex-wrap:wrap"><span class="gLeg" style="margin:0"><i style="background:var(--out)"></i>Si sigues igual</span><span class="gLeg" style="margin:0"><i style="background:var(--brand)"></i>Tu plan óptimo</span></div>
+      <div style="border:2px solid var(--brand);border-radius:14px;padding:10px 12px">
+        <div class="s" style="color:var(--brand);font-weight:900">◎ Tu plan óptimo: ${metNom}${EX.length ? " + tus ingresos adicionales" : ""}</div>
+        <div style="font-weight:900;font-size:17px;margin:2px 0">En 12 meses deberías ≈ ${money0(opt12)}</div>
+        <div class="s muted">en vez de ≈ ${money0(igual12)} si sigues igual (${esc(igualTxt)}).</div>
+        <div class="s" style="font-weight:800;color:var(--in);margin-top:6px">${OPT.ok ? `Quedas libre de deudas en ${mesTxt(OPT.meses)}` : "Con esto la deuda aún no se termina"}${ahorroInt != null && ahorroInt > 1 ? ` · ahorras ≈ ${money0(ahorroInt)} de intereses` : ""}.</div>
+      </div>
+      <p class="s muted" style="margin:8px 0 0;line-height:1.4">${OTRO.ok && OPT.ok && OTRO.interes - OPT.interes > 1 ? `${met === "bola" ? "Avalancha" : "Bola de nieve"} te costaría ≈ ${money0(OTRO.interes - OPT.interes)} más de intereses. ` : ""}${CU ? `Si solo cumples tus pagos programados y mínimos, en 12 meses deberías ≈ ${money0(CU.en12)}.` : ""}</p>`;
+    // Tu plan: a qué deuda, en qué orden y qué hacer con tus ingresos adicionales
     const orden = ordenMetodo(act.filter((d) => !d.nominaRef), met).concat(act.filter((d) => d.nominaRef));
-    const extraPer = Math.max(0, (presu - sumMin) / ppm);
-    const base = simDeuda(presu, met), mas = simDeuda(presu + planExtra * ppm, met);
-    const antes = base.ok && mas.ok ? base.meses - mas.meses : 0;
+    const mas = simDeuda(presu + planExtra * ppm, met, 0, EX);
+    const antes = OPT.ok && mas.ok ? OPT.meses - mas.meses : 0;
     const t = orden[0];
-    mio.innerHTML = `<h2 style="margin-bottom:4px">Tu plan: ${met === "bola" ? "Bola de nieve" : "Avalancha"}</h2>
-      <p class="s muted" style="margin:0 0 10px">Paga el mínimo de todas y lo que sobre de tus ${money0(presu / ppm)}, a esta:</p>
-      ${t ? `<div style="border:2px solid var(--brand);border-radius:14px;padding:10px 12px;margin:0 0 8px"><div class="s" style="color:var(--brand);font-weight:900">◎ Concéntrate aquí</div><div class="row"><b>${esc(t.nombre)}</b><b class="out">${money0(t.saldo)}</b></div><div class="s muted">${met === "bola" ? "Saldo más chico" : "Tasa más alta"}${extraPer > 0.5 ? ` · abona ${money0(extraPer)} extra por ${nom}` : ""}</div></div>` : ""}
+    // Pasos con ingresos adicionales: se agrupan por ingreso
+    const PS = OPT.pasos || [], grupos = [];
+    PS.forEach((x) => { if (x.tipo === "abono") { let gq = grupos.find((y) => y.fecha === x.fecha && y.nombre === x.nombre); if (!gq) { gq = { fecha: x.fecha, nombre: x.nombre, total: x.total, a: [], liq: [] }; grupos.push(gq); } gq.a.push(x); }
+      else { const gq = grupos.filter((y) => y.a.some((z) => z.deuda === x.deuda && z.mes === x.mes)).pop(); if (gq) gq.liq.push(x.deuda); } });
+    const fechaC = (f) => parseISO(f).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" });
+    const pasosHTML = grupos.slice(0, 5).map((gq) => `<li style="margin:0 0 6px"><b>${esc(fechaC(gq.fecha))} · ${esc(gq.nombre)} ${money0(gq.total)}:</b> ${gq.a.map((z) => `${money0(z.monto)} a ${esc(z.deuda)}${gq.liq.includes(z.deuda) ? " (queda pagada)" : ""}`).join(" y ")}.${gq.total - sum(gq.a, (z) => z.monto) > 1 ? ` Ya sin deudas, te sobran ${money0(gq.total - sum(gq.a, (z) => z.monto))}.` : ""}</li>`).join("");
+    mio.innerHTML = `<h2 style="margin-bottom:4px">Tu plan: ${metNom}</h2>
+      <p class="s muted" style="margin:0 0 10px">Paga el mínimo de todas y lo que sobre de tus ${money0(presu / ppm)} por ${nom}, a esta:</p>
+      ${t ? `<div style="border:2px solid var(--brand);border-radius:14px;padding:10px 12px;margin:0 0 8px"><div class="s" style="color:var(--brand);font-weight:900">◎ Concéntrate aquí</div><div class="row"><b>${esc(t.nombre)}</b><b class="out">${money0(t.saldo)}</b></div><div class="s muted">${met === "bola" ? "Es la de saldo más chico" : `Es la de interés más alto (${t.tasa || 0}% anual)`}</div></div>` : ""}
       ${orden.slice(1, 4).map((d, i) => `<div class="gLeg">${i === 0 ? "Después" : i === 1 ? "Luego" : "Al final"}<b>${esc(d.nombre)}</b></div>`).join("")}
+      <div style="border-top:1.5px dashed var(--line);margin:10px 0 0;padding-top:10px">
+        <div style="font-weight:900;margin:0 0 6px">Qué hacer con tus ingresos adicionales</div>
+        ${grupos.length ? `<ol class="s" style="margin:0;padding-left:20px;line-height:1.45">${pasosHTML}</ol>${grupos.length > 5 ? `<p class="s muted" style="margin:4px 0 0">Y así con cada ingreso adicional que llegue.</p>` : ""}`
+          : EX.length ? `<p class="s muted" style="margin:0">Tus deudas se terminan antes de que lleguen.</p>`
+          : `<p class="s muted" style="margin:0">No tienes capturados ingresos adicionales. Agrega tu aguinaldo, fondo de ahorro, prima vacacional o bonos como ingresos recurrentes (anual o semestral) y aquí te diré a qué deuda abonarlos.</p>`}
+      </div>
       <div style="border-top:1.5px dashed var(--line);margin:10px 0 0;padding-top:10px">
         <label for="plExtra" style="margin:0 0 6px;font-weight:900">¿Y si abonas más? <b id="plExtraV">+${money0(planExtra)}</b> por ${nom}</label>
         <input type="range" id="plExtra" min="0" max="5000" step="250" value="${planExtra}" style="width:100%">
-        <div class="s" style="font-weight:800;color:var(--in);margin-top:6px">${planExtra > 0 && mas.ok ? `Quedarías libre en ${mesTxt(mas.meses)}${antes > 0 ? `, ${antes} mes${antes === 1 ? "" : "es"} antes` : ""}.` : base.ok ? `Hoy quedarías libre en ${mesTxt(base.meses)}.` : ""}</div>
+        <div class="s" style="font-weight:800;color:var(--in);margin-top:6px">${planExtra > 0 && mas.ok ? `Quedarías libre en ${mesTxt(mas.meses)}${antes > 0 ? `, ${antes} mes${antes === 1 ? "" : "es"} antes` : ""}.` : OPT.ok ? `Hoy quedas libre en ${mesTxt(OPT.meses)}. Mueve la barra para ver cuánto antes.` : "Mueve la barra para ver con cuánto se termina."}</div>
       </div>
-      <p class="s muted" style="margin:8px 0 0">Es una simulación con tus deudas y tasas capturadas. No es asesoría financiera.</p>`;
+      <p class="s muted" style="margin:8px 0 0">Es una simulación con tus deudas, tasas e ingresos capturados. No es asesoría financiera.</p>`;
     $("#plExtra").oninput = (e) => { $("#plExtraV").textContent = "+" + money0(+e.target.value); };
     $("#plExtra").onchange = (e) => { planExtra = +e.target.value; pintarPlanComp(); };
+    const base = SIN;
     // Cómo vas contra tu plan (periodo actual)
     const P0 = periodoActual(), R0 = real(P0), v0 = deudaAl(P0.ini), bajo = r2(v0 - tot);
     const tocaba = base.ok && base.serie.length > 1 ? r2((base.serie[0] - base.serie[1]) / ppm) : 0;
@@ -5250,6 +5286,11 @@ window.__bcArrancar = () => {
     } finally { if (swapped) S = S0; }
     if (!swapped) { save(); render(); archivarAvisos(); }
     try { await P.MisFinanzas.notifQuitar({ claves: items.map((i) => i.k) }); } catch (e) {}
+    if (res.auto === 1 && !res.inbox && !swapped) {
+      const m = S.movs.find((x) => x.id === res.ids[0]);
+      if (m) { const msg = m.tipo === "traspaso" ? `Registré tu retiro de ${money(m.monto)}: pasó de ${nomCuenta(movCuenta(m))} a ${nomCuenta(m.destino)}` : `Registré ${m.tipo === "ingreso" ? "un ingreso" : "un gasto"} de ${money(m.monto)}${m.nota ? " · " + m.nota : ""}${m.categoria && m.tipo === "gasto" ? " (" + m.categoria + ")" : ""}`;
+        snack(msg, () => { S.movs = S.movs.filter((x) => !res.ids.includes(x.id)); save(); render(); }); return; }
+    }
     if (res.auto || res.inbox) {
       const msg = (res.auto ? `Registré ${res.auto} movimiento${res.auto === 1 ? "" : "s"} de tus avisos del banco` : "") + (res.auto && res.inbox ? " y " : "") + (res.inbox ? `${res.inbox} más ${res.inbox === 1 ? "espera" : "esperan"} tu revisión` : "");
       if (res.auto && !swapped) snack(msg, () => { S.movs = S.movs.filter((m) => !res.ids.includes(m.id)); save(); render(); }); else toast(msg);
@@ -5385,8 +5426,9 @@ window.__bcArrancar = () => {
     const C = REG.notif; $("#detOn").checked = !!C.on; $("#detAuto").checked = C.auto !== false;
     let est = { permitido: false }; try { est = await P.MisFinanzas.notifEstado(); } catch (e) {}
     const nApps = Object.keys(C.apps || {}).length;
+    const ultTxt = est.ultT ? `Último aviso leído: ${cap(fechaLarga(fechaDeMs(est.ultT)))}, ${new Date(est.ultT).toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" })}${C.apps && C.apps[est.ultPkg] ? " de " + C.apps[est.ultPkg].n : ""}.` : (est.permitido && nApps ? "Aún no llega ningún aviso de tus apps elegidas. Si tu banco te avisa por SMS, elige también la app de Mensajes." : "");
     const dest = (REG.lista.find((p) => p.id === (C.perfil || REG.activo)) || {}).nombre || "";
-    $("#detEstado").innerHTML = (est.permitido ? "✅ Acceso a avisos concedido." : "⚠️ Falta dar acceso a los avisos.") + ` ${nApps ? nApps + " app" + (nApps === 1 ? "" : "s") + " de banco elegida" + (nApps === 1 ? "" : "s") + "." : "Aún no eliges tus apps de banco."}${C.on && dest ? ` Se registran en el perfil «${esc(dest)}».` : ""}`;
+    $("#detEstado").innerHTML = (est.permitido ? "✅ Acceso a avisos concedido." : "⚠️ Falta dar acceso a los avisos.") + ` ${nApps ? nApps + " app" + (nApps === 1 ? "" : "s") + " de banco elegida" + (nApps === 1 ? "" : "s") + "." : "Aún no eliges tus apps de banco."}${C.on && dest ? ` Se registran en el perfil «${esc(dest)}».` : ""}${ultTxt ? `<br><span class="s muted">${esc(ultTxt)}</span>` : ""}${est.permitido && C.on ? `<br><span class="s muted">Si tu celular cierra la app en segundo plano (Xiaomi, Samsung), quítale el ahorro de batería para que no deje de leer tus avisos.</span>` : ""}`;
     $("#detPerm").classList.toggle("hidden", !!est.permitido);
   }
   async function abrirBancos() {
@@ -7629,6 +7671,8 @@ window.__bcArrancar = () => {
     setTimeout(() => scheduleNative(true).catch(() => {}), 1500);
     revisarAvisos().catch(() => {});
     if (P.App && P.App.addListener) P.App.addListener("backButton", () => atras());
+    // Con la app abierta, los avisos que van llegando se registran solos (cada 15 s)
+    setInterval(() => { if (document.visibilityState === "visible" && REG.notif && REG.notif.on) revisarAvisos().catch(() => {}); }, 15000);
     if (P.App) P.App.addListener("resume", () => { revisarAvisos().catch(() => {}).then(() => { render(); runCheck(); renderAvisos(); scheduleNative(false).catch(() => {}); }); });
     if (P.LocalNotifications) P.LocalNotifications.addListener("localNotificationActionPerformed", () => { render(); runCheck(); });
   }
@@ -8227,7 +8271,7 @@ window.__bcArrancar = () => {
       else if (e.target.closest(".ltIA")) ltIA([x]);
     });
   })();
-  if (location.protocol === "file:") window.__mf = {real, abrirPlan: (id) => abrirPlan(id), fondosDisp, planCumple: (m) => planCumple(m), planDeuda: (d, m) => planDeuda(d, m), abrirAvHist: () => abrirAvHist(), avEstado: (h) => avEstado(h), avCSV: (L) => avCSV(L), ahorroSaldo, saldoLibre, ritmoDeuda, simDeuda, siSiguesIgual, deudaResumen, abrirAj, scheduleNative, leerAvisoBanco, procesarAvisos, pintarDetectados, semanaData, streak, revisarMeta, metaRacha, render: () => render(), pedirObjetivo, rpAbrir, rpInterpretar, saldoCuenta, cuentasDef, pintarObjCuentas, desgloseNota, ltAgregar, LT, ltRender, abrirLista, irA, atras, audResumen, audPintaInforme, audRender, lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
+  if (location.protocol === "file:") window.__mf = {real, ingresosAdicionales: (d) => ingresosAdicionales(d), abrirPlan: (id) => abrirPlan(id), fondosDisp, planCumple: (m) => planCumple(m), planDeuda: (d, m) => planDeuda(d, m), abrirAvHist: () => abrirAvHist(), avEstado: (h) => avEstado(h), avCSV: (L) => avCSV(L), ahorroSaldo, saldoLibre, ritmoDeuda, simDeuda, siSiguesIgual, deudaResumen, abrirAj, scheduleNative, leerAvisoBanco, procesarAvisos, pintarDetectados, semanaData, streak, revisarMeta, metaRacha, render: () => render(), pedirObjetivo, rpAbrir, rpInterpretar, saldoCuenta, cuentasDef, pintarObjCuentas, desgloseNota, ltAgregar, LT, ltRender, abrirLista, irA, atras, audResumen, audPintaInforme, audRender, lsAplicarTexto, lsParse, lsSim, lsRender, cpSync, pintarCp, recibirComprobante, cmpMonto, edoDesdePdf, edoDesdeTabla, parseCSV, save: () => save(), irA: (...a) => irA(...a), pintarTodo: () => pintarTodo(), toast, atras: () => atras(), openMov: (...a) => openMov(...a), nbSet: (k, v) => { NB[k] = v; nbGuardar(); }, leerTicket, procesarTicket, fotoGet, planSalida, infConstruir, infHtml, pdfBytes, S: () => S, REG, analizar, periodoActual, sigPer, leerXmlNomina, leerTextoNomina, parseFecha, parseNum, parseCSV, occurrences };
   try { if (depurarEventos() > 0) save(); } catch (e) {}
   render(); sugBadge();
   let nuevoPerfil = null; try { nuevoPerfil = sessionStorage.getItem("mf_nuevo"); sessionStorage.removeItem("mf_nuevo"); } catch {}
